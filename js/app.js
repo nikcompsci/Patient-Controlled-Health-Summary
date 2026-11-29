@@ -161,8 +161,9 @@
         ? "Your Health Record Summary"
         : displayName + "’s Health Record Summary";
     document.getElementById("patient-name").textContent = displayName;
+    // DATE CHANGE 1 of 4: birth date is shown as "June 10, 1995".
     document.getElementById("patient-birth-date").textContent =
-      patient.birthDate || "Not recorded";
+      patient.birthDate ? formatDate(patient.birthDate) : "Not recorded";
     document.getElementById("signed-in-actions").hidden = false;
 
     var selected = readSelections();
@@ -374,7 +375,8 @@
       return String(resource.valueInteger);
     }
     if (resource.valueDateTime) {
-      return resource.valueDateTime;
+      // DATE CHANGE 2 of 4: a date used as a result value is formatted too.
+      return formatDate(resource.valueDateTime);
     }
     return "";
   }
@@ -463,6 +465,48 @@
       .join("; ");
   }
 
+  // DATE CHANGE 3 of 4 (new function): turns a FHIR date such as "1995-06-10" or "2026-11-01T14:30:00Z" into "June 10, 1995".
+  // It reads the date text directly (no time zone math) so the day never shifts.
+  // Partial dates stay partial ("2022-01" becomes "January 2022"), and free text
+  // such as "5 years ago" is shown unchanged.
+  function formatDate(value) {
+    // The month list lives inside the function so it always exists when the function runs.
+    var monthNames = [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December",
+    ];
+    var text = String(
+      value === undefined || value === null ? "" : value,
+    ).trim();
+    var match = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?(?:[T ]\d.*)?$/.exec(text);
+    if (!match) {
+      return text;
+    }
+    var year = match[1];
+    var month = match[2] ? Number(match[2]) : 0;
+    var day = match[3] ? Number(match[3]) : 0;
+    if (!month) {
+      return year;
+    }
+    if (month < 1 || month > 12) {
+      return text;
+    }
+    if (!day) {
+      return monthNames[month - 1] + " " + year;
+    }
+    return monthNames[month - 1] + " " + day + ", " + year;
+  }
+
   // Adds a label/value pair only when the FHIR field has useful content.
   // This keeps incomplete records readable and prevents missing fields from creating empty rows.
   function add(list, label, value) {
@@ -471,6 +515,10 @@
     }
     if (typeof value === "object") {
       value = codeable(value);
+    }
+    // DATE CHANGE 4 of 4: every field labeled "... date" is shown as "June 10, 1995".
+    if (/date$/i.test(label)) {
+      value = formatDate(value);
     }
     if (value !== "") {
       list.push({ label: label, value: String(value) });
