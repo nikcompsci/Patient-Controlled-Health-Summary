@@ -550,6 +550,11 @@
     error.textContent = message || "";
     error.hidden = !message;
     document.getElementById("signed-in-actions").hidden = true;
+    // There is nothing to sign out of in this view, so hide the Sign out link.
+    var signOutLink = document.getElementById("sign-out");
+    if (signOutLink) {
+      signOutLink.hidden = true;
+    }
   }
 
   // Creates a paragraph for a short patient-facing status message.
