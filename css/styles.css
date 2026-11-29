@@ -1,51 +1,301 @@
+/* ==========================================================================
+   GLOBAL SETTINGS
+   Page-wide defaults: font, text color, background color, line spacing.
+   ========================================================================== */
 :root {
   color-scheme: light;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
   color: #172b3a;
   background: #f3f6f8;
   font-synthesis: none;
   line-height: 1.55;
 }
-* { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; font-size: 1rem; }
-.container { width: min(100% - 2rem, 72rem); margin: 0 auto; padding: 1rem 0 3rem; }
-.container.narrow { width: min(100% - 2rem, 48rem); }
-.site-header { min-height: 3rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
-.eyebrow { color: #3d5667; font-size: .9rem; font-weight: 700; letter-spacing: .04em; margin: 0; }
-h1 { margin: 0 0 1rem; font-size: clamp(1.75rem, 5vw, 2.5rem); line-height: 1.2; }
-h2 { margin: 0 0 1rem; font-size: clamp(1.35rem, 3vw, 1.75rem); line-height: 1.3; }
-h3 { margin: 0 0 .75rem; font-size: 1.2rem; }
-p { margin: .5rem 0 1rem; }
-a { color: #075b8e; text-underline-offset: .18em; }
-a:hover { color: #063f62; }
-a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #176da0; outline-offset: 3px; }
-.card, .summary-card { padding: clamp(1rem, 3vw, 1.5rem); background: #fff; border: 1px solid #d4dee4; border-radius: .75rem; box-shadow: 0 1px 2px rgb(20 45 60 / 5%); }
-.card { margin: 1rem 0; }
-.identity-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2rem; margin: 0; }
-dt { font-weight: 700; }
-dd { margin: .15rem 0 0; overflow-wrap: anywhere; }
-.summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-.summary-card { min-width: 0; }
-.entry-list { display: grid; gap: .75rem; }
-.entry { border-top: 1px solid #dfe6ea; padding-top: .75rem; }
-.entry:first-child { border-top: 0; padding-top: 0; }
-.entry dl { margin: 0; display: grid; grid-template-columns: minmax(7rem, .45fr) minmax(0, 1fr); gap: .3rem .8rem; }
-.entry dt, .entry dd { margin: 0; }
-.notice { padding: .8rem 1rem; border-left: 4px solid #365c70; background: #eaf1f4; border-radius: .25rem; }
-.notice.error { border-left-color: #9b2525; background: #fff0ef; color: #5c1717; }
-.button { display: inline-block; min-height: 2.75rem; padding: .65rem 1rem; border: 2px solid #075b8e; border-radius: .4rem; background: #075b8e; color: #fff; font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
-.button:hover { background: #063f62; border-color: #063f62; color: #fff; }
-.button.secondary { background: #fff; color: #075b8e; }
-fieldset { min-width: 0; margin: 1rem 0; padding: .5rem 0 0; border: 0; }
-legend { margin-bottom: .5rem; font-weight: 700; }
-.check-option { display: flex; gap: .75rem; align-items: flex-start; padding: .8rem .75rem; margin: .5rem 0; border: 1px solid #c9d7df; border-radius: .5rem; cursor: pointer; }
-.check-option:hover { background: #f5f9fb; }
-.check-option input { width: 1.2rem; height: 1.2rem; margin: .15rem 0 0; flex: 0 0 auto; accent-color: #075b8e; }
-.footer-link { margin-top: 1.5rem; }
-[hidden] { display: none !important; }
+/* Makes padding and borders count inside an element's width, so sizes behave predictably. */
+* {
+  box-sizing: border-box;
+}
+/* Page body: removes the default margin and sets a minimum width for small phones. */
+body {
+  margin: 0;
+  min-width: 320px;
+  font-size: 1rem;
+}
+
+/* ==========================================================================
+   PAGE LAYOUT
+   Centered content area and the top header bar.
+   ========================================================================== */
+/* Main content wrapper (wide pages such as the summary). */
+.container {
+  width: min(100% - 2rem, 72rem);
+  margin: 0 auto;
+  padding: 1rem 0 3rem;
+}
+/* Narrower wrapper variant (used for the sign-in and choice pages). */
+.container.narrow {
+  width: min(100% - 2rem, 48rem);
+}
+/* Top bar holding "Your health information" on the left and Sign out on the right. */
+.site-header {
+  min-height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+/* Small bold label in the header ("Your health information"). */
+.eyebrow {
+  color: #3d5667;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin: 0;
+}
+
+/* ==========================================================================
+   TYPOGRAPHY
+   Headings, paragraphs and links.
+   ========================================================================== */
+/* Page title (for example "Name's Health Record Summary"). */
+h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  line-height: 1.2;
+}
+/* Section titles (for example "Here is the information you selected..."). */
+h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  line-height: 1.3;
+}
+/* Summary card headings (for example "Current Medications"). */
+h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.2rem;
+}
+/* Normal paragraph text spacing. */
+p {
+  margin: 0.5rem 0 1rem;
+}
+/* Links: color, underline spacing, and the darker hover color. */
+a {
+  color: #075b8e;
+  text-underline-offset: 0.18em;
+}
+a:hover {
+  color: #621406;
+}
+/* Keyboard focus outline for links, buttons and checkboxes (accessibility; keep visible). */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #176da0;
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   CARDS
+   White boxes with a border and soft shadow.
+   .card is used on the sign-in/choice pages; .summary-card holds each summary section.
+   ========================================================================== */
+.card,
+.summary-card {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  background: #fff;
+  border: 1px solid #d4dee4;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgb(20 45 60 / 5%);
+}
+/* Extra vertical spacing for the general card only. */
+.card {
+  margin: 1rem 0;
+}
+
+/* ==========================================================================
+   PATIENT IDENTITY
+   Name and Date of birth shown side by side at the top of the summary.
+   ========================================================================== */
+.identity-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 2rem;
+  margin: 0;
+}
+/* Labels (for example "Name", "Date of birth", "Status"). */
+dt {
+  font-weight: 700;
+}
+/* Values next to the labels; long text wraps instead of overflowing. */
+dd {
+  margin: 0.15rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+   SUMMARY SECTIONS
+   Layout of the selected sections and the entries inside each section.
+   ========================================================================== */
+/* Container that holds all selected sections. */
+.summary-grid {
+  display: grid;
+  /* LAYOUT CHANGE: one column so each selected section gets its own full-width row. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+/* Lets a summary card shrink instead of overflowing its column. */
+.summary-card {
+  min-width: 0;
+}
+/* List of entries inside one section (for example each medication). */
+.entry-list {
+  display: grid;
+  gap: 0.75rem;
+}
+/* One entry (for example one medication) with a divider line above it. */
+.entry {
+  border-top: 1px solid #dfe6ea;
+  padding-top: 0.75rem;
+}
+/* No divider above the first entry in a section. */
+.entry:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+/* Field labels and values inside an entry, in two columns (label | value). */
+.entry dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(7rem, 0.45fr) minmax(0, 1fr);
+  gap: 0.3rem 0.8rem;
+}
+.entry dt,
+.entry dd {
+  margin: 0;
+}
+
+/* ==========================================================================
+   NOTICES
+   Message boxes. .notice is informational; .notice.error is the red error box.
+   ========================================================================== */
+.notice {
+  padding: 0.8rem 1rem;
+  border-left: 4px solid #365c70;
+  background: #eaf1f4;
+  border-radius: 0.25rem;
+}
+.notice.error {
+  border-left-color: #9b2525;
+  background: #fff0ef;
+  color: #5c1717;
+}
+
+/* ==========================================================================
+   BUTTONS
+   Main blue button, its hover state, and the white "secondary" version
+   (for example Back to Summary Choices).
+   ========================================================================== */
+.button {
+  display: inline-block;
+  min-height: 2.75rem;
+  padding: 0.65rem 1rem;
+  border: 2px solid #075b8e;
+  border-radius: 0.4rem;
+  background: #075b8e;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover {
+  background: #063f62;
+  border-color: #063f62;
+  color: #fff;
+}
+.button.secondary {
+  background: #fff;
+  color: #075b8e;
+}
+
+/* ==========================================================================
+   CHOICE PAGE FORM
+   The "What would you like to retrieve from your health record?" checklist.
+   ========================================================================== */
+/* Group wrapper around the checkboxes, with the browser's default border removed. */
+fieldset {
+  min-width: 0;
+  margin: 1rem 0;
+  padding: 0.5rem 0 0;
+  border: 0;
+}
+/* Title of the checkbox group. */
+legend {
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+/* One checkbox row, drawn as a clickable bordered box. */
+.check-option {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.8rem 0.75rem;
+  margin: 0.5rem 0;
+  border: 1px solid #c9d7df;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+.check-option:hover {
+  background: #f5f9fb;
+}
+/* The checkbox itself: size and color. */
+.check-option input {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0.15rem 0 0;
+  flex: 0 0 auto;
+  accent-color: #075b8e;
+}
+
+/* ==========================================================================
+   FOOTER LINKS AND HIDDEN ELEMENTS
+   ========================================================================== */
+/* Spacing above the links at the bottom of a page. */
+.footer-link {
+  margin-top: 1.5rem;
+}
+/* Makes the HTML "hidden" attribute always win. The app's JavaScript uses it to show and hide things. */
+[hidden] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   PHONE AND SMALL-SCREEN LAYOUT
+   Applies when the screen is 42rem (about 672px) wide or narrower.
+   ========================================================================== */
 @media (max-width: 42rem) {
-  .container, .container.narrow { width: min(100% - 1.25rem, 48rem); }
-  .summary-grid, .identity-grid { grid-template-columns: minmax(0, 1fr); }
-  .entry dl { grid-template-columns: minmax(0, 1fr); gap: .05rem; }
-  .entry dd { margin-bottom: .4rem; }
+  /* Slightly smaller side margins on small screens. */
+  .container,
+  .container.narrow {
+    width: min(100% - 1.25rem, 48rem);
+  }
+  /* Name and Date of birth stack in one column. */
+  .summary-grid,
+  .identity-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Entry labels stack above their values instead of sitting side by side. */
+  .entry dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.05rem;
+  }
+  .entry dd {
+    margin-bottom: 0.4rem;
+  }
 }
