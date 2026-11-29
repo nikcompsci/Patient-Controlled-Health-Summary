@@ -357,9 +357,8 @@
   if (signOut) {
     signOut.addEventListener("click", function (event) {
       event.preventDefault();
-      sessionStorage.removeItem(STORAGE_KEY);
-      sessionStorage.removeItem(SELECTION_KEY);
+      sessionStorage.clear();
       location.href = "./";
-    });
+      });
   }
 }());
