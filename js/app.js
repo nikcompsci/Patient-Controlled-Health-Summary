@@ -599,9 +599,12 @@
     error.hidden = !message;
     document.getElementById("signed-in-actions").hidden = true;
 
-    // There is nothing to sign out of or go back to in this view, so hide the nav links.
     document.querySelectorAll(".nav-action").forEach(function (link) {
       link.hidden = true;
+    });
+    // The Health check link appears in the nav only on the signed-out screen.
+    document.querySelectorAll(".nav-signedout").forEach(function (link) {
+      link.hidden = false;
     });
   }
 

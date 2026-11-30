@@ -10,14 +10,18 @@
   </head>
 
   <body data-page="summary">
+    
     <nav class="top-nav" aria-label="Main navigation">
-      <span class="top-nav-brand">Patient-controlled health summary</span>
+      <span class="top-nav-brand">Your Patient-controlled health summary</span>
       <a class="top-nav-link nav-action nav-back" href="./choice.html"
-        >Back to Summary Choices</a
-      >
+        >Back to Summary Choices</a>
+
       <a id="sign-out" class="top-nav-link nav-action nav-signout" href="./"
         >Sign out</a
       >
+      <a
+        class="top-nav-link nav-signedout nav-health"
+        href="./health.html" hidden > App health check</a>
     </nav>
     
     <main class="container">
@@ -34,7 +38,6 @@
         <p>Sign in securely to choose the information you want to see.</p>
         <ul>
           <li><a href="./launch.html">Sign in</a></li>
-          <li><a href="./health.html">Health check</a></li>
         </ul>
       </section>
       <p id="page-error" class="notice error" role="alert" hidden></p>
