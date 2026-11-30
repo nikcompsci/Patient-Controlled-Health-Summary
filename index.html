@@ -1,39 +1,69 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Your Health Record Summary</title>
-  <link rel="stylesheet" href="css/styles.css">
-  <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
-  <script defer src="js/app.js"></script>
-</head>
-<body data-page="summary">
-  <main class="container">
-    <header class="site-header">
-      <p class="eyebrow">Your health information</p>
-      <nav aria-label="Account navigation"><a id="sign-out" href="./">Sign out</a></nav>
-    </header>
-    <p id="loading" class="notice" role="status" aria-live="polite">Loading your health record…</p>
-    <section id="signed-out" class="card" aria-labelledby="signed-out-title" hidden>
-      <h1 id="signed-out-title">Sign in to view your health record</h1>
-      <p>Sign in securely to choose the information you want to see.</p>
-      <ul><li><a href="./launch.html">Sign in</a></li><li><a href="./health.html">Health check</a></li></ul>
-    </section>
-    <p id="page-error" class="notice error" role="alert" hidden></p>
-    <section id="identity" class="card" aria-labelledby="page-title" hidden>
-      <h1 id="page-title">Your Health Record Summary</h1>
-      <dl class="identity-grid">
-        <div><dt>Name</dt><dd id="patient-name"></dd></div>
-        <div><dt>Date of birth</dt><dd id="patient-birth-date"></dd></div>
-      </dl>
-    </section>
-    <section id="summary" aria-labelledby="summary-title" hidden>
-      <h2 id="summary-title">Here is the information you selected from your most recent patient record</h2>
-      <div id="summary-sections" class="summary-grid"></div>
-      <p><a class="button secondary" href="./choice.html">Back to Summary Choices</a></p>
-    </section>
-    <p id="signed-in-actions" class="footer-link" hidden><a href="./health.html">Health check</a></p>
-  </main>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your Health Record Summary</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+    <script defer src="js/app.js"></script>
+  </head>
+
+  <body data-page="summary">
+    <nav class="top-nav" aria-label="Main navigation">
+      <span class="top-nav-brand">Patient-controlled health summary</span>
+      <a class="top-nav-link nav-action nav-back" href="./choice.html"
+        >Back to Summary Choices</a
+      >
+      <a id="sign-out" class="top-nav-link nav-action nav-signout" href="./"
+        >Sign out</a
+      >
+    </nav>
+    
+    <main class="container">
+      <p id="loading" class="notice" role="status" aria-live="polite">
+        Loading your health record…
+      </p>
+      <section
+        id="signed-out"
+        class="card"
+        aria-labelledby="signed-out-title"
+        hidden
+      >
+        <h1 id="signed-out-title">Sign in to view your health record</h1>
+        <p>Sign in securely to choose the information you want to see.</p>
+        <ul>
+          <li><a href="./launch.html">Sign in</a></li>
+          <li><a href="./health.html">Health check</a></li>
+        </ul>
+      </section>
+      <p id="page-error" class="notice error" role="alert" hidden></p>
+      <section id="identity" class="card" aria-labelledby="page-title" hidden>
+        <h1 id="page-title">Your Health Record Summary</h1>
+        <dl class="identity-grid">
+          <div>
+            <dt>Name</dt>
+            <dd id="patient-name"></dd>
+          </div>
+          <div>
+            <dt>Date of birth</dt>
+            <dd id="patient-birth-date"></dd>
+          </div>
+        </dl>
+      </section>
+      <section id="summary" aria-labelledby="summary-title" hidden>
+        <h2 id="summary-title">
+          Here is the information you selected from your most recent patient
+          record
+        </h2>
+        <div id="summary-sections" class="summary-grid"></div>
+        <p>
+          <a class="button secondary" href="./choice.html"
+            >Back to Summary Choices</a
+          >
+        </p>
+      </section>
+      <div id="signed-in-actions" hidden></div>
+    </main>
+  </body>
 </html>

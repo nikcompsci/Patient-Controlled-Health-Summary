@@ -1,0 +1,10 @@
+{
+    "github.copilot.enable": {
+        "*": true,
+        "plaintext": false,
+        "markdown": false,
+        "scminput": false,
+        "asm": false
+    },
+    "liveServer.settings.port": 5501
+}

@@ -274,6 +274,59 @@ legend {
 [hidden] {
   display: none !important;
 }
+/* ==========================================================================
+   TOP NAVIGATION BAR
+   One solid bar of joined boxes, identical on index.html and choice.html.
+   Box 1 (.top-nav-brand) is text only and fills the leftover space.
+   Boxes 2 and 3 (.top-nav-link) are links with fixed widths so nothing shifts between pages.
+   ========================================================================== */
+.top-nav {
+  display: flex;
+  width: 100%;
+  height: 3.5rem;
+  background: #fff;
+  border-bottom: 1px solid #c9d7df;
+}
+/* Shared look for every box in the bar. */
+.top-nav-brand,
+.top-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 1rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: center;
+}
+/* Box 1: text only, left aligned, takes the remaining width. */
+.top-nav-brand {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  color: #3d5667;
+}
+/* Boxes 2 and 3: links, separated from the previous box by a thin line. */
+.top-nav-link {
+  flex: 0 0 auto;
+  border-left: 1px solid #c9d7df;
+  color: #075b8e;
+  text-decoration: none;
+}
+.top-nav-link:hover {
+  background: #eaf1f4;
+  color: #063f62;
+}
+/* Keeps the keyboard focus outline inside the box so the bar does not clip it. */
+.top-nav-link:focus-visible {
+  outline-offset: -3px;
+}
+/* Fixed widths: wide enough for either "Back to..." label on both pages. */
+.nav-back {
+  width: 17rem;
+}
+.nav-signout {
+  width: 9rem;
+}
 
 /* ==========================================================================
    PHONE AND SMALL-SCREEN LAYOUT
@@ -297,5 +350,25 @@ legend {
   }
   .entry dd {
     margin-bottom: 0.4rem;
+  }
+}
+/* Phones: the text box takes the first row; the two links share the second row. */
+@media (max-width: 42rem) {
+  .top-nav {
+    flex-wrap: wrap;
+    height: auto;
+  }
+  .top-nav-brand {
+    flex: 1 1 100%;
+    height: 3rem;
+    border-bottom: 1px solid #c9d7df;
+  }
+  .top-nav-link {
+    flex: 1 1 0;
+    width: auto;
+    height: 3rem;
+  }
+  .top-nav-link:first-of-type {
+    border-left: 0;
   }
 }
