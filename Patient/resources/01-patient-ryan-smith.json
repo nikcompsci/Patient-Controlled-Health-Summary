@@ -1,0 +1,14 @@
+{
+  "resourceType": "Patient",
+  "id": "ryan-smith-r4",
+  "active": true,
+  "name": [
+    {
+      "use": "official",
+      "family": "Smith",
+      "given": ["Ryan"]
+    }
+  ],
+  "gender": "male",
+  "birthDate": "1985-06-15"
+}

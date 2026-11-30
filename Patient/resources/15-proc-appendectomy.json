@@ -1,0 +1,19 @@
+{
+  "resourceType": "Procedure",
+  "id": "ryan-smith-proc-appendectomy",
+  "status": "completed",
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "80146002",
+        "display": "Excision of appendix"
+      }
+    ],
+    "text": "Appendectomy"
+  },
+  "subject": {
+    "reference": "Patient/ryan-smith-r4"
+  },
+  "performedDateTime": "2012-07-22"
+}
