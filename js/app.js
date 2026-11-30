@@ -161,9 +161,13 @@
         ? "Your Health Record Summary"
         : displayName + "’s Health Record Summary";
     document.getElementById("patient-name").textContent = displayName;
+
     // DATE CHANGE 1 of 4: birth date is shown as "June 10, 1995".
     document.getElementById("patient-birth-date").textContent =
       patient.birthDate ? formatDate(patient.birthDate) : "Not recorded";
+    document.getElementById("patient-age").textContent = formatAge(
+      patient.birthDate,
+    );
     document.getElementById("signed-in-actions").hidden = false;
 
     var selected = readSelections();
@@ -505,6 +509,35 @@
       return monthNames[month - 1] + " " + year;
     }
     return monthNames[month - 1] + " " + day + ", " + year;
+  }
+
+  // Calculates age from the Patient.birthDate, including dates without a month or day.
+    // Students should see age in years or "Not recorded" when the birth date is missing.
+  // Calculates the patient's age in years from Patient.birthDate (YYYY, YYYY-MM or YYYY-MM-DD).
+  // Patients see their age as "Age: 63", or "Age: Not recorded" when the birth date is missing or unreadable.
+  function formatAge(birthDate) {
+    if (!birthDate) {
+      return "Age: Not recorded";
+    }
+    var parts = String(birthDate).split("-");
+    var year = Number(parts[0]);
+    var month = Number(parts[1] || 1) - 1;
+    var day = Number(parts[2] || 1);
+    if (!year || isNaN(month) || isNaN(day)) {
+      return "Age: Not recorded";
+    }
+    var today = new Date();
+    var age = today.getFullYear() - year;
+    if (
+      today.getMonth() < month ||
+      (today.getMonth() === month && today.getDate() < day)
+    ) {
+      age -= 1;
+    }
+    if (age < 0) {
+      return "Age: Not recorded";
+    }
+    return "Age: " + age;
   }
 
   // Adds a label/value pair only when the FHIR field has useful content.

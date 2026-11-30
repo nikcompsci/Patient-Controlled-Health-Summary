@@ -11,7 +11,7 @@
     "Segoe UI",
     sans-serif;
   color: #172b3a;
-  background: #f3f6f8;
+  background: #053E61 ;
   font-synthesis: none;
   line-height: 1.55;
 }
@@ -32,9 +32,11 @@ body {
    ========================================================================== */
 /* Main content wrapper (wide pages such as the summary). */
 .container {
-  width: min(100% - 2rem, 72rem);
-  margin: 0 auto;
-  padding: 1rem 0 3rem;
+  margin: 0.5rem 0.5rem 0.5rem 0.5rem;
+  padding: 0.75rem;
+  background: #EAE1DF  ;
+  border: 1px solid #c9d7df;
+  border-radius: 0.75rem;
 }
 /* Narrower wrapper variant (used for the sign-in and choice pages). */
 .container.narrow {
@@ -116,6 +118,12 @@ input:focus-visible {
 .card {
   margin: 1rem 0;
 }
+
+/* The first card inside the container sits flush with the top edge (the container's border keeps its top margin from collapsing). */
+#identity,
+#signed-out {
+  margin-top: 0;
+}
 /* Main card headings (sign-in, choice and summary pages) share one size so the pages feel consistent. */
 #signed-out h1,
 #choice-title,
@@ -123,15 +131,39 @@ input:focus-visible {
   font-size: clamp(1.2rem, 4vw, 1.9rem);
 }
 
+/* Space above and below the Back to Summary Choices button. The bottom margin is smaller because the container's own 0.75rem padding adds to it, giving 1.5rem on both sides like the Generate Summary button. */
+#summary > p {
+  margin: 1.5rem 0 0.75rem 0;
+}
 /* ==========================================================================
    PATIENT IDENTITY
    Name and Date of birth shown side by side at the top of the summary.
    ========================================================================== */
 .identity-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* grid-template-columns: repeat(2, minmax(0, 1fr)); */
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 1rem 2rem;
   margin: 0;
+}
+
+/* Name and date of birth values use the same size and weight as the "Here is the information you selected..." heading (h2). */
+.identity-grid dd {
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Smaller identity value (date of birth): regular weight, scales with the screen like the name. */
+.identity-grid .identity-detail {
+  font-size: clamp(1.35rem, 3vw, 1.5rem);
+  font-weight: 400;
+  line-height: inherit;
+}
+
+/* Age is right-aligned, so it sits against the right edge of the card. */
+#patient-age {
+  text-align: right;
 }
 /* Labels (for example "Name", "Date of birth", "Status"). */
 dt {
@@ -141,6 +173,19 @@ dt {
 dd {
   margin: 0.15rem 0 0;
   overflow-wrap: anywhere;
+}
+
+/* Hides text from the screen but keeps it available to screen readers (used for the page title). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ==========================================================================
@@ -228,10 +273,7 @@ dd {
   color: #075b8e;
   font-weight: 850;
 }
-.button.secondary {
-  background: #fff;
-  color: #075b8e;
-}
+
 
 /* ==========================================================================
    CHOICE PAGE FORM
@@ -294,7 +336,9 @@ legend {
   margin: 0.5rem 0.5rem 1.5rem 0.5rem;
   height: 5rem;
   background: #fff;
-  border-bottom: 1px solid #c9d7df;
+  border: 1px solid #c9d7df;
+  border-radius: 0.75rem;
+  overflow: hidden;
 }
 /* Shared look for every box in the bar. */
 .top-nav-brand,

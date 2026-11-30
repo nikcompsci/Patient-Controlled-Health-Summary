@@ -10,20 +10,21 @@
   </head>
 
   <body data-page="summary">
-    
     <nav class="top-nav" aria-label="Main navigation">
       <span class="top-nav-brand">Your Patient-controlled health summary</span>
       <a class="top-nav-link nav-action nav-back" href="./choice.html"
-        >Back to Summary Choices</a>
+        >Back to Summary Choices</a
+      >
 
       <a id="sign-out" class="top-nav-link nav-action nav-signout" href="./"
         >Sign out</a
       >
       <a
         class="top-nav-link nav-signedout nav-health"
-        href="./health.html" hidden > App health check</a>
+        href="./health.html"
+        hidden > App health check</a>
     </nav>
-    
+
     <main class="container">
       <p id="loading" class="notice" role="status" aria-live="polite">
         Loading your health record…
@@ -36,32 +37,38 @@
       >
         <h1 id="signed-out-title">Sign in to view your health record</h1>
         <p>Sign in securely to choose the information you want to see.</p>
-               <p><a class="button" href="./launch.html">Sign in</a></p>
+        <p><a class="button" href="./launch.html">Sign in</a></p>
       </section>
       <p id="page-error" class="notice error" role="alert" hidden></p>
+
       <section id="identity" class="card" aria-labelledby="page-title" hidden>
-        <h1 id="page-title">Your Health Record Summary</h1>
+        <h1 id="page-title" class="visually-hidden">
+          Your Health Record Summary
+        </h1>
         <dl class="identity-grid">
           <div>
-            <dt>Name</dt>
+            <dt class="visually-hidden">Name</dt>
             <dd id="patient-name"></dd>
           </div>
           <div>
-            <dt>Date of birth</dt>
-            <dd id="patient-birth-date"></dd>
+            <dt class="visually-hidden">Date of birth</dt>
+            <dd id="patient-birth-date" class="identity-detail"></dd>
+          </div>
+          <div>
+            <dt class="visually-hidden">Age</dt>
+            <dd id="patient-age" class="identity-detail"></dd>
           </div>
         </dl>
       </section>
+
       <section id="summary" aria-labelledby="summary-title" hidden>
-        <h2 id="summary-title">
+        <h2 id="summary-title" class="visually-hidden">
           Here is the information you selected from your most recent patient
           record
         </h2>
         <div id="summary-sections" class="summary-grid"></div>
         <p>
-          <a class="button secondary" href="./choice.html"
-            >Back to Summary Choices</a
-          >
+          <a class="button" href="./choice.html">Back to Summary Choices</a>
         </p>
       </section>
       <div id="signed-in-actions" hidden></div>
