@@ -116,8 +116,10 @@ input:focus-visible {
 .card {
   margin: 1rem 0;
 }
-/* Sign-in heading is smaller than the page title so it sits better under the nav bar. */
-#signed-out h1 {
+/* Main card headings (sign-in, choice and summary pages) share one size so the pages feel consistent. */
+#signed-out h1,
+#choice-title,
+#page-title {
   font-size: clamp(1.2rem, 4vw, 1.9rem);
 }
 
