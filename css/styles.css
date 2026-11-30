@@ -314,7 +314,7 @@ legend {
 }
 .top-nav-link:hover {
   background: #ffff6e;
-  color: #2B2D42;
+  color: #006602;
 }
 /* Keeps the keyboard focus outline inside the box so the bar does not clip it. */
 .top-nav-link:focus-visible {
