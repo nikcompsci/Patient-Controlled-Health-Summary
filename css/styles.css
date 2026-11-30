@@ -214,15 +214,17 @@ dd {
   background: #075b8e;
   color: #fff;
   font: inherit;
-  font-weight: 700;
+  font-weight: 750;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
 }
-.button:hover {
-  background: #063f62;
-  border-color: #063f62;
-  color: #fff;
+.button:hover,
+.button.secondary:hover {
+  background: #ffff6e;
+  border-color: #075b8e;
+  color: #075b8e;
+  font-weight: 850;
 }
 .button.secondary {
   background: #fff;
@@ -287,7 +289,7 @@ legend {
    ========================================================================== */
 .top-nav {
   display: flex;
-  width: 100%;
+  margin: 0.5rem 0.5rem 1.5rem 0.5rem;
   height: 5rem;
   background: #fff;
   border-bottom: 1px solid #c9d7df;
@@ -320,6 +322,7 @@ legend {
 .top-nav-link:hover {
   background: #ffff6e;
   color: #075b8e;
+
 }
 /* Keeps the keyboard focus outline inside the box so the bar does not clip it. */
 .top-nav-link:focus-visible {
