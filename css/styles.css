@@ -32,9 +32,9 @@ body {
    ========================================================================== */
 /* Main content wrapper (wide pages such as the summary). */
 .container {
-  margin: 0.5rem 0.5rem 0.5rem 0.5rem;
-  padding: 0.75rem;
-  background: #EAE1DF  ;
+  margin: 0.5rem;
+  padding: 1.5rem 0.75rem 0.75rem 0.75rem;
+  background: #EAE1DF;
   border: 1px solid #c9d7df;
   border-radius: 0.75rem;
 }
@@ -273,7 +273,9 @@ dd {
   color: #075b8e;
   font-weight: 850;
 }
-
+.back-button {
+  margin-left: 0.75rem;
+}
 
 /* ==========================================================================
    CHOICE PAGE FORM
@@ -356,12 +358,13 @@ legend {
 .top-nav-brand {
   flex: 1 1 auto;
   justify-content: flex-start;
-  color: #3d5667;
+  color: #8b4b0f;
+  background: #EAE1DF;
 }
 /* Boxes 2 and 3: links, separated from the previous box by a thin line. */
 .top-nav-link {
   flex: 0 0 auto;
-  border-left: 1px solid #c9d7df;
+  border-left: 2px solid #61686c;
   color: #075b8e;
   text-decoration: none;
 }
@@ -377,12 +380,15 @@ legend {
 /* Fixed widths: wide enough for either "Back to..." label on both pages. */
 .nav-back {
   width: 19rem;
+    background : #FECDAA;
 }
 .nav-signout {
   width: 9rem;
+  background : #FECDAA;
 }
 .nav-health {
   width: 12rem;
+    background : #FECDAA;
 }
 
 /* ==========================================================================

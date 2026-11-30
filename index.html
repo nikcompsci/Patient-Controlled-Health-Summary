@@ -11,7 +11,7 @@
 
   <body data-page="summary">
     <nav class="top-nav" aria-label="Main navigation">
-      <span class="top-nav-brand">Your Patient-controlled health summary</span>
+      <span class="top-nav-brand">Your patient-controlled health summary</span>
       <a class="top-nav-link nav-action nav-back" href="./choice.html"
         >Back to Summary Choices</a
       >
@@ -22,7 +22,10 @@
       <a
         class="top-nav-link nav-signedout nav-health"
         href="./health.html"
-        hidden > App health check</a>
+        hidden
+      >
+        App health check</a
+      >
     </nav>
 
     <main class="container">
@@ -37,7 +40,14 @@
       >
         <h1 id="signed-out-title">Sign in to view your health record</h1>
         <p>Sign in securely to choose the information you want to see.</p>
-        <p><a class="button" href="./launch.html">Sign in</a></p>
+
+        <!-- Original SMART sandbox launcher.
+              Uses the standard SMART login page and 10-patient dropdown. -->
+        <!--<p><a class="button" href="./launch.html">Sign in</a></p>-->
+
+        <!-- Will's launcher.
+              Opens the SMART patient browser and allows selection from a much larger patient list before OAuth begins. -->
+        <p><a class="button" href="./launch-patient-browser.html">Sign in</a></p>
       </section>
       <p id="page-error" class="notice error" role="alert" hidden></p>
 

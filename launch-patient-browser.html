@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Choose a patient | Patient Health Summary</title>
+<link rel="stylesheet" href="css/styles.css" />
+<script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+</head>
+
+<body>
+<main class="container">
+    <header class="site-header">
+    <span class="top-nav-brand"
+        >Your patient-controlled health summary</span
+    >
+    </header>
+
+    <section class="card" aria-labelledby="launch-title">
+    <h1 id="launch-title">Choose a patient</h1>
+
+    <p>
+        Search the SMART sandbox and select a patient. This allows testing
+        beyond the standard SMART login dropdown.
+    </p>
+
+    <p>
+        <button id="browse" type="button" class="button">
+        Browse patients
+        </button>
+
+        <a class="button back-button" href="./index.html">Back</a>
+    </p>
+
+    <p id="status" hidden></p>
+
+    <p
+        id="error"
+        class="notice error"
+        role="alert"
+        aria-live="assertive"
+        hidden
+    ></p>
+    </section>
+</main>
+
+<script>
+    /*
+==========================================================================
+PATIENT BROWSER LAUNCHER (WILL'S VERSION)
+--------------------------------------------------------------------------
+Purpose:
+- Access patients beyond the SMART sandbox login dropdown.
+- Search a much larger patient list.
+- Helpful for finding allergy patients and other test cases.
+
+Workflow:
+1. Open SMART patient browser.
+2. Select patient.
+3. Receive patient id.
+4. Launch SMART authorization for that patient.
+==========================================================================
+*/
+
+    var pickerOrigin = "https://patient-browser.smarthealthit.org";
+
+    document
+    .getElementById("browse")
+    .addEventListener("click", choosePatient);
+
+    function choosePatient() {
+    var popup = window.open(
+        pickerOrigin + "/index.html?config=r4",
+        "patient-picker",
+        "width=1000,height=700",
+    );
+
+    if (!popup) {
+        document.getElementById("error").textContent =
+        "Allow popups for this site and try again.";
+        return;
+    }
+
+    document.getElementById("status").hidden = false;
+    document.getElementById("status").textContent =
+        "Choose a patient in the popup window and click Submit.";
+
+    function onMessage(event) {
+        if (event.origin !== pickerOrigin || !event.data) {
+        return;
+        }
+
+        if (event.data.type === "ready") {
+        popup.postMessage(
+            {
+            type: "config",
+            data: {
+                submitStrategy: "manual",
+                outputMode: "id-list",
+            },
+            },
+            pickerOrigin,
+        );
+        return;
+        }
+
+        if (event.data.type !== "result" && event.data.type !== "close") {
+        return;
+        }
+
+        window.removeEventListener("message", onMessage);
+
+        try {
+        popup.close();
+        } catch (e) {}
+
+        var patientId = String(event.data.data || "")
+        .split(",")[0]
+        .trim();
+
+        if (!patientId) {
+        document.getElementById("status").textContent =
+            "No patient selected.";
+        return;
+        }
+
+        authorize(patientId);
+    }
+
+    window.addEventListener("message", onMessage);
+    }
+
+    function authorize(patientId) {
+    /*
+Slot 2 = patient id
+Slot 5 = skip_login
+
+This bypasses the SMART sandbox's normal
+10-patient login dropdown.
+*/
+
+    var launchOptions = [
+        3,
+        patientId,
+        "",
+        "AUTO",
+        1,
+        0,
+        0,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        0,
+        1,
+        "",
+    ];
+
+    var sandboxIss =
+        "https://launch.smarthealthit.org/v/r4/sim/" +
+        btoa(JSON.stringify(launchOptions))
+        .replace(/=+$/g, "")
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_") +
+        "/fhir";
+
+    FHIR.oauth2
+        .authorize({
+        clientId: "my_web_app",
+        scope:
+            "launch/patient openid fhirUser " +
+            "patient/Patient.read " +
+            "patient/AllergyIntolerance.read " +
+            "patient/MedicationRequest.read " +
+            "patient/Condition.read " +
+            "patient/Observation.read " +
+            "patient/Immunization.read " +
+            "patient/Procedure.read",
+        redirectUri: "index.html",
+        iss: sandboxIss,
+        })
+        .catch(function (error) {
+        document.querySelector("h1").textContent =
+            "Could not start sign-in";
+
+        document.getElementById("error").textContent =
+            error.message || String(error);
+        });
+    }
+</script>
+</body>
+</html>
