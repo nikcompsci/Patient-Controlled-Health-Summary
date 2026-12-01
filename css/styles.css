@@ -206,17 +206,22 @@ dd {
 /* List of entries inside one section (for example each medication). */
 .entry-list {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.35rem;
 }
-/* One entry (for example one medication) with a divider line above it. */
+/* One compact entry (for example one medication) with a divider line above it. */
 .entry {
   border-top: 1px solid #dfe6ea;
-  padding-top: 0.75rem;
+  padding-top: 0.35rem;
 }
 /* No divider above the first entry in a section. */
 .entry:first-child {
   border-top: 0;
   padding-top: 0;
+}
+/* One-line summary text: Name | Status (or Name | Value). */
+.entry-line {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 /* Field labels and values inside an entry, in two columns (label | value). */
 .entry dl {

@@ -9,11 +9,11 @@
       resource: "AllergyIntolerance",
     },
     medications: {
-      title: "Current Medications",
+      title: "Medications",
       resource: "MedicationRequest",
     },
     conditions: { title: "Medical Conditions", resource: "Condition" },
-    observations: { title: "Recent Results", resource: "Observation" },
+    observations: { title: "Results", resource: "Observation" },
     immunizations: { title: "Immunizations", resource: "Immunization" },
     procedures: { title: "Procedures", resource: "Procedure" },
   };
@@ -205,7 +205,7 @@
     }
     var list = document.createElement("div");
     list.className = "entry-list";
-    resources.forEach(function (resource) {
+    sortResources(key, resources).forEach(function (resource) {
       var entry = renderEntry(key, resource || {});
       if (entry) {
         list.appendChild(entry);
@@ -219,91 +219,275 @@
     return section;
   }
 
-  // Converts a FHIR resource into a readable entry with only fields present in that resource.
-  // It reads type-specific names, statuses, dates, quantities, reactions, and codes that patients should see in the selected section.
+  // Orders a section's resources for scanning without changing the cached session data.
+  // It copies the array, then sorts by clinically useful status groups and/or newest date first.
+  // Patients should see current items and recent dates near the top of each section.
+  function sortResources(key, resources) {
+    return resources.slice().sort(function (left, right) {
+      var a = left || {};
+      var b = right || {};
+      if (key === "medications") {
+        // Reads MedicationRequest.status, then MedicationRequest.authoredOn.
+        // Current (active/on-hold), then completed, then stopped/cancelled, then newest date first.
+        var statusOrder =
+          medicationStatusRank(a.status) - medicationStatusRank(b.status);
+        if (statusOrder !== 0) {
+          return statusOrder;
+        }
+        return compareDatesDesc(medicationSortDate(a), medicationSortDate(b));
+      }
+      if (key === "conditions") {
+        // Reads Condition.clinicalStatus, then onsetDateTime / onsetPeriod.start / recordedDate.
+        // Active conditions first, then newest available date first.
+        var conditionOrder =
+          conditionStatusRank(a) - conditionStatusRank(b);
+        if (conditionOrder !== 0) {
+          return conditionOrder;
+        }
+        return compareDatesDesc(conditionSortDate(a), conditionSortDate(b));
+      }
+      if (key === "observations") {
+        // Reads Observation.effectiveDateTime, effectivePeriod, or effectiveDate.
+        // Newest results appear first.
+        return compareDatesDesc(
+          observationSortDate(a),
+          observationSortDate(b),
+        );
+      }
+      if (key === "immunizations") {
+        // Reads Immunization.occurrenceDateTime or occurrenceString.
+        // Newest administrations appear first.
+        return compareDatesDesc(
+          immunizationSortDate(a),
+          immunizationSortDate(b),
+        );
+      }
+      if (key === "procedures") {
+        // Reads Procedure.performedDateTime, performedPeriod, or performedString.
+        // Newest procedures appear first.
+        return compareDatesDesc(procedureSortDate(a), procedureSortDate(b));
+      }
+      return 0;
+    });
+  }
+
+  // Maps MedicationRequest.status into Current, Completed, Stopped, then other.
+  // It reads the status code so active medications stay together at the top.
+  function medicationStatusRank(status) {
+    var code = String(status || "").toLowerCase();
+    if (code === "active" || code === "on-hold") {
+      return 0;
+    }
+    if (code === "completed") {
+      return 1;
+    }
+    if (code === "stopped" || code === "cancelled") {
+      return 2;
+    }
+    return 3;
+  }
+
+  // Maps Condition.clinicalStatus into Active, Inactive, Resolved, then other.
+  // It reads clinicalStatus.coding[].code (or text) so active problems stay together at the top.
+  function conditionStatusRank(resource) {
+    var code = conceptCode(resource && resource.clinicalStatus);
+    if (code === "active" || code === "recurrence" || code === "relapse") {
+      return 0;
+    }
+    if (code === "inactive" || code === "remission") {
+      return 1;
+    }
+    if (code === "resolved") {
+      return 2;
+    }
+    return 3;
+  }
+
+  // Reads a CodeableConcept's first coding.code, then text, as a lowercase comparison key.
+  // Used for Condition.clinicalStatus so sorting does not depend on display wording.
+  function conceptCode(value) {
+    if (!value) {
+      return "";
+    }
+    if (typeof value === "string") {
+      return value.toLowerCase();
+    }
+    var coding = Array.isArray(value.coding) ? value.coding[0] : null;
+    if (coding && coding.code) {
+      return String(coding.code).toLowerCase();
+    }
+    if (value.text) {
+      return String(value.text).toLowerCase();
+    }
+    return "";
+  }
+
+  // Reads MedicationRequest.authoredOn for newest-first sorting within a status group.
+  function medicationSortDate(resource) {
+    return resource.authoredOn || "";
+  }
+
+  // Reads Condition.onsetDateTime, onsetPeriod.start, or recordedDate for newest-first sorting.
+  function conditionSortDate(resource) {
+    return (
+      resource.onsetDateTime ||
+      (resource.onsetPeriod && resource.onsetPeriod.start) ||
+      resource.recordedDate ||
+      ""
+    );
+  }
+
+  // Reads Observation.effectiveDateTime, effectivePeriod start/end, or effectiveDate.
+  function observationSortDate(resource) {
+    return (
+      resource.effectiveDateTime ||
+      (resource.effectivePeriod &&
+        (resource.effectivePeriod.start || resource.effectivePeriod.end)) ||
+      resource.effectiveDate ||
+      ""
+    );
+  }
+
+  // Reads Immunization.occurrenceDateTime or occurrenceString.
+  function immunizationSortDate(resource) {
+    return resource.occurrenceDateTime || resource.occurrenceString || "";
+  }
+
+  // Reads Procedure.performedDateTime, performedPeriod start/end, or performedString.
+  function procedureSortDate(resource) {
+    return (
+      resource.performedDateTime ||
+      (resource.performedPeriod &&
+        (resource.performedPeriod.start || resource.performedPeriod.end)) ||
+      resource.performedString ||
+      ""
+    );
+  }
+
+  // Compares FHIR date strings newest-first without converting time zones.
+  // Missing dates sort last so dated entries remain easier to scan.
+  function compareDatesDesc(left, right) {
+    var a = dateSortKey(left);
+    var b = dateSortKey(right);
+    if (!a && !b) {
+      return 0;
+    }
+    if (!a) {
+      return 1;
+    }
+    if (!b) {
+      return -1;
+    }
+    if (a === b) {
+      return 0;
+    }
+    return a > b ? -1 : 1;
+  }
+
+  // Keeps the leading YYYY-MM-DD (and time if present) so ISO date strings compare in calendar order.
+  function dateSortKey(value) {
+    return String(value === undefined || value === null ? "" : value).trim();
+  }
+
+  // Converts a FHIR resource into a compact one-line entry patients can scan quickly.
+  // It reads the resource name plus clinically useful facts (reaction, value, date, or status) and joins them with " | ".
+  // Patients should see lines such as "Lisinopril 10 MG Oral Tablet | Jan 15, 2025 | Active".
   function renderEntry(key, resource) {
     var title = resourceTitle(key, resource);
-    var fields = [];
-    if (key === "allergies") {
-      add(fields, "Clinical status", codeable(resource.clinicalStatus));
-      add(fields, "Verification status", codeable(resource.verificationStatus));
-      add(fields, "Criticality", resource.criticality);
-      add(fields, "Recorded date", resource.recordedDate);
-      (Array.isArray(resource.reaction) ? resource.reaction : []).forEach(
-        function (reaction) {
-          add(fields, "Reaction", firstCode(reaction.manifestation));
-          add(fields, "Severity", reaction.severity);
-        },
-      );
-    } else if (key === "medications") {
-      add(fields, "Status", resource.status);
-      add(fields, "Dosage", dosageText(resource.dosageInstruction));
-      add(fields, "Authored date", resource.authoredOn);
-      var requestPeriod = firstDosagePeriod(resource.dosageInstruction);
-      add(fields, "Frequency", requestPeriod.frequency);
-      add(fields, "Start date", requestPeriod.start);
-    } else if (key === "conditions") {
-      add(fields, "Clinical status", codeable(resource.clinicalStatus));
-      add(fields, "Verification status", codeable(resource.verificationStatus));
-      add(
-        fields,
-        "Onset date",
-        resource.onsetDateTime ||
-          (resource.onsetPeriod && resource.onsetPeriod.start) ||
-          resource.onsetString,
-      );
-      add(fields, "Recorded date", resource.recordedDate);
-    } else if (key === "observations") {
-      add(fields, "Value", observationValue(resource));
-      add(
-        fields,
-        "Effective date",
-        resource.effectiveDateTime ||
-          (resource.effectivePeriod &&
-            (resource.effectivePeriod.start || resource.effectivePeriod.end)) ||
-          resource.effectiveDate,
-      );
-      add(fields, "Issued date", resource.issued);
-      add(fields, "Interpretation", firstCode(resource.interpretation));
-      add(fields, "Reference range", referenceRange(resource.referenceRange));
-    } else if (key === "immunizations") {
-      add(fields, "Status", resource.status);
-      add(
-        fields,
-        "Administration date",
-        resource.occurrenceDateTime || resource.occurrenceString,
-      );
-      add(fields, "Lot number", resource.lotNumber);
-    } else if (key === "procedures") {
-      add(fields, "Status", resource.status);
-      add(
-        fields,
-        "Procedure date",
-        resource.performedDateTime ||
-          (resource.performedPeriod &&
-            (resource.performedPeriod.start || resource.performedPeriod.end)),
-      );
-      add(fields, "Performed date", resource.performedString);
+    var detail = compactDetail(key, resource);
+    if (!title && !detail) {
+      return null;
     }
     var article = document.createElement("article");
     article.className = "entry";
-    if (title) {
-      var h = document.createElement("h4");
-      h.textContent = title;
-      article.appendChild(h);
+    var line = document.createElement("p");
+    line.className = "entry-line";
+    line.textContent =
+      title && detail ? title + " | " + detail : title || detail;
+    article.appendChild(line);
+    return article;
+  }
+
+  // Builds the facts shown after the resource name on each compact summary line.
+  // Empty facts are skipped so missing FHIR fields do not leave blank " | " segments.
+  // Patients should see only the useful pieces that exist for that resource.
+  function compactDetail(key, resource) {
+    var parts = [];
+    if (key === "allergies") {
+      // Reads AllergyIntolerance.reaction[].manifestation and AllergyIntolerance.reaction[].severity.
+      // Used so the line reads "Penicillin | Reaction: Rash | Severity: Moderate".
+      (Array.isArray(resource.reaction) ? resource.reaction : []).forEach(
+        function (reaction) {
+          var manifestation = firstCode(reaction.manifestation);
+          var severity = formatCodeWord(reaction.severity);
+          if (manifestation) {
+            parts.push("Reaction: " + manifestation);
+          }
+          if (severity) {
+            parts.push("Severity: " + severity);
+          }
+        },
+      );
+    } else if (key === "medications") {
+      // Reads MedicationRequest.authoredOn and MedicationRequest.status.
+      // Used so the line reads "Lisinopril 10 MG Oral Tablet | Jan 15, 2025 | Active".
+      if (resource.authoredOn) {
+        parts.push(formatShortDate(resource.authoredOn));
+      }
+      parts.push(formatCodeWord(resource.status));
+    } else if (key === "conditions") {
+      // Reads Condition.clinicalStatus.
+      // Used so the line reads "Hypertension | Active".
+      parts.push(codeable(resource.clinicalStatus));
+    } else if (key === "observations") {
+      // Reads Observation.value[x] (or component values) and Observation.effectiveDateTime.
+      // Used so the line reads "Hemoglobin A1c | 5.8 % | Feb 10, 2025".
+      parts.push(observationValue(resource));
+      var effective =
+        resource.effectiveDateTime ||
+        (resource.effectivePeriod &&
+          (resource.effectivePeriod.start || resource.effectivePeriod.end)) ||
+        resource.effectiveDate;
+      if (effective) {
+        parts.push(formatShortDate(effective));
+      }
+    } else if (key === "immunizations") {
+      // Reads Immunization.occurrenceDateTime (or occurrenceString). Status is not shown.
+      // Used so the line reads "Influenza, seasonal, injectable | Oct 15, 2024".
+      var given =
+        resource.occurrenceDateTime || resource.occurrenceString;
+      if (given) {
+        parts.push(formatShortDate(given));
+      }
+    } else if (key === "procedures") {
+      // Reads Procedure.performedDateTime, performedPeriod, or performedString. Status is not shown.
+      // Used so the line reads "Appendectomy | Jul 22, 2012".
+      var performed =
+        resource.performedDateTime ||
+        (resource.performedPeriod &&
+          (resource.performedPeriod.start || resource.performedPeriod.end)) ||
+        resource.performedString;
+      if (performed) {
+        parts.push(formatShortDate(performed));
+      }
     }
-    if (fields.length) {
-      var dl = document.createElement("dl");
-      fields.forEach(function (field) {
-        var dt = document.createElement("dt");
-        dt.textContent = field.label;
-        var dd = document.createElement("dd");
-        dd.textContent = field.value;
-        dl.append(dt, dd);
-      });
-      article.appendChild(dl);
+    return parts.filter(Boolean).join(" | ");
+  }
+
+  // Turns a FHIR code such as "active" or "on-hold" into "Active" or "On Hold".
+  // It reads the raw status/type string from the resource, not a CodeableConcept.
+  // Patients should see ordinary words instead of lowercase FHIR codes.
+  function formatCodeWord(value) {
+    if (!value || typeof value !== "string") {
+      return "";
     }
-    return title || fields.length ? article : null;
+    return value
+      .split(/[-_\s]+/)
+      .filter(Boolean)
+      .map(function (word) {
+        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+      })
+      .join(" ");
   }
 
   // Chooses a patient-readable display name from each supported FHIR resource's CodeableConcept or medication reference.
@@ -381,6 +565,16 @@
     if (resource.valueDateTime) {
       // DATE CHANGE 2 of 4: a date used as a result value is formatted too.
       return formatDate(resource.valueDateTime);
+    }
+    // Reads Observation.component[].value[x] when the parent Observation has no single value.
+    // Used for panels such as blood pressure so the patient still sees a one-line result.
+    if (Array.isArray(resource.component) && resource.component.length) {
+      return resource.component
+        .map(function (component) {
+          return observationValue(component || {});
+        })
+        .filter(Boolean)
+        .join(" / ");
     }
     return "";
   }
@@ -488,6 +682,46 @@
       "October",
       "November",
       "December",
+    ];
+    var text = String(
+      value === undefined || value === null ? "" : value,
+    ).trim();
+    var match = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?(?:[T ]\d.*)?$/.exec(text);
+    if (!match) {
+      return text;
+    }
+    var year = match[1];
+    var month = match[2] ? Number(match[2]) : 0;
+    var day = match[3] ? Number(match[3]) : 0;
+    if (!month) {
+      return year;
+    }
+    if (month < 1 || month > 12) {
+      return text;
+    }
+    if (!day) {
+      return monthNames[month - 1] + " " + year;
+    }
+    return monthNames[month - 1] + " " + day + ", " + year;
+  }
+
+  // Turns a FHIR date such as "2025-01-15" or "2025-02-10T10:00:00Z" into a short summary date like "Jan 15, 2025".
+  // It reads the date text directly (no time zone math) so the calendar day never shifts.
+  // Patients should see compact dates on one-line entries; birth dates still use the longer formatDate().
+  function formatShortDate(value) {
+    var monthNames = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
     ];
     var text = String(
       value === undefined || value === null ? "" : value,
