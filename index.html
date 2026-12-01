@@ -6,6 +6,9 @@
     <title>Your Health Record Summary</title>
     <link rel="stylesheet" href="css/styles.css" />
     <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+    <!-- Same QR library Will Laolagi uses in the Week 10 SMART Health Link.
+         Nothing is drawn until the patient clicks Create health link. -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script defer src="js/app.js"></script>
   </head>
 
@@ -77,6 +80,36 @@
           record
         </h2>
         <div id="summary-sections" class="summary-grid"></div>
+        <!-- Sharing is added after the summary. It uses the sections already on screen.
+             It does not replace Back to Summary Choices or generate a new summary. -->
+        <section
+          id="health-link"
+          class="summary-card"
+          aria-labelledby="health-link-title"
+        >
+          <h3 id="health-link-title">Share this summary</h3>
+          <p>
+            Create a SMART Health Link for the information in this summary.
+            Only the sections you selected are encrypted and shared.
+          </p>
+          <p>
+            <button type="button" class="button" id="create-health-link">
+              Create health link
+            </button>
+          </p>
+          <p
+            id="health-link-status"
+            class="notice"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></p>
+          <label class="visually-hidden" for="health-link-url"
+            >SMART Health Link viewer address</label
+          >
+          <textarea id="health-link-url" readonly hidden></textarea>
+          <div id="health-link-qr" hidden></div>
+        </section>
         <p>
           <a class="button" href="./choice.html">Back to Summary Choices</a>
         </p>

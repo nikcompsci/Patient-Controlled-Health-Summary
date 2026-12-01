@@ -1353,6 +1353,242 @@
     return paragraph;
   }
 
+  // Week 10 SMART Health Link.
+  // The summary is already on screen. These functions do not read the FHIR server again.
+  // They take the same selected, filtered resources and run Will Laolagi's sequence:
+  // Assemble IPS → Encrypt → Upload → SMART Health Link → QR code.
+  //
+  // LOINC codes identify each IPS section. Only a selected summary section is added.
+  // Procedures are included because this app lets the patient select Tests and Procedures.
+  // Will's app does not retrieve Procedure, so that one section is the addition.
+  var ipsSections = {
+    allergies: { title: "Allergies and intolerances", code: "48765-2" },
+    medications: { title: "Medications", code: "10160-0" },
+    conditions: { title: "Problems", code: "11450-4" },
+    observations: { title: "Results", code: "30954-2" },
+    immunizations: { title: "Immunizations", code: "11369-6" },
+    procedures: { title: "History of Procedures", code: "47519-4" },
+  };
+
+  // Builds the International Patient Summary document from the cached session.
+  // Reads patientHealthSummaryData plus the section keys and status filters
+  // already saved for this summary. filterResources() is the same function
+  // that builds the on-screen summary, so the document cannot contain a
+  // section the patient did not select or a medication/condition status they filtered out.
+  // The bundle always has the Patient and a Composition. Clinical resources are added
+  // only for the selected keys, in the same order as the summary.
+  function ipsBundle(data) {
+    var patient = (data && data.patient) || {};
+    var selected = readSelections();
+    var patientEntry = entry(patient);
+    var sectionEntries = [];
+    var compositionSections = [];
+
+    selected.forEach(function (key) {
+      var definition = ipsSections[key];
+      if (!definition || !sections[key]) {
+        return;
+      }
+      var source = data.resources && data.resources[key];
+      var list = Array.isArray(source) ? source : [];
+      // Selected section, after the existing status filters. This is the summary list.
+      var filtered = filterResources(key, list);
+      var entries = filtered.map(entry);
+      sectionEntries = sectionEntries.concat(entries);
+      compositionSections.push(
+        section(definition.title, definition.code, entries),
+      );
+    });
+
+    // Composition is the table of contents. Its section list is the patient's selection.
+    // A selected section with no resources keeps an emptyReason, matching "No entries found."
+    var composition = {
+      resourceType: "Composition",
+      status: "final",
+      type: loinc("60591-5", "Patient summary Document"),
+      subject: { reference: patientEntry.fullUrl },
+      date: new Date().toISOString(),
+      title: "International Patient Summary",
+      author: [{ display: "Patient-Controlled Health Summary" }],
+      section: compositionSections,
+    };
+
+    return {
+      resourceType: "Bundle",
+      type: "document",
+      timestamp: new Date().toISOString(),
+      entry: [entry(composition), patientEntry].concat(sectionEntries),
+    };
+  }
+
+  // Wraps one FHIR resource as a Bundle entry, using a copy so the cached summary is unchanged.
+  // fullUrl is urn:uuid: plus the resource id. The Composition points at these urls.
+  // A resource without an id gets a new one on the copy only.
+  function entry(resource) {
+    var copy = JSON.parse(JSON.stringify(resource || {}));
+    if (!copy.id) {
+      copy.id = crypto.randomUUID();
+    }
+    return { fullUrl: "urn:uuid:" + copy.id, resource: copy };
+  }
+
+  // One Composition.section. The LOINC code tells a viewer which IPS section this is.
+  // When the patient selected the section but no resources matched, emptyReason is set
+  // and nothing clinical is added to the SMART Health Link for that section.
+  function section(title, code, entries) {
+    var block = { title: title, code: loinc(code, title) };
+    if (entries.length) {
+      block.entry = entries.map(function (item) {
+        return { reference: item.fullUrl };
+      });
+    } else {
+      block.emptyReason = { text: "No information available" };
+    }
+    return block;
+  }
+
+  // Builds a LOINC CodeableConcept. IPS section codes and the document type use this.
+  function loinc(code, display) {
+    return {
+      coding: [{ system: "http://loinc.org", code: code, display: display }],
+    };
+  }
+
+  // Runs Will's Week 10 share sequence on the filtered IPS bundle.
+  // Encrypts with jose (dir + A256GCM) and a random 32-byte key.
+  // Uploads the JWE to api.vaxx.link, then builds a shlink payload with url, key, and label.
+  // There is no U flag, so the viewer uses the manifest. The QR code is the viewer address.
+  // The link contains only the IPS built above, which is the summary the patient is looking at.
+  async function createHealthLink(data) {
+    var status = document.getElementById("health-link-status");
+    var button = document.getElementById("create-health-link");
+    status.hidden = false;
+    status.classList.remove("error");
+    button.disabled = true;
+
+    try {
+      if (!readSelections().length) {
+        throw new Error(
+          "Choose at least one section before creating a health link.",
+        );
+      }
+      status.textContent = "Encrypting the summary…";
+      // Same library and header Will uses. The key encrypts the file; the server never receives it.
+      var jose = await import("https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm");
+      var bundle = ipsBundle(data);
+      var keyBytes = crypto.getRandomValues(new Uint8Array(32));
+      var key = base64url(keyBytes);
+      var token = await new jose.CompactEncrypt(
+        new TextEncoder().encode(JSON.stringify(bundle)),
+      )
+        .setProtectedHeader({
+          alg: "dir",
+          enc: "A256GCM",
+          cty: "application/fhir+json",
+        })
+        .encrypt(keyBytes);
+
+      status.textContent = "Hosting the encrypted file…";
+      var created = await fetch("https://api.vaxx.link/api/shl", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}",
+      });
+      if (!created.ok) {
+        throw new Error(
+          "Could not create a health link (" + created.status + ").",
+        );
+      }
+      var shl = await created.json();
+      var uploaded = await fetch(
+        "https://api.vaxx.link/api/shl/" +
+          encodeURIComponent(shl.id) +
+          "/file",
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/fhir+json",
+            authorization: "Bearer " + shl.managementToken,
+          },
+          body: token,
+        },
+      );
+      if (!uploaded.ok) {
+        throw new Error(
+          "Could not host the encrypted summary (" + uploaded.status + ").",
+        );
+      }
+
+      // No flag property: the Week 10 diagram says "No U flag → use manifest."
+      var payload = {
+        url: "https://api.vaxx.link/api/shl/" + shl.id,
+        key: key,
+        label: "International Patient Summary",
+      };
+      var shlink = "shlink:/" + base64url(JSON.stringify(payload));
+      var viewer = "https://viewer.tcpdev.org/shlink.html#" + shlink;
+      var box = document.getElementById("health-link-url");
+      box.hidden = false;
+      box.value = viewer;
+      drawQr(viewer);
+      status.textContent =
+        "Scan this code, or copy the link. It shares only the sections in this summary.";
+    } catch (error) {
+      status.classList.add("error");
+      status.textContent = (error && error.message) || String(error);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  // Draws the QR code for the viewer address. Scanning it opens the SMART Health Link.
+  // The image is the viewer URL, which includes the shlink payload. Will's QR options are kept.
+  function drawQr(text) {
+    if (typeof QRCode === "undefined") {
+      throw new Error("The QR code library did not load.");
+    }
+    var holder = document.getElementById("health-link-qr");
+    holder.hidden = false;
+    holder.textContent = "";
+    new QRCode(holder, {
+      text: text,
+      width: 240,
+      height: 240,
+      correctLevel: QRCode.CorrectLevel.L,
+    });
+  }
+
+  // Encodes bytes or a string as base64url, with no padding.
+  // The encryption key and the shlink payload both use this encoding.
+  function base64url(value) {
+    var bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
+    var binary = "";
+    bytes.forEach(function (byte) {
+      binary += String.fromCharCode(byte);
+    });
+    return btoa(binary).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+  }
+
+  // Starts a health link from the record already stored for this browser session.
+  // Does not request FHIR resources and does not change the saved selections.
+  function startHealthLink() {
+    var data = readStoredData();
+    var status = document.getElementById("health-link-status");
+    if (!data) {
+      status.hidden = false;
+      status.classList.add("error");
+      status.textContent =
+        "Your record is not available in this session. Sign in to retrieve it.";
+      return;
+    }
+    createHealthLink(data);
+  }
+
+  var createLink = document.getElementById("create-health-link");
+  if (createLink) {
+    createLink.addEventListener("click", startHealthLink);
+  }
+
   // Signs the patient out of the SMART app and removes this app's cached patient data and choices.
   // It clears sessionStorage before returning to the signed-out home page, so the next visit requests fresh authorization.
   var signOut = document.getElementById("sign-out");
