@@ -16,9 +16,9 @@
       resource: "MedicationRequest",
     },
     conditions: { title: "Medical Conditions", resource: "Condition" },
-    observations: { title: "Results", resource: "Observation" },
+    observations: { title: "Labs and Health Measurements", resource: "Observation" },
     immunizations: { title: "Immunizations", resource: "Immunization" },
-    procedures: { title: "Procedures", resource: "Procedure" },
+    procedures: { title: "Tests and Procedures", resource: "Procedure" },
   };
 
   var page = document.body.getAttribute("data-page");
@@ -151,21 +151,37 @@
             );
           }
           syncSubfilterVisibility();
+          updateChoiceError();
+        });
+      });
+    document
+      .querySelectorAll(
+        'input[name="sections"]:not([value="medications"]):not([value="conditions"])',
+      )
+      .forEach(function (input) {
+        input.addEventListener("change", updateChoiceError);
+      });
+    document
+      .querySelectorAll(
+        'input[name="medication-status"], input[name="condition-status"]',
+      )
+      .forEach(function (input) {
+        input.addEventListener("change", function () {
+          if (input.checked) {
+            checkParentForSubfilter(input.name);
+          }
+          updateChoiceError();
         });
       });
     document
       .getElementById("choice-form")
       .addEventListener("submit", function (event) {
         event.preventDefault();
-        var selected = Array.prototype.slice
-          .call(document.querySelectorAll('input[name="sections"]:checked'))
-          .map(function (input) {
-            return input.value;
-          });
-        if (!selected.length) {
-          document.getElementById("choice-error").hidden = false;
+        if (!hasValidChoice()) {
+          updateChoiceError();
           return;
         }
+        var selected = selectedSectionKeys();
         sessionStorage.setItem(SELECTION_KEY, JSON.stringify(selected));
         sessionStorage.setItem(
           SUBFILTER_KEY,
@@ -182,6 +198,93 @@
         );
         location.href = "./index.html";
       });
+    var backToSummary = document.querySelector(".nav-back");
+    if (backToSummary) {
+      backToSummary.addEventListener("click", function (event) {
+        // A summary exists only after Generate Summary writes patientHealthSummarySelections.
+        // Missing or empty selections mean the patient has not created a summary yet this session.
+        if (!hasGeneratedSummary()) {
+          event.preventDefault();
+          showChoiceError(
+            "No summary available. Create a summary first.",
+          );
+        }
+      });
+    }
+  }
+
+  // True when the patient has chosen a section checkbox or a medication/condition status filter.
+  // Child filters such as Current or Inactive count as a valid choice by themselves.
+  function hasValidChoice() {
+    return selectedSectionKeys().length > 0;
+  }
+
+  // Collects parent section keys plus any parent implied by a checked status filter.
+  // A checked Current medication filter still means the Medications section is wanted.
+  function selectedSectionKeys() {
+    var selected = checkedNamedValues("sections");
+    if (
+      checkedNamedValues("medication-status").length &&
+      selected.indexOf("medications") === -1
+    ) {
+      selected.push("medications");
+    }
+    if (
+      checkedNamedValues("condition-status").length &&
+      selected.indexOf("conditions") === -1
+    ) {
+      selected.push("conditions");
+    }
+    return selected;
+  }
+
+  // Shows or hides the Generate Summary validation message without reloading.
+  // Patients should see "Select at least one section to create your summary." when no category is selected.
+  function updateChoiceError() {
+    if (hasValidChoice()) {
+      hideChoiceError();
+      return;
+    }
+    showChoiceError("Select at least one section to create your summary.");
+  }
+
+  // True when Generate Summary has already saved section keys in sessionStorage.
+  // It reads patientHealthSummarySelections, not the checkboxes on the current form.
+  // A separate message is used because "no sections checked" is not the same as "no summary created yet."
+  function hasGeneratedSummary() {
+    return readSelections().length > 0;
+  }
+
+  // Places a patient-facing message in the existing choice error box without leaving the page.
+  function showChoiceError(message) {
+    var error = document.getElementById("choice-error");
+    if (!error) {
+      return;
+    }
+    error.textContent = message;
+    error.hidden = false;
+  }
+
+  // Hides the choice error box after a valid selection is made.
+  function hideChoiceError() {
+    var error = document.getElementById("choice-error");
+    if (error) {
+      error.hidden = true;
+    }
+  }
+
+  // Checks the Medications or Medical Conditions parent when a child status filter is turned on.
+  // FHIR filter values stay the same; this only keeps the parent checkbox in sync for the patient.
+  function checkParentForSubfilter(filterName) {
+    var parentValue =
+      filterName === "medication-status" ? "medications" : "conditions";
+    var parent = document.querySelector(
+      'input[name="sections"][value="' + parentValue + '"]',
+    );
+    if (parent && !parent.checked) {
+      parent.checked = true;
+      syncSubfilterVisibility();
+    }
   }
 
   // Shows medication or condition child options only while that parent section is checked.
