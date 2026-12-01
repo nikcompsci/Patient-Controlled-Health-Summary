@@ -14,6 +14,8 @@ If an urgent care clinic asks for the exact name of a previous procedure, such a
 
 If a specialist asks about a previous medication, allergy, or vaccine, many patients end up digging through portal screens while trying to answer questions from memory.
 
+If a patient with severe food allergies needs to share allergy information with a caterer, event organizer, school, or camp, sharing an entire health record may be unnecessary.
+
 Most patient portals are designed around displaying everything. This application is designed around helping patients quickly drill down to find exactly what they need right now.
 
 **Simple Core Philosophy:**
@@ -30,6 +32,8 @@ Most patient portals are designed around displaying everything. This application
 
 After the patient signs in through SMART on FHIR, the app reads their Patient resource and supported clinical resources from the connected FHIR R4 server. Patients choose the sections that matter to them and generate a focused summary from the data already retrieved for that browser session. Changing the selection does not make another FHIR request. The same retrieved dataset can be used to generate multiple focused summaries during a single session.
 
+Patients can also generate a SMART HEALTH LINK and QR code from the selected information. Only the selected sections are included in the generated International Patient Summary (IPS), SMART HEALTH LINK, and QR code.
+
 ## Features
 
 - SMART on FHIR patient authentication
@@ -39,6 +43,10 @@ After the patient signs in through SMART on FHIR, the app reads their Patient re
 - Responsive, semantic HTML with keyboard-accessible controls
 - Read-only FHIR access
 - Graceful handling of empty and partially populated resources
+- Patient-controlled SMART HEALTH LINKS
+- QR code generation from patient-selected data
+- Patient-controlled International Patient Summary (IPS) generation
+- Share only selected categories instead of the entire patient record
 
 ## Architecture
 
@@ -52,8 +60,27 @@ choice.html
     (select desired sections; save choices in sessionStorage)
     ↓
 index.html
-    (display the selected summary from the cached dataset)
+    (display selected summary from cached dataset)
+    ↓
+Generate SMART HEALTH LINK
+    ↓
+Build patient-controlled IPS Bundle
+    ↓
+Generate SMART HEALTH LINK
+    ↓
+Generate QR Code
 ```
+
+## Planned Enhancements
+
+- Add a "Download Summary" button that explains where to find the SAVE TO PDF link in the SMART Health Link
+- Add a "Download JSON" button that explains where to find the SAVE TO FHIR link in the SMART Health Link
+- Additional focused summary views based on patient needs
+- Add a timeframe filter in a popup window after **Generate Summary** button is selected of
+  -  1 year
+  - 5 years
+  - all time
+  -  date picker 
 
 ## FHIR resources used
 
@@ -81,17 +108,6 @@ Add project screenshots here when available:
 
 - `![Summary choices](screenshots/summary-choices.png)`
 - `![Generated patient summary](screenshots/generated-summary.png)`
-
-## Planned Enhancements
-
-- Medication filtering by status:
-  - Current medications
-  - Completed medications
-  - Stopped medications
-- Patient-controlled SMART Health Links
-- Patient-controlled QR code generation
-- Share only selected categories rather than the entire patient record
-- Additional focused summary views based on patient needs
 
 ## How to run
 
