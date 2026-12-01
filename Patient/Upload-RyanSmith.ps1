@@ -4,7 +4,7 @@
     Seed, verify, or delete the fictional FHIR R4 patient Ryan Smith on the SMART Health IT sandbox.
 
 .DESCRIPTION
-    Uploads 16 FHIR R4 resources with PUT (preserving custom IDs), verifies via Patient/$everything,
+    Uploads 18 FHIR R4 resources with PUT (preserving custom IDs), verifies via Patient/$everything,
     or deletes them in reverse dependency order. Defaults to -Upload when no mode switch is passed.
 
 .PARAMETER Upload
@@ -14,7 +14,7 @@
     GET Patient/ryan-smith-r4/$everything and print a grouped summary.
 
 .PARAMETER Delete
-    DELETE all 16 resources in reverse dependency order. 404/410 are treated as already gone.
+    DELETE all 18 resources in reverse dependency order. 404/410 are treated as already gone.
 
 .PARAMETER FhirBaseUrl
     FHIR R4 base URL (no trailing slash). Default: https://r4.smarthealthit.org
@@ -68,6 +68,8 @@ $script:ResourceManifest = @(
     @{ File = '03-allergy-peanut.json';          Type = 'AllergyIntolerance'; Id = 'ryan-smith-allergy-peanut' }
     @{ File = '04-condition-hypertension.json';  Type = 'Condition';          Id = 'ryan-smith-cond-hypertension' }
     @{ File = '05-condition-rhinitis.json';      Type = 'Condition';          Id = 'ryan-smith-cond-rhinitis' }
+    @{ File = '17-condition-migraine.json';      Type = 'Condition';          Id = 'ryan-smith-cond-migraine' }
+    @{ File = '18-condition-crohns.json';        Type = 'Condition';          Id = 'ryan-smith-cond-crohns' }
     @{ File = '06-medreq-lisinopril.json';       Type = 'MedicationRequest';  Id = 'ryan-smith-med-lisinopril' }
     @{ File = '07-medreq-metformin.json';        Type = 'MedicationRequest';  Id = 'ryan-smith-med-metformin' }
     @{ File = '08-medreq-amoxicillin.json';      Type = 'MedicationRequest';  Id = 'ryan-smith-med-amoxicillin' }

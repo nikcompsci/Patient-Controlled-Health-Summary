@@ -3,6 +3,9 @@
 
   var STORAGE_KEY = "patientHealthSummaryData";
   var SELECTION_KEY = "patientHealthSummarySelections";
+  var SUBFILTER_KEY = "patientHealthSummarySubfilters";
+  var MEDICATION_FILTERS = ["current", "completed", "stopped"];
+  var CONDITION_FILTERS = ["active", "inactive", "resolved", "remission"];
   var sections = {
     allergies: {
       title: "Allergies and Reactions",
@@ -130,6 +133,26 @@
       .forEach(function (input) {
         input.checked = selections.indexOf(input.value) !== -1;
       });
+    var savedFilters = readSubfilters();
+    restoreNamedChecks("medication-status", savedFilters.medications);
+    restoreNamedChecks("condition-status", savedFilters.conditions);
+    syncSubfilterVisibility();
+    document
+      .querySelectorAll(
+        'input[name="sections"][value="medications"], input[name="sections"][value="conditions"]',
+      )
+      .forEach(function (input) {
+        input.addEventListener("change", function () {
+          if (!input.checked) {
+            clearNamedChecks(
+              input.value === "medications"
+                ? "medication-status"
+                : "condition-status",
+            );
+          }
+          syncSubfilterVisibility();
+        });
+      });
     document
       .getElementById("choice-form")
       .addEventListener("submit", function (event) {
@@ -144,7 +167,70 @@
           return;
         }
         sessionStorage.setItem(SELECTION_KEY, JSON.stringify(selected));
+        sessionStorage.setItem(
+          SUBFILTER_KEY,
+          JSON.stringify({
+            medications:
+              selected.indexOf("medications") !== -1
+                ? checkedNamedValues("medication-status")
+                : [],
+            conditions:
+              selected.indexOf("conditions") !== -1
+                ? checkedNamedValues("condition-status")
+                : [],
+          }),
+        );
         location.href = "./index.html";
+      });
+  }
+
+  // Shows medication or condition child options only while that parent section is checked.
+  // It reads the Medications and Medical Conditions checkboxes; patients see the nested filters only after selecting the parent.
+  function syncSubfilterVisibility() {
+    var medicationParent = document.querySelector(
+      'input[name="sections"][value="medications"]',
+    );
+    var conditionParent = document.querySelector(
+      'input[name="sections"][value="conditions"]',
+    );
+    var medicationList = document.getElementById("medication-subfilters");
+    var conditionList = document.getElementById("condition-subfilters");
+    if (medicationList) {
+      medicationList.hidden = !(medicationParent && medicationParent.checked);
+    }
+    if (conditionList) {
+      conditionList.hidden = !(conditionParent && conditionParent.checked);
+    }
+  }
+
+  // Restores previously chosen child checkboxes from the saved sub-filter lists.
+  // It reads the stored Current/Stopped/Completed or Current/Inactive/Resolved/Remission values.
+  function restoreNamedChecks(name, values) {
+    var allowed = Array.isArray(values) ? values : [];
+    document.querySelectorAll('input[name="' + name + '"]').forEach(
+      function (input) {
+        input.checked = allowed.indexOf(input.value) !== -1;
+      },
+    );
+  }
+
+  // Clears child checkboxes when the parent section is turned off.
+  // Patients should not keep a hidden Current filter after unchecking Medications or Medical Conditions.
+  function clearNamedChecks(name) {
+    document.querySelectorAll('input[name="' + name + '"]').forEach(
+      function (input) {
+        input.checked = false;
+      },
+    );
+  }
+
+  // Collects the checked child filter values from the choice form.
+  // It reads medication-status or condition-status checkboxes for saving with the section choices.
+  function checkedNamedValues(name) {
+    return Array.prototype.slice
+      .call(document.querySelectorAll('input[name="' + name + '"]:checked'))
+      .map(function (input) {
+        return input.value;
       });
   }
 
@@ -199,24 +285,155 @@
     var heading = document.createElement("h3");
     heading.textContent = sections[key].title;
     section.appendChild(heading);
-    if (!Array.isArray(resources) || resources.length === 0) {
-      section.appendChild(textParagraph("No entries found."));
-      return section;
-    }
+    var source = Array.isArray(resources) ? resources : [];
+    var filtered = filterResources(key, source);
+    var selectedGroups = selectedFilterGroups(key);
     var list = document.createElement("div");
     list.className = "entry-list";
-    sortResources(key, resources).forEach(function (resource) {
-      var entry = renderEntry(key, resource || {});
-      if (entry) {
-        list.appendChild(entry);
-      }
-    });
+    if (
+      (key === "medications" || key === "conditions") &&
+      selectedGroups.length
+    ) {
+      appendGroupedFilterEntries(list, key, filtered, selectedGroups);
+    } else {
+      sortResources(key, filtered).forEach(function (resource) {
+        var entry = renderEntry(key, resource || {});
+        if (entry) {
+          list.appendChild(entry);
+        }
+      });
+    }
     if (!list.childElementCount) {
       section.appendChild(textParagraph("No entries found."));
     } else {
       section.appendChild(list);
     }
     return section;
+  }
+
+  // Reads the child status filters chosen for Medications or Medical Conditions.
+  // It uses the saved sub-filter list, not the FHIR resources themselves.
+  function selectedFilterGroups(key) {
+    var filters = readSubfilters();
+    if (key === "medications") {
+      return filters.medications;
+    }
+    if (key === "conditions") {
+      return filters.conditions;
+    }
+    return [];
+  }
+
+  // Builds one-line rows for each selected status filter in the patient-facing sort order.
+  // Matching FHIR resources are listed first in that group; an empty selected filter shows a clear message.
+  function appendGroupedFilterEntries(list, key, resources, selectedGroups) {
+    var used = [];
+    orderedFilterGroups(key, selectedGroups).forEach(function (group) {
+      var groupResources = sortResources(
+        key,
+        resources.filter(function (resource) {
+          return resourceFilterGroup(key, resource || {}) === group;
+        }),
+      );
+      if (groupResources.length) {
+        groupResources.forEach(function (resource) {
+          var entry = renderEntry(key, resource || {});
+          if (entry) {
+            list.appendChild(entry);
+            used.push(resource);
+          }
+        });
+      } else {
+        list.appendChild(emptyFilterEntry(emptyFilterMessage(key, group)));
+      }
+    });
+    // Unexpected FHIR statuses still appear after the selected groups so the record is not hidden.
+    sortResources(
+      key,
+      resources.filter(function (resource) {
+        return used.indexOf(resource) === -1;
+      }),
+    ).forEach(function (resource) {
+      var entry = renderEntry(key, resource || {});
+      if (entry) {
+        list.appendChild(entry);
+      }
+    });
+  }
+
+  // Keeps selected child filters in the same order patients see on the summary.
+  // Medications: Current, Stopped, Completed. Conditions: Current, Inactive, Resolved, Remission.
+  function orderedFilterGroups(key, selectedGroups) {
+    var order =
+      key === "medications"
+        ? ["current", "stopped", "completed"]
+        : ["active", "inactive", "resolved", "remission"];
+    return order.filter(function (group) {
+      return selectedGroups.indexOf(group) !== -1;
+    });
+  }
+
+  // Reads the filter group already mapped from MedicationRequest.status or Condition.clinicalStatus.
+  function resourceFilterGroup(key, resource) {
+    if (key === "medications") {
+      return medicationFilterGroup(resource.status);
+    }
+    if (key === "conditions") {
+      return conditionFilterGroup(resource);
+    }
+    return "";
+  }
+
+  // Builds the empty-filter sentence shown when a selected status has no matching resources.
+  // Patients should see "No medications found | Current" instead of a blank section.
+  function emptyFilterMessage(key, group) {
+    var label = filterGroupDisplayLabel(key, group);
+    if (key === "medications") {
+      return "No medications found | " + label;
+    }
+    return "No medical conditions found | " + label;
+  }
+
+  // Turns a stored filter value into the patient-facing word used after the pipe.
+  // FHIR filter value "active" still means an active condition, but the label shown is "Current".
+  function filterGroupDisplayLabel(key, group) {
+    if (key === "medications") {
+      if (group === "current") {
+        return "Current";
+      }
+      if (group === "stopped") {
+        return "Stopped";
+      }
+      if (group === "completed") {
+        return "Completed";
+      }
+    }
+    if (key === "conditions") {
+      if (group === "active") {
+        return "Current";
+      }
+      if (group === "inactive") {
+        return "Inactive";
+      }
+      if (group === "resolved") {
+        return "Resolved";
+      }
+      if (group === "remission") {
+        return "Remission";
+      }
+    }
+    return formatCodeWord(group);
+  }
+
+  // Creates a compact one-line empty-state entry that matches other summary rows.
+  function emptyFilterEntry(message) {
+    var article = document.createElement("article");
+    article.className = "entry";
+    var line = document.createElement("p");
+    line.className = "entry-line";
+    line.textContent = message;
+    article.appendChild(line);
+    return article;
   }
 
   // Orders a section's resources for scanning without changing the cached session data.
@@ -228,7 +445,7 @@
       var b = right || {};
       if (key === "medications") {
         // Reads MedicationRequest.status, then MedicationRequest.authoredOn.
-        // Current (active/on-hold), then completed, then stopped/cancelled, then newest date first.
+        // Current, then Stopped, then Completed, then newest date first within each group.
         var statusOrder =
           medicationStatusRank(a.status) - medicationStatusRank(b.status);
         if (statusOrder !== 0) {
@@ -238,7 +455,7 @@
       }
       if (key === "conditions") {
         // Reads Condition.clinicalStatus, then onsetDateTime / onsetPeriod.start / recordedDate.
-        // Active conditions first, then newest available date first.
+        // Current, then Inactive, then Resolved, then Remission, then newest available date first.
         var conditionOrder =
           conditionStatusRank(a) - conditionStatusRank(b);
         if (conditionOrder !== 0) {
@@ -271,36 +488,39 @@
     });
   }
 
-  // Maps MedicationRequest.status into Current, Completed, Stopped, then other.
-  // It reads the status code so active medications stay together at the top.
+  // Maps MedicationRequest.status into Current, Stopped, Completed, then other.
+  // It reads the status code so current medications stay together at the top.
   function medicationStatusRank(status) {
     var code = String(status || "").toLowerCase();
     if (code === "active" || code === "on-hold") {
       return 0;
     }
-    if (code === "completed") {
+    if (code === "stopped" || code === "cancelled") {
       return 1;
     }
-    if (code === "stopped" || code === "cancelled") {
+    if (code === "completed") {
       return 2;
     }
     return 3;
   }
 
-  // Maps Condition.clinicalStatus into Active, Inactive, Resolved, then other.
-  // It reads clinicalStatus.coding[].code (or text) so active problems stay together at the top.
+  // Maps Condition.clinicalStatus into Current, Inactive, Resolved, Remission, then other.
+  // It reads clinicalStatus.coding[].code (or text) so current problems stay together at the top.
   function conditionStatusRank(resource) {
     var code = conceptCode(resource && resource.clinicalStatus);
     if (code === "active" || code === "recurrence" || code === "relapse") {
       return 0;
     }
-    if (code === "inactive" || code === "remission") {
+    if (code === "inactive") {
       return 1;
     }
     if (code === "resolved") {
       return 2;
     }
-    return 3;
+    if (code === "remission") {
+      return 3;
+    }
+    return 4;
   }
 
   // Reads a CodeableConcept's first coding.code, then text, as a lowercase comparison key.
@@ -391,7 +611,7 @@
 
   // Converts a FHIR resource into a compact one-line entry patients can scan quickly.
   // It reads the resource name plus clinically useful facts (reaction, value, date, or status) and joins them with " | ".
-  // Patients should see lines such as "Lisinopril 10 MG Oral Tablet | Jan 15, 2025 | Active".
+  // Patients should see lines such as "Lisinopril 10 MG Oral Tablet | Jan 15, 2025 | Current".
   function renderEntry(key, resource) {
     var title = resourceTitle(key, resource);
     var detail = compactDetail(key, resource);
@@ -430,15 +650,15 @@
       );
     } else if (key === "medications") {
       // Reads MedicationRequest.authoredOn and MedicationRequest.status.
-      // Used so the line reads "Lisinopril 10 MG Oral Tablet | Jan 15, 2025 | Active".
+      // Used so the line reads "Lisinopril 10 MG Oral Tablet | Jan 15, 2025 | Current".
       if (resource.authoredOn) {
         parts.push(formatShortDate(resource.authoredOn));
       }
-      parts.push(formatCodeWord(resource.status));
+      parts.push(medicationDisplayStatus(resource.status));
     } else if (key === "conditions") {
       // Reads Condition.clinicalStatus.
-      // Used so the line reads "Hypertension | Active".
-      parts.push(codeable(resource.clinicalStatus));
+      // Used so the line reads "Hypertension | Current".
+      parts.push(conditionDisplayStatus(resource.clinicalStatus));
     } else if (key === "observations") {
       // Reads Observation.value[x] (or component values) and Observation.effectiveDateTime.
       // Used so the line reads "Hemoglobin A1c | 5.8 % | Feb 10, 2025".
@@ -472,6 +692,55 @@
       }
     }
     return parts.filter(Boolean).join(" | ");
+  }
+
+  // Reads MedicationRequest.status and returns a patient-friendly label.
+  // FHIR keeps values such as "active"; only the summary text changes.
+  function medicationDisplayStatus(status) {
+    var code = String(status || "").toLowerCase();
+    if (code === "active" || code === "on-hold") {
+      // FHIR uses "active" for a medication the patient is taking.
+      // Display "Current" because it is more understandable to patients.
+      return "Current";
+    }
+    if (code === "stopped" || code === "cancelled") {
+      // FHIR uses "stopped" when the order is no longer being taken.
+      // Display "Stopped" so the FHIR code and the patient label match in meaning.
+      return "Stopped";
+    }
+    if (code === "completed") {
+      // FHIR uses "completed" for a finished course.
+      // Display "Completed" as a plain-language status.
+      return "Completed";
+    }
+    return formatCodeWord(status);
+  }
+
+  // Reads Condition.clinicalStatus and returns a patient-friendly label.
+  // FHIR coding stays "active"; the summary shows "Current" instead of "Active".
+  function conditionDisplayStatus(clinicalStatus) {
+    var code = conceptCode(clinicalStatus);
+    if (code === "active" || code === "recurrence" || code === "relapse") {
+      // FHIR uses "active" for an actively managed condition.
+      // Display "Current" because it is more understandable to patients.
+      return "Current";
+    }
+    if (code === "inactive") {
+      // FHIR uses "inactive" when the problem is not currently treated as active.
+      // Display "Inactive" using the same word patients selected on the choice page.
+      return "Inactive";
+    }
+    if (code === "resolved") {
+      // FHIR uses "resolved" when the condition has resolved.
+      // Display "Resolved" as a plain-language status.
+      return "Resolved";
+    }
+    if (code === "remission") {
+      // FHIR uses "remission" when the condition is in remission.
+      // Display "Remission" as a plain-language status.
+      return "Remission";
+    }
+    return codeable(clinicalStatus);
   }
 
   // Turns a FHIR code such as "active" or "on-hold" into "Active" or "On Hold".
@@ -831,6 +1100,104 @@
         "Your browser could not save this session's health record.",
       );
     }
+  }
+
+  // Reads saved medication and condition status filters without changing the section-selection list.
+  // It keeps only known Current/Stopped/Completed and Current/Inactive/Resolved/Remission values.
+  function readSubfilters() {
+    try {
+      var stored = JSON.parse(sessionStorage.getItem(SUBFILTER_KEY) || "{}");
+      if (!stored || typeof stored !== "object") {
+        return { medications: [], conditions: [] };
+      }
+      return {
+        medications: allowedFilterValues(
+          stored.medications,
+          MEDICATION_FILTERS,
+        ),
+        conditions: allowedFilterValues(stored.conditions, CONDITION_FILTERS),
+      };
+    } catch (error) {
+      return { medications: [], conditions: [] };
+    }
+  }
+
+  // Keeps only recognized sub-filter values so unexpected stored text cannot break the summary.
+  function allowedFilterValues(values, allowed) {
+    if (!Array.isArray(values)) {
+      return [];
+    }
+    return values.filter(function (value) {
+      return allowed.indexOf(value) !== -1;
+    });
+  }
+
+  // Limits a section's resources to the status groups chosen on the choice page.
+  // If the parent section is selected and no child filters are checked, every resource in that section is shown.
+  function filterResources(key, resources) {
+    var filters = readSubfilters();
+    var selectedGroups =
+      key === "medications"
+        ? filters.medications
+        : key === "conditions"
+          ? filters.conditions
+          : [];
+    if (!selectedGroups.length) {
+      return resources;
+    }
+    return resources.filter(function (resource) {
+      return resourceMatchesFilter(key, resource || {}, selectedGroups);
+    });
+  }
+
+  // Decides whether one MedicationRequest or Condition belongs in the selected status groups.
+  // Unexpected FHIR statuses still display so a missing or unknown code does not hide the patient's record.
+  function resourceMatchesFilter(key, resource, selectedGroups) {
+    var group =
+      key === "medications"
+        ? medicationFilterGroup(resource.status)
+        : conditionFilterGroup(resource);
+    if (!group) {
+      return true;
+    }
+    return selectedGroups.indexOf(group) !== -1;
+  }
+
+  // Maps MedicationRequest.status into current, completed, or stopped.
+  // active and on-hold are Current; completed is Completed; stopped and cancelled are Stopped.
+  // Unknown codes such as draft return "" so the fallback in resourceMatchesFilter can still show the row.
+  function medicationFilterGroup(status) {
+    var code = String(status || "").toLowerCase();
+    if (code === "active" || code === "on-hold") {
+      return "current";
+    }
+    if (code === "completed") {
+      return "completed";
+    }
+    if (code === "stopped" || code === "cancelled") {
+      return "stopped";
+    }
+    return "";
+  }
+
+  // Maps Condition.clinicalStatus into active, inactive, resolved, or remission.
+  // It reads clinicalStatus.coding[].code (or text). recurrence and relapse are treated as Current.
+  // Unknown codes return "" so the fallback in resourceMatchesFilter can still show the row.
+  function conditionFilterGroup(resource) {
+    var code = conceptCode(resource && resource.clinicalStatus);
+    if (code === "active" || code === "recurrence" || code === "relapse") {
+      return "active";
+    }
+    if (code === "inactive") {
+      return "inactive";
+    }
+    if (code === "resolved") {
+      return "resolved";
+    }
+    if (code === "remission") {
+      return "remission";
+    }
+    return "";
   }
 
   // Reads the patient's selected section keys from sessionStorage and filters out unknown values.

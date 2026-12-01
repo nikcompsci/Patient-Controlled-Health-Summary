@@ -5,8 +5,8 @@
     "coding": [
       {
         "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
-        "code": "active",
-        "display": "Active"
+        "code": "inactive",
+        "display": "Inactive"
       }
     ]
   },

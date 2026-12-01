@@ -320,6 +320,19 @@ legend {
   flex: 0 0 auto;
   accent-color: #075b8e;
 }
+/* Nested status filters under Medications and Medical Conditions. */
+.subfilter-list {
+  margin: 0 0 0.5rem 1.5rem;
+  padding: 0.15rem 0 0.15rem 0.75rem;
+  border-left: 3px solid #c9d7df;
+}
+/* Child options are smaller and indented so they look different from section checkboxes. */
+.check-option-child {
+  padding: 0.4rem 0.75rem;
+  margin: 0.25rem 0;
+  background: #f5f9fb;
+  border-style: dashed;
+}
 
 /* ==========================================================================
    FOOTER LINKS AND HIDDEN ELEMENTS

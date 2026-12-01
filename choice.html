@@ -66,10 +66,82 @@
               ><input type="checkbox" name="sections" value="medications" />
               <span>Medications</span></label
             >
+            <div
+              id="medication-subfilters"
+              class="subfilter-list"
+              hidden
+            >
+              <!-- MedicationRequest.status "active" is stored as value="current". -->
+              <!-- Display "Current" because it is more understandable to patients. -->
+              <label class="check-option check-option-child"
+                ><input
+                  type="checkbox"
+                  name="medication-status"
+                  value="current"
+                />
+                <span>Current</span></label
+              >
+              <label class="check-option check-option-child"
+                ><input
+                  type="checkbox"
+                  name="medication-status"
+                  value="stopped"
+                />
+                <span>Stopped</span></label
+              >
+              <label class="check-option check-option-child"
+                ><input
+                  type="checkbox"
+                  name="medication-status"
+                  value="completed"
+                />
+                <span>Completed</span></label
+              >
+            </div>
             <label class="check-option"
               ><input type="checkbox" name="sections" value="conditions" />
               <span>Medical Conditions</span></label
             >
+            <div
+              id="condition-subfilters"
+              class="subfilter-list"
+              hidden
+            >
+              <!-- FHIR clinicalStatus uses "active". The checkbox value stays "active". -->
+              <!-- Display "Current" because it is more understandable to patients. -->
+              <label class="check-option check-option-child"
+                ><input
+                  type="checkbox"
+                  name="condition-status"
+                  value="active"
+                />
+                <span>Current</span></label
+              >
+              <label class="check-option check-option-child"
+                ><input
+                  type="checkbox"
+                  name="condition-status"
+                  value="inactive"
+                />
+                <span>Inactive</span></label
+              >
+              <label class="check-option check-option-child"
+                ><input
+                  type="checkbox"
+                  name="condition-status"
+                  value="resolved"
+                />
+                <span>Resolved</span></label
+              >
+              <label class="check-option check-option-child"
+                ><input
+                  type="checkbox"
+                  name="condition-status"
+                  value="remission"
+                />
+                <span>Remission</span></label
+              >
+            </div>
             <label class="check-option"
               ><input type="checkbox" name="sections" value="observations" />
               <span>Results</span></label

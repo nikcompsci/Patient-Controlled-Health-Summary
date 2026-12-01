@@ -1,5 +1,121 @@
 # Ryan Smith SMART Sandbox Test Patient
 
+# Ryan Smith Sandbox Recovery
+
+> **IMPORTANT**
+>
+> The SMART Health IT R4 sandbox may reset or be refreshed periodically.
+>
+> Ryan Smith is **not guaranteed to exist** on the server between testing sessions.
+>
+> Before testing new functionality, verify that Ryan Smith exists.
+>
+> If Ryan Smith is missing, follow the recovery steps below.
+
+## Recreate Ryan Smith
+
+Open PowerShell:
+
+```
+cd C:\Projects\Patient-Controlled-Health-Summary\Patient
+```
+
+Allow scripts for the current PowerShell session:
+
+```
+Set-ExecutionPolicy Bypass -Scope Process
+```
+
+If prompted, enter:
+
+```
+A
+```
+
+Upload Ryan Smith:
+
+```
+.\Upload-RyanSmith.ps1
+```
+
+**Expected result:**
+
+```
+Succeeded : 18
+Failed    : 0
+```
+
+## Verify Ryan Smith
+
+Run:
+
+```
+.\Upload-RyanSmith.ps1 -Verify
+```
+
+**Expected result:**
+
+```
+Patient              1
+AllergyIntolerance   2
+Condition            4
+MedicationRequest    3
+Observation          4
+Immunization         2
+Procedure            2
+```
+
+## Open Ryan Smith
+
+Open the SMART Patient Browser:
+
+[SMART Patient Browser](https://patient-browser.smarthealthit.org/index.html?config=r4)
+
+Search for:
+
+```
+Ryan Smith
+```
+
+Alternatively, search using:
+
+```
+ryan-smith-r4
+```
+
+Launch Ryan using Will's patient browser workflow.
+
+## Ryan Smith Test Data
+
+Ryan Smith contains the following FHIR R4 resources:
+
+- 1 Patient
+- 2 AllergyIntolerance
+- 4 Conditions
+- 3 MedicationRequests
+- 4 Observations
+- 2 Immunizations
+- 2 Procedures
+
+**Total Resources:**
+
+```
+18
+```
+
+## Testing Reminder
+
+Before testing new functionality:
+
+1. Verify that Ryan Smith exists in the SMART Health IT R4 sandbox.
+2. If Ryan Smith is missing, run the recovery script.
+3. Confirm that all 18 resources uploaded successfully.
+4. Run the verification command.
+5. Open Ryan Smith in the SMART Patient Browser.
+6. Continue testing the Patient-Controlled Health Summary application.
+
+**Remember:** The sandbox is temporary. Always verify the test patient before starting a new testing session.
+
 ## Purpose
 
 This folder contains a fictional FHIR R4 patient ("Ryan Smith") and a PowerShell script for uploading, verifying, and deleting the patient from the SMART Health IT R4 Sandbox.
@@ -37,7 +153,9 @@ Patient/
     ├── 13-imm-influenza.json
     ├── 14-imm-covid19.json
     ├── 15-proc-appendectomy.json
-    └── 16-proc-chest-xray.json
+    ├── 16-proc-chest-xray.json
+    ├── 17-condition-migraine.json
+    └── 18-condition-crohns.json
 ```
 
 ---
@@ -54,7 +172,11 @@ Includes:
 
 - Patient
 - 2 Allergies
-- 2 Conditions
+- 4 Conditions
+  - Hypertension | Active
+  - Seasonal allergic rhinitis | Inactive
+  - Migraine headaches | Resolved
+  - Crohn's disease | Remission
 - 3 Medications
 - 4 Observations
 - 2 Immunizations
@@ -63,7 +185,7 @@ Includes:
 Total Resources:
 
 ```text
-16
+18
 ```
 
 ---
@@ -113,7 +235,7 @@ or
 Expected result:
 
 ```text
-Succeeded : 16
+Succeeded : 18
 Failed    : 0
 ```
 
@@ -132,7 +254,7 @@ Expected counts:
 ```text
 Patient               1
 AllergyIntolerance    2
-Condition             2
+Condition             4
 MedicationRequest     3
 Observation           4
 Immunization          2
@@ -296,3 +418,6 @@ Jane Doe
 - Resources may be wiped during sandbox resets.
 - The upload script uses PUT requests and fixed IDs to avoid creating duplicate patients.
 - The upload script can safely be rerun after a reset.
+- The Ryan Smith patient definition is sourced from the JSON files located in:
+  `Patient/resources`
+  When resources are added, removed, or modified, this documentation must be updated to keep counts, examples, and verification expectations accurate.
