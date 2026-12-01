@@ -4,11 +4,31 @@ A patient-facing SMART on FHIR application that helps people retrieve a focused 
 
 ## Problem statement
 
-Patients often need one part of their health record without searching through the entire record. They may need recent lab results before an appointment, a medication list for a new clinician, allergy and reaction information, or several categories together.
+Patients often need one part of their health record quickly without searching through the entire record. They may need recent lab results before an appointment, information about a medication they want to research, allergy and reaction information, or several categories together.
+
+## Why I Built This
+
+This idea was influenced by my own experience as a patient. I kept healthcare information on a note in my phone because I found patient portal apps cumbersome when I needed a specific piece of information quickly.
+
+If an urgent care clinic asks for the exact name of a previous procedure, such as a child's tonsillectomy with or without adenoids, most people do not remember.
+
+If a specialist asks about a previous medication, allergy, or vaccine, many patients end up digging through portal screens while trying to answer questions from memory.
+
+Most patient portals are designed around displaying everything. This application is designed around helping patients quickly drill down to find exactly what they need right now.
+
+**Simple Core Philosophy:**
+
+- View only the information relevant to the current task.
+- Reduce cognitive load and unnecessary scrolling.
+- Focus on usability and patient choice.
+- Present the minimum necessary information.
+- Allow patients to change their minds and explore different views during the same session.
+- Support focused summaries instead of overwhelming data dumps.
+- Give patients more control over what they view and what they share.
 
 ## Solution
 
-After the patient signs in through SMART on FHIR, the app reads their Patient resource and supported clinical resources from the connected FHIR R4 server. Patients choose the sections that matter to them and generate a focused summary from the data already retrieved for that browser session. Changing the selection does not make another FHIR request.
+After the patient signs in through SMART on FHIR, the app reads their Patient resource and supported clinical resources from the connected FHIR R4 server. Patients choose the sections that matter to them and generate a focused summary from the data already retrieved for that browser session. Changing the selection does not make another FHIR request. The same retrieved dataset can be used to generate multiple focused summaries during a single session.
 
 ## Features
 
@@ -62,12 +82,16 @@ Add project screenshots here when available:
 - `![Summary choices](screenshots/summary-choices.png)`
 - `![Generated patient summary](screenshots/generated-summary.png)`
 
-## Future enhancements
+## Planned Enhancements
 
-- Support additional FHIR resources and terminology displays
-- Saved summary profiles
-- QR code sharing
-- SMART Health Links integration
+- Medication filtering by status:
+  - Current medications
+  - Completed medications
+  - Stopped medications
+- Patient-controlled SMART Health Links
+- Patient-controlled QR code generation
+- Share only selected categories rather than the entire patient record
+- Additional focused summary views based on patient needs
 
 ## How to run
 
