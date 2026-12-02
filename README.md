@@ -73,9 +73,6 @@ Generate QR Code
 
 ## Planned Enhancements
 
-- Add a "Download Summary" button that explains where to find the SAVE TO PDF link in the SMART Health Link
-- Add a "Download JSON" button that explains where to find the SAVE TO FHIR link in the SMART Health Link
-- Additional focused summary views based on patient needs
 - Add a timeframe filter in a popup window after **Generate Summary** button is selected of
   -  1 year
   - 5 years
