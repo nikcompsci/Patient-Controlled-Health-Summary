@@ -1,0 +1,58 @@
+%% Current application architecture. This is the authoritative diagram.
+%% Sign-in uses launch-patient-browser.html and the SMART patient browser.
+%% The SMART Health Link is built from the filtered summary, not from every retrieved resource.
+sequenceDiagram
+    title Current patient-controlled workflow
+    actor Patient
+    participant Index as index.html
+    participant Launch as launch-patient-browser.html
+    participant Picker as SMART patient browser
+    participant Choice as choice.html
+    participant Sandbox as SMART Health IT R4 sandbox
+    participant Store as sessionStorage
+    participant Jose as jose CDN
+    participant Vaxx as api.vaxx.link
+
+    Patient->>Index: Open app
+    Patient->>Index: Sign in
+    Index->>Launch: Open launch-patient-browser.html
+    Launch->>Picker: Browse patients
+    Picker-->>Launch: Selected patient id
+    Launch->>Sandbox: FHIR.oauth2.authorize()
+    Sandbox-->>Index: Return to index.html
+    Note over Index,Sandbox: Retrieve
+    Index->>Sandbox: FHIR reads (Patient, Condition, AllergyIntolerance, MedicationRequest, Observation, Immunization, Procedure)
+    Sandbox-->>Index: Resources
+    Index->>Store: Save patientHealthSummaryData
+    Index->>Choice: Open choice.html
+    Patient->>Choice: Select sections and status filters
+    Choice->>Store: Save selections and subfilters
+    Choice->>Index: Generate Summary
+    Index->>Store: Read the cached resources and selections
+    Note over Index: Filters keep the selected sections
+    Index-->>Patient: Show the filtered summary
+    opt Generate another filtered summary
+        Patient->>Choice: Back to Summary Choices
+        Patient->>Choice: Change the selections
+        Choice->>Store: Save the new selections
+        Choice->>Index: Generate Summary
+        Index->>Store: Read the same cached resources
+        Note over Index,Sandbox: No additional FHIR request
+        Index-->>Patient: Show the new filtered summary
+    end
+    Patient->>Index: Create health link
+    Note over Index: Assemble IPS document Bundle from the filtered summary
+    Note over Index,Jose: Encrypt
+    Index->>Jose: CompactEncrypt(Bundle), alg=dir, enc=A256GCM
+    Jose-->>Index: JWE + random 32-byte key
+    Note over Index,Vaxx: Upload
+    Index->>Vaxx: POST /api/shl {}
+    Vaxx-->>Index: { id, managementToken }
+    Index->>Vaxx: POST /api/shl/{id}/file, Authorization Bearer token, body JWE
+    Vaxx-->>Index: 200 OK
+    Note over Index: SMART HEALTH LINK
+    Note over Index: Build SHL payload { url, key, label }
+    Note over Index: No U flag, so use the manifest
+    Note over Index: QR Code
+    Note over Index: QR = viewer URL + shlink
+    Index-->>Patient: Show the SMART Health Link and QR code

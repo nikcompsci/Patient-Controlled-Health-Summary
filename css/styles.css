@@ -382,7 +382,7 @@ legend {
 .top-nav {
   display: flex;
   margin: 0.5rem 0.5rem 1.5rem 0.5rem;
-  height: 5rem;
+  height: 5.5rem;
   background: #fff;
   border: 1px solid #c9d7df;
   border-radius: 0.75rem;
@@ -406,6 +406,10 @@ legend {
   justify-content: flex-start;
   color: #8b4b0f;
   background: #EAE1DF;
+  font-size: 1.65rem;
+  font-style: italic;
+  gap: 1.5rem;
+  text-align: left;
 }
 /* Boxes 2 and 3: links, separated from the previous box by a thin line. */
 .top-nav-link {
@@ -469,8 +473,10 @@ legend {
   }
   .top-nav-brand {
     flex: 1 1 100%;
-    height: 3rem;
+    min-height: 5rem;
+    height: auto;
     border-bottom: 1px solid #c9d7df;
+    /* font-size: 1.25rem; */
   }
   .top-nav-link {
     flex: 1 1 0;
@@ -480,4 +486,5 @@ legend {
   .top-nav-link:first-of-type {
     border-left: 0;
   }
+
 }

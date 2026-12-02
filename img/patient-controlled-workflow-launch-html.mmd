@@ -1,0 +1,59 @@
+%% Alternative architecture only. This is not the current sign-in path.
+%% launch.html replaces launch-patient-browser.html and the SMART patient browser.
+%% Retrieval, choices, the filtered IPS, encryption, upload, the SMART Health Link, and the QR code stay the same.
+sequenceDiagram
+    title Alternative launch.html workflow
+    actor Patient
+    participant Index as index.html
+    participant Launch as launch.html
+    participant Choice as choice.html
+    participant Sandbox as SMART Health IT R4 sandbox
+    participant Store as sessionStorage
+    participant Jose as jose CDN
+    participant Vaxx as api.vaxx.link
+
+    Note over Patient,Vaxx: Alternative launch.html workflow
+    Patient->>Index: Open app
+    Patient->>Index: Sign in
+    Index->>Launch: Open launch.html
+    Note over Launch: launch.html starts SMART authorization by itself
+    Note over Launch: Slot 2 is empty and slot 5 is 0, so the sandbox shows its own sign-in
+    Launch->>Sandbox: FHIR.oauth2.authorize()
+    Note over Sandbox: Patient signs in on the sandbox 10-patient list
+    Sandbox-->>Index: Return to index.html
+    Note over Index,Sandbox: Retrieve
+    Index->>Sandbox: FHIR reads (Patient, Condition, AllergyIntolerance, MedicationRequest, Observation, Immunization, Procedure)
+    Sandbox-->>Index: Resources
+    Index->>Store: Save patientHealthSummaryData
+    Index->>Choice: Open choice.html
+    Patient->>Choice: Select sections and status filters
+    Choice->>Store: Save selections and subfilters
+    Choice->>Index: Generate Summary
+    Index->>Store: Read the cached resources and selections
+    Note over Index: Filters keep the selected sections
+    Index-->>Patient: Show the filtered summary
+    opt Generate another filtered summary
+        Patient->>Choice: Back to Summary Choices
+        Patient->>Choice: Change the selections
+        Choice->>Store: Save the new selections
+        Choice->>Index: Generate Summary
+        Index->>Store: Read the same cached resources
+        Note over Index,Sandbox: No additional FHIR request
+        Index-->>Patient: Show the new filtered summary
+    end
+    Patient->>Index: Create health link
+    Note over Index: Assemble IPS document Bundle from the filtered summary
+    Note over Index,Jose: Encrypt
+    Index->>Jose: CompactEncrypt(Bundle), alg=dir, enc=A256GCM
+    Jose-->>Index: JWE + random 32-byte key
+    Note over Index,Vaxx: Upload
+    Index->>Vaxx: POST /api/shl {}
+    Vaxx-->>Index: { id, managementToken }
+    Index->>Vaxx: POST /api/shl/{id}/file, Authorization Bearer token, body JWE
+    Vaxx-->>Index: 200 OK
+    Note over Index: SMART HEALTH LINK
+    Note over Index: Build SHL payload { url, key, label }
+    Note over Index: No U flag, so use the manifest
+    Note over Index: QR Code
+    Note over Index: QR = viewer URL + shlink
+    Index-->>Patient: Show the SMART Health Link and QR code
