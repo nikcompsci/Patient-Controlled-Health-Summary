@@ -46,8 +46,25 @@
         <p>Sign in securely to choose the information you want to see.</p>
 
         <p class="launch-actions">
-          <a class="button" href="./launch.html">Sign In</a>
-          <a class="button" href="./launch-patient-browser.html">Test Patient</a>
+          <span class="launch-option">
+            <a class="button" href="./launch.html" aria-describedby="sign-in-tip"
+              >Sign In</a
+            >
+            <span id="sign-in-tip" class="launch-tip" role="tooltip"
+              >Use the standard SMART launch with drop-down choice workflow.</span
+            >
+          </span>
+          <span class="launch-option">
+            <a
+              class="button"
+              href="./launch-patient-browser.html"
+              aria-describedby="test-patient-tip"
+              >Test Patient</a
+            >
+            <span id="test-patient-tip" class="launch-tip" role="tooltip"
+              >Access Ryan Smith, the test patient created for this application, and other SMART sandbox test patients. See the TestPatient folder for recovery and upload instructions if Ryan Smith is missing.</span
+            >
+          </span>
         </p>
       </section>
       <p id="page-error" class="notice error" role="alert" hidden></p>
