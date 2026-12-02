@@ -17,7 +17,7 @@
 Open PowerShell:
 
 ```
-cd C:\Projects\Patient-Controlled-Health-Summary\Patient
+cd C:\Projects\Patient-Controlled-Health-Summary\TestPatient
 ```
 
 Allow scripts for the current PowerShell session:
@@ -133,7 +133,7 @@ The SMART sandbox periodically resets, so this project makes it easy to recreate
 ## Folder Structure
 
 ```text
-Patient/
+TestPatient/
 │
 ├── Upload-RyanSmith.ps1
 │
@@ -195,7 +195,7 @@ Total Resources:
 Open PowerShell:
 
 ```powershell
-cd C:\Projects\Patient-Controlled-Health-Summary\Patient
+cd C:\Projects\Patient-Controlled-Health-Summary\TestPatient
 ```
 
 If this copy of the project is in a different folder, `cd` there instead (for example `C:\Users\nicol\first-app`).
@@ -288,7 +288,7 @@ If the SMART sandbox resets:
 1. Open PowerShell
 
 ```powershell
-cd C:\Projects\Patient-Controlled-Health-Summary\Patient
+cd C:\Projects\Patient-Controlled-Health-Summary\TestPatient
 ```
 
 2. Allow scripts
@@ -338,7 +338,7 @@ To create a new patient later:
 ### 1. Copy the folder
 
 ```text
-Patient/
+TestPatient/
 ```
 
 to
@@ -419,5 +419,5 @@ Jane Doe
 - The upload script uses PUT requests and fixed IDs to avoid creating duplicate patients.
 - The upload script can safely be rerun after a reset.
 - The Ryan Smith patient definition is sourced from the JSON files located in:
-  `Patient/resources`
+  `TestPatient/resources`
   When resources are added, removed, or modified, this documentation must be updated to keep counts, examples, and verification expectations accurate.
