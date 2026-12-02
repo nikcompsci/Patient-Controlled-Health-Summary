@@ -17,7 +17,7 @@
 Open PowerShell:
 
 ```
-cd C:\Projects\Patient-Controlled-Health-Summary\TestPatient
+cd C:\Projects\Patient-Controlled-Health-Summary\TestPatient\Windows
 ```
 
 Allow scripts for the current PowerShell session:
@@ -32,10 +32,10 @@ If prompted, enter:
 A
 ```
 
-Upload Ryan Smith:
+Upload Ryan Smith. From the `Windows` folder, `-ResourceFolder ..\resources` is the shared JSON folder:
 
 ```
-.\Upload-RyanSmith.ps1
+.\Upload-RyanSmith.ps1 -ResourceFolder ..\resources
 ```
 
 **Expected result:**
@@ -118,7 +118,7 @@ Before testing new functionality:
 
 ## Purpose
 
-This folder contains a fictional FHIR R4 patient ("Ryan Smith") and a PowerShell script for uploading, verifying, and deleting the patient from the SMART Health IT R4 Sandbox.
+The `TestPatient\Windows` folder contains the PowerShell script for uploading, verifying, and deleting the fictional FHIR R4 patient ("Ryan Smith") on the SMART Health IT R4 Sandbox. The patient JSON files are shared with the macOS/Linux script and live in `TestPatient\resources`.
 
 FHIR Server:
 
@@ -135,7 +135,13 @@ The SMART sandbox periodically resets, so this project makes it easy to recreate
 ```text
 TestPatient/
 │
-├── Upload-RyanSmith.ps1
+├── Windows/
+│   ├── Upload-RyanSmith.ps1
+│   └── SMART-Sandbox-Test-Patient-Guide-WindowsOS.md
+│
+├── macOS-Linux/
+│   ├── upload-ryan-smith.sh
+│   └── SMART-Sandbox-Test-Patient-Guide-macOS.md
 │
 └── resources/
     ├── 01-patient-ryan-smith.json
@@ -195,10 +201,10 @@ Total Resources:
 Open PowerShell:
 
 ```powershell
-cd C:\Projects\Patient-Controlled-Health-Summary\TestPatient
+cd C:\Projects\Patient-Controlled-Health-Summary\TestPatient\Windows
 ```
 
-If this copy of the project is in a different folder, `cd` there instead (for example `C:\Users\nicol\first-app`).
+If this copy of the project is in a different folder, `cd` to `TestPatient\Windows` inside that copy instead (for example `C:\Users\nicol\first-app\TestPatient\Windows`).
 
 Allow scripts for the current session:
 
@@ -220,16 +226,16 @@ This only affects the current PowerShell session.
 
 ## Upload Patient
 
-Creates or updates all resources on the SMART sandbox.
+Creates or updates all resources on the SMART sandbox. Run these commands from `TestPatient\Windows`. `-ResourceFolder ..\resources` is the shared JSON folder `TestPatient\resources`.
 
 ```powershell
-.\Upload-RyanSmith.ps1
+.\Upload-RyanSmith.ps1 -ResourceFolder ..\resources
 ```
 
 or
 
 ```powershell
-.\Upload-RyanSmith.ps1 -Upload
+.\Upload-RyanSmith.ps1 -Upload -ResourceFolder ..\resources
 ```
 
 Expected result:
@@ -288,7 +294,7 @@ If the SMART sandbox resets:
 1. Open PowerShell
 
 ```powershell
-cd C:\Projects\Patient-Controlled-Health-Summary\TestPatient
+cd C:\Projects\Patient-Controlled-Health-Summary\TestPatient\Windows
 ```
 
 2. Allow scripts
@@ -300,7 +306,7 @@ Set-ExecutionPolicy Bypass -Scope Process
 3. Recreate everything
 
 ```powershell
-.\Upload-RyanSmith.ps1
+.\Upload-RyanSmith.ps1 -ResourceFolder ..\resources
 ```
 
 Done.
@@ -380,7 +386,7 @@ Patient/jane-doe-r4
 Example:
 
 ```text
-Upload-JaneDoe.ps1
+Windows\Upload-JaneDoe.ps1
 ```
 
 ### 4. Update patient names in the JSON files
@@ -400,7 +406,7 @@ Jane Doe
 ### 5. Upload
 
 ```powershell
-.\Upload-JaneDoe.ps1
+.\Upload-JaneDoe.ps1 -ResourceFolder ..\resources
 ```
 
 ### 6. Verify
@@ -420,4 +426,5 @@ Jane Doe
 - The upload script can safely be rerun after a reset.
 - The Ryan Smith patient definition is sourced from the JSON files located in:
   `TestPatient/resources`
+  These JSON files stay in that shared folder. Windows and macOS/Linux both use them.
   When resources are added, removed, or modified, this documentation must be updated to keep counts, examples, and verification expectations accurate.
