@@ -281,6 +281,13 @@ dd {
 .back-button {
   margin-left: 0.75rem;
 }
+/* Signed-out launch options: sit side by side and wrap when the card is narrow. */
+.launch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
 
 /* ==========================================================================
    CHOICE PAGE FORM
@@ -463,6 +470,10 @@ legend {
   }
   .entry dd {
     margin-bottom: 0.4rem;
+  }
+  /* Launch buttons stack to the full card width so labels stay readable. */
+  .launch-actions .button {
+    flex: 1 1 100%;
   }
 }
 /* Phones: the text box takes the first row; the two links share the second row. */
