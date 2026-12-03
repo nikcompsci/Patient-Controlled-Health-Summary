@@ -37,7 +37,7 @@ Upload Ryan Smith. The script reads the shared JSON files in `TestPatient/resour
 **Expected result:**
 
 ```text
-Succeeded : 18
+Succeeded : 30
 Failed    : 0
 ```
 
@@ -54,8 +54,8 @@ Run:
 ```text
 Patient               1
 AllergyIntolerance    2
-Condition             4
-MedicationRequest     3
+Condition             11
+MedicationRequest     8
 Observation           4
 Immunization          2
 Procedure             2
@@ -83,8 +83,8 @@ Ryan Smith contains the following FHIR R4 resources:
 
 - 1 Patient
 - 2 AllergyIntolerance
-- 4 Conditions
-- 3 MedicationRequests
+- 11 Conditions
+- 8 MedicationRequests
 - 4 Observations
 - 2 Immunizations
 - 2 Procedures
@@ -92,7 +92,7 @@ Ryan Smith contains the following FHIR R4 resources:
 **Total Resources:**
 
 ```text
-18
+30
 ```
 
 ## Testing Reminder
@@ -101,7 +101,7 @@ Before testing new functionality:
 
 1. Verify that Ryan Smith exists in the SMART Health IT R4 sandbox.
 2. If Ryan Smith is missing, run the recovery script.
-3. Confirm that all 18 resources uploaded successfully.
+3. Confirm that all 30 resources uploaded successfully.
 4. Run the verification command.
 5. Open Ryan Smith in the SMART App Launcher or the SMART Patient Browser.
 6. Continue testing the Patient-Controlled Health Summary application.
@@ -157,7 +157,19 @@ TestPatient/
     ├── 15-proc-appendectomy.json
     ├── 16-proc-chest-xray.json
     ├── 17-condition-migraine.json
-    └── 18-condition-crohns.json
+    ├── 18-condition-crohns.json
+    ├── 19-condition-obesity.json
+    ├── 20-condition-asthma-recurrence.json
+    ├── 21-condition-eczema-relapse.json
+    ├── 22-condition-wrist-fracture-inactive.json
+    ├── 23-condition-allergic-conjunctivitis-inactive.json
+    ├── 24-condition-bronchitis-resolved.json
+    ├── 25-condition-ulcerative-colitis-remission.json
+    ├── 26-medreq-atorvastatin.json
+    ├── 27-medreq-warfarin-onhold.json
+    ├── 28-medreq-ibuprofen-stopped.json
+    ├── 29-medreq-azithromycin-completed.json
+    └── 30-medreq-prednisone-cancelled.json
 ```
 
 ---
@@ -174,12 +186,27 @@ Includes:
 
 - Patient
 - 2 Allergies
-- 4 Conditions
+- 11 Conditions
   - Hypertension | Active
   - Seasonal allergic rhinitis | Inactive
   - Migraine headaches | Resolved
   - Crohn's disease | Remission
-- 3 Medications
+  - Obesity | Active | onset 1991-06-07
+  - Asthma | Recurrence | onset 1998-02-01
+  - Eczema | Relapse | onset 1995-08-01
+  - Wrist fracture | Inactive | onset 2001-03-01
+  - Allergic conjunctivitis | Inactive | onset 2026-06-01
+  - Acute bronchitis | Resolved | onset 2026-06-01
+  - Ulcerative colitis | Remission | onset 2026-06-01
+- 8 Medications
+  - Lisinopril 10 MG Oral Tablet | Active | 2025-01-15
+  - Metformin hydrochloride 500 MG Oral Tablet | Stopped | 2024-06-10
+  - Amoxicillin 500 MG Oral Capsule | Completed | 2024-11-01
+  - Atorvastatin 20 MG Oral Tablet | Active | 2018-05-01
+  - Warfarin Sodium 5 MG Oral Tablet | On-hold | 2016-04-01
+  - Ibuprofen 200 MG Oral Tablet | Stopped | 2026-06-01
+  - Azithromycin 250 MG Oral Tablet | Completed | 2026-04-01
+  - Prednisone 10 MG Oral Tablet | Cancelled | 2026-05-01
 - 4 Observations
 - 2 Immunizations
 - 2 Procedures
@@ -187,7 +214,7 @@ Includes:
 Total Resources:
 
 ```text
-18
+30
 ```
 
 ---
@@ -244,11 +271,11 @@ or
 Expected result:
 
 ```text
-Succeeded : 18
+Succeeded : 30
 Failed    : 0
 ```
 
-The script sends each file with HTTP `PUT` to `https://r4.smarthealthit.org/{ResourceType}/{id}` in dependency order. Patient is first, all 4 Conditions come before any MedicationRequest, then Observations, Immunizations, and Procedures.
+The script sends each file with HTTP `PUT` to `https://r4.smarthealthit.org/{ResourceType}/{id}` in dependency order. Patient is first, all 11 Conditions come before any MedicationRequest, then Observations, Immunizations, and Procedures.
 
 A failed resource is marked `[FAILED]`. The script still attempts the rest, then exits with status 1 if any resource failed.
 
@@ -273,8 +300,8 @@ Expected counts:
 ```text
 Patient               1
 AllergyIntolerance    2
-Condition             4
-MedicationRequest     3
+Condition             11
+MedicationRequest     8
 Observation           4
 Immunization          2
 Procedure             2
@@ -289,7 +316,7 @@ Useful after:
 When every expected resource is present, the script prints:
 
 ```text
-[SUCCESS] All 18 expected resources are present on the server.
+[SUCCESS] All 30 expected resources are present on the server.
 ```
 
 ---
@@ -307,7 +334,7 @@ HTTP `404` and `410` are treated as already deleted. They count as `Already gone
 Expected result when the resources exist:
 
 ```text
-Deleted        : 18
+Deleted        : 30
 Already gone   : 0
 Failed         : 0
 ```

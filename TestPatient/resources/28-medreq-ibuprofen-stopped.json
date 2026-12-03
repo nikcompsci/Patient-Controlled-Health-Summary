@@ -1,0 +1,25 @@
+{
+  "resourceType": "MedicationRequest",
+  "id": "ryan-smith-med-ibuprofen",
+  "status": "stopped",
+  "intent": "order",
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+        "code": "310965",
+        "display": "Ibuprofen 200 MG Oral Tablet"
+      }
+    ],
+    "text": "Ibuprofen 200 MG Oral Tablet"
+  },
+  "subject": {
+    "reference": "Patient/ryan-smith-r4"
+  },
+  "authoredOn": "2026-06-01",
+  "dosageInstruction": [
+    {
+      "text": "200 mg by mouth every 6 hours as needed, stopped"
+    }
+  ]
+}

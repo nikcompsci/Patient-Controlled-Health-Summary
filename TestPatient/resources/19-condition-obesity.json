@@ -1,0 +1,47 @@
+{
+  "resourceType": "Condition",
+  "id": "ryan-smith-cond-obesity",
+  "clinicalStatus": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+        "code": "active",
+        "display": "Active"
+      }
+    ]
+  },
+  "verificationStatus": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+        "code": "confirmed",
+        "display": "Confirmed"
+      }
+    ]
+  },
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+          "code": "problem-list-item",
+          "display": "Problem List Item"
+        }
+      ]
+    }
+  ],
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "414916001",
+        "display": "Obesity"
+      }
+    ],
+    "text": "Obesity"
+  },
+  "onsetDateTime": "1991-06-07",
+  "subject": {
+    "reference": "Patient/ryan-smith-r4"
+  }
+}

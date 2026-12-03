@@ -1,0 +1,47 @@
+{
+  "resourceType": "Condition",
+  "id": "ryan-smith-cond-ulcerative-colitis",
+  "clinicalStatus": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+        "code": "remission",
+        "display": "Remission"
+      }
+    ]
+  },
+  "verificationStatus": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+        "code": "confirmed",
+        "display": "Confirmed"
+      }
+    ]
+  },
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+          "code": "problem-list-item",
+          "display": "Problem List Item"
+        }
+      ]
+    }
+  ],
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "64766004",
+        "display": "Ulcerative colitis"
+      }
+    ],
+    "text": "Ulcerative colitis"
+  },
+  "onsetDateTime": "2026-06-01",
+  "subject": {
+    "reference": "Patient/ryan-smith-r4"
+  }
+}

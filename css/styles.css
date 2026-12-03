@@ -154,11 +154,11 @@ input:focus-visible {
   line-height: 1.3;
 }
 
-/* Smaller identity value (date of birth): regular weight, scales with the screen like the name. */
+/* Birth date and age are smaller than the patient name. */
 .identity-grid .identity-detail {
-  font-size: clamp(1.35rem, 3vw, 1.5rem);
+  font-size: clamp(1.05rem, 2.2vw, 1.2rem);
   font-weight: 400;
-  line-height: inherit;
+  line-height: 1.4;
 }
 
 /* Age is right-aligned, so it sits against the right edge of the card. */
@@ -249,6 +249,38 @@ dd {
   border-left-color: #9b2525;
   background: #fff0ef;
   color: #5c1717;
+}
+/* Timeframe exceptions reuse .notice. Color distinguishes the category. */
+.notice-allergy {
+  border-left-color: #9b2558;
+  background: #fde7ef;
+  color: #4a1830;
+}
+.notice-timeframe {
+  border-left-color: #8a6a00;
+  background: #fffbeb;
+  color: #3f3100;
+}
+.notice-condition {
+  border-left-color: #075b8e;
+  background: #f7fbfe;
+  color: #053e61;
+}
+.notice-medication {
+  border-left-color: #2f7d4a;
+  background: #eef8f0;
+  color: #1d3d28;
+}
+#summary > .notice {
+  margin: 0 0 0.75rem;
+}
+.hidden-note-label {
+  display: block;
+  font-weight: 700;
+}
+.hidden-note-item {
+  display: inline-block;
+  margin: 0.35rem 0.75rem 0 0;
 }
 
 /* ==========================================================================
@@ -539,10 +571,13 @@ legend {
   .container.narrow {
     width: min(100% - 1.25rem, 48rem);
   }
-  /* Name and Date of birth stack in one column. */
+  /* Name, birth date, and age stack in one column. Age lines up with the birth date. */
   .summary-grid,
   .identity-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  #patient-age {
+    text-align: left;
   }
   /* Entry labels stack above their values instead of sitting side by side. */
   .entry dl {

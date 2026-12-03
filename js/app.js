@@ -5,8 +5,11 @@
   var SELECTION_KEY = "patientHealthSummarySelections";
   var SUBFILTER_KEY = "patientHealthSummarySubfilters";
   var TIMEFRAME_KEY = "patientHealthSummaryTimeframe";
-  var MEDICATION_FILTERS = ["current", "completed", "stopped"];
-  var CONDITION_FILTERS = ["active", "inactive", "resolved", "remission"];
+  // Checked boxes store historical statuses the patient chose to hide.
+  // Current medications (active, on-hold) and current conditions
+  // (active, recurrence, relapse) are always shown, so they are not stored.
+  var MEDICATION_FILTERS = ["stopped", "completed"];
+  var CONDITION_FILTERS = ["inactive", "resolved", "remission"];
   var sections = {
     allergies: {
       title: "Allergies and Reactions",
@@ -223,14 +226,14 @@
     }
   }
 
-  // True when the patient has chosen a section checkbox or a medication/condition status filter.
-  // Child filters such as Current or Inactive count as a valid choice by themselves.
+  // True when the patient has chosen a section checkbox or a historical hide box.
+  // A hide box such as Hide Inactive Conditions counts as a valid choice by itself.
   function hasValidChoice() {
     return selectedSectionKeys().length > 0;
   }
 
-  // Collects parent section keys plus any parent implied by a checked status filter.
-  // A checked Current medication filter still means the Medications section is wanted.
+  // Collects parent section keys plus any parent implied by a checked hide box.
+  // A checked Hide Stopped Medications box still means the Medications section is wanted.
   function selectedSectionKeys() {
     var selected = checkedNamedValues("sections");
     if (
@@ -249,10 +252,14 @@
   }
 
   // Opens the timeframe dialog on this page. The summary is not created until the patient confirms.
-  // The allergy note is shown only when Allergies and Reactions is part of this request.
+  // The allergy note follows Allergies and Reactions. Condition and medication notes follow their hide boxes.
   function openTimeframeDialog() {
-    var note = document.getElementById("allergy-timeframe-note");
-    note.hidden = selectedSectionKeys().indexOf("allergies") === -1;
+    document.getElementById("allergy-timeframe-note").hidden =
+      selectedSectionKeys().indexOf("allergies") === -1;
+    document.getElementById("condition-timeframe-note").hidden =
+      checkedNamedValues("condition-status").length === 0;
+    document.getElementById("medication-timeframe-note").hidden =
+      checkedNamedValues("medication-status").length === 0;
     // The calendar cannot offer a day after today. Today itself remains selectable.
     document.getElementById("since-date").max = todayIsoDate();
     restoreTimeframeForm(readTimeframe());
@@ -332,7 +339,7 @@
     error.hidden = true;
   }
 
-  // Writes the section choices and status filters the summary already uses.
+  // Writes the section choices and the historical statuses the patient chose to hide.
   // The timeframe is stored separately and does not replace those lists.
   function saveChoiceSelections() {
     var selected = selectedSectionKeys();
@@ -387,8 +394,8 @@
     }
   }
 
-  // Checks the Medications or Medical Conditions parent when a child status filter is turned on.
-  // FHIR filter values stay the same; this only keeps the parent checkbox in sync for the patient.
+  // Checks the Medications or Medical Conditions parent when a hide box is turned on.
+  // This only keeps the parent checkbox in sync for the patient.
   function checkParentForSubfilter(filterName) {
     var parentValue =
       filterName === "medication-status" ? "medications" : "conditions";
@@ -420,8 +427,8 @@
     }
   }
 
-  // Restores previously chosen child checkboxes from the saved sub-filter lists.
-  // It reads the stored Current/Stopped/Completed or Current/Inactive/Resolved/Remission values.
+  // Restores previously chosen hide boxes from the saved lists.
+  // It reads stored stopped, completed, inactive, resolved, and remission values.
   function restoreNamedChecks(name, values) {
     var allowed = Array.isArray(values) ? values : [];
     document.querySelectorAll('input[name="' + name + '"]').forEach(
@@ -431,8 +438,8 @@
     );
   }
 
-  // Clears child checkboxes when the parent section is turned off.
-  // Patients should not keep a hidden Current filter after unchecking Medications or Medical Conditions.
+  // Clears hide boxes when the parent section is turned off.
+  // Patients should not keep a hide box checked after unchecking Medications or Medical Conditions.
   function clearNamedChecks(name) {
     document.querySelectorAll('input[name="' + name + '"]').forEach(
       function (input) {
@@ -493,11 +500,79 @@
       "Here is the information you selected from your most recent patient record";
     var timeframeNotice = document.getElementById("timeframe-notice");
     if (timeframeNotice) {
-      timeframeNotice.textContent =
-        "Showing information from: " + timeframeSummaryLabel(readTimeframe());
+      timeframeNotice.textContent = timeframeNoticeText(readTimeframe());
       timeframeNotice.hidden = false;
     }
+    showHiddenSummaryNotices();
     summary.hidden = false;
+  }
+
+  // Summary date label only. The exemption sentences live in the timeframe dialog.
+  function timeframeNoticeText(choice) {
+    return (
+      "\uD83D\uDCC5\uFE0F Showing information from: " + timeframeSummaryLabel(choice)
+    );
+  }
+
+  // Summary-only feedback. These notes are not written into the IPS or the health link.
+  function showHiddenSummaryNotices() {
+    var hidden = readSubfilters();
+    var selected = readSelections();
+    fillHiddenNotice(
+      document.getElementById("condition-hidden-notice"),
+      selected.indexOf("conditions") === -1
+        ? []
+        : hiddenLabels("conditions", hidden.conditions),
+    );
+    fillHiddenNotice(
+      document.getElementById("medication-hidden-notice"),
+      selected.indexOf("medications") === -1
+        ? []
+        : hiddenLabels("medications", hidden.medications),
+    );
+  }
+
+  function hiddenLabels(key, stored) {
+    var order =
+      key === "medications"
+        ? ["stopped", "completed"]
+        : ["inactive", "resolved", "remission"];
+    var labels = {
+      inactive: "Inactive Conditions",
+      resolved: "Resolved Conditions",
+      remission: "Conditions in Remission",
+      stopped: "Stopped Medications",
+      completed: "Completed Medications",
+    };
+    return order
+      .filter(function (code) {
+        return stored.indexOf(code) !== -1;
+      })
+      .map(function (code) {
+        return labels[code];
+      });
+  }
+
+  function fillHiddenNotice(element, labels) {
+    if (!element) {
+      return;
+    }
+    if (!labels.length) {
+      element.hidden = true;
+      element.replaceChildren();
+      return;
+    }
+    var heading = document.createElement("span");
+    heading.className = "hidden-note-label";
+    heading.textContent = "Hidden from this summary:";
+    element.replaceChildren(heading);
+    labels.forEach(function (text) {
+      var item = document.createElement("span");
+      item.className = "hidden-note-item";
+      item.textContent = "\u2705 " + text;
+      element.appendChild(item);
+    });
+    element.hidden = false;
   }
 
   // Builds one selected section from resource entries, displaying available values or a clear empty state.
@@ -510,14 +585,10 @@
     section.appendChild(heading);
     var source = Array.isArray(resources) ? resources : [];
     var filtered = applyTimeframe(key, filterResources(key, source));
-    var selectedGroups = selectedFilterGroups(key);
     var list = document.createElement("div");
     list.className = "entry-list";
-    if (
-      (key === "medications" || key === "conditions") &&
-      selectedGroups.length
-    ) {
-      appendGroupedFilterEntries(list, key, filtered, selectedGroups);
+    if (key === "medications" || key === "conditions") {
+      appendCurrentAndHistory(list, key, filtered);
     } else {
       sortResources(key, filtered).forEach(function (resource) {
         var entry = renderEntry(key, resource || {});
@@ -534,24 +605,16 @@
     return section;
   }
 
-  // Reads the child status filters chosen for Medications or Medical Conditions.
-  // It uses the saved sub-filter list, not the FHIR resources themselves.
-  function selectedFilterGroups(key) {
-    var filters = readSubfilters();
-    if (key === "medications") {
-      return filters.medications;
-    }
-    if (key === "conditions") {
-      return filters.conditions;
-    }
-    return [];
-  }
-
-  // Builds one-line rows for each selected status filter in the patient-facing sort order.
-  // Matching FHIR resources are listed first in that group; an empty selected filter shows a clear message.
-  function appendGroupedFilterEntries(list, key, resources, selectedGroups) {
+  // Lists current rows first, then historical rows that are still in the filtered list.
+  // The current group keeps an empty line when the record has none.
+  // A historical group with no remaining rows, including a hidden category, stays off the page.
+  function appendCurrentAndHistory(list, key, resources) {
     var used = [];
-    orderedFilterGroups(key, selectedGroups).forEach(function (group) {
+    var order =
+      key === "medications"
+        ? ["current", "stopped", "completed"]
+        : ["active", "inactive", "resolved", "remission"];
+    order.forEach(function (group) {
       var groupResources = sortResources(
         key,
         resources.filter(function (resource) {
@@ -566,11 +629,11 @@
             used.push(resource);
           }
         });
-      } else {
+      } else if (isCurrentStatusGroup(key, group)) {
         list.appendChild(emptyFilterEntry(emptyFilterMessage(key, group)));
       }
     });
-    // Unexpected FHIR statuses still appear after the selected groups so the record is not hidden.
+    // Unrecognized FHIR statuses still appear after the known groups.
     sortResources(
       key,
       resources.filter(function (resource) {
@@ -581,18 +644,6 @@
       if (entry) {
         list.appendChild(entry);
       }
-    });
-  }
-
-  // Keeps selected child filters in the same order patients see on the summary.
-  // Medications: Current, Stopped, Completed. Conditions: Current, Inactive, Resolved, Remission.
-  function orderedFilterGroups(key, selectedGroups) {
-    var order =
-      key === "medications"
-        ? ["current", "stopped", "completed"]
-        : ["active", "inactive", "resolved", "remission"];
-    return order.filter(function (group) {
-      return selectedGroups.indexOf(group) !== -1;
     });
   }
 
@@ -1325,8 +1376,8 @@
     }
   }
 
-  // Reads saved medication and condition status filters without changing the section-selection list.
-  // It keeps only known Current/Stopped/Completed and Current/Inactive/Resolved/Remission values.
+  // Reads the historical statuses the patient chose to hide.
+  // A saved "current" or "active" value is ignored. Those rows are always shown.
   function readSubfilters() {
     try {
       var stored = JSON.parse(sessionStorage.getItem(SUBFILTER_KEY) || "{}");
@@ -1355,27 +1406,40 @@
     });
   }
 
-  // Limits a section's resources to the status groups chosen on the choice page.
-  // If the parent section is selected and no child filters are checked, every resource in that section is shown.
+  // Keeps every status unless the patient hid that historical category.
+  // Current conditions and current medications are always kept.
+  // An unrecognized status stays. Other sections are unchanged.
   function filterResources(key, resources) {
-    var filters = readSubfilters();
-    var selectedGroups =
-      key === "medications"
-        ? filters.medications
-        : key === "conditions"
-          ? filters.conditions
-          : [];
-    if (!selectedGroups.length) {
+    if (key !== "medications" && key !== "conditions") {
       return resources;
     }
+    var hidden =
+      key === "medications"
+        ? readSubfilters().medications
+        : readSubfilters().conditions;
     return resources.filter(function (resource) {
-      return resourceMatchesFilter(key, resource || {}, selectedGroups);
+      var group = resourceFilterGroup(key, resource || {});
+      if (!group || isCurrentStatusGroup(key, group)) {
+        return true;
+      }
+      return hidden.indexOf(group) === -1;
     });
   }
 
+  // Current medication and condition groups are active or on-hold, and active, recurrence, or relapse.
+  function isCurrentStatusGroup(key, group) {
+    if (key === "medications") {
+      return group === "current";
+    }
+    if (key === "conditions") {
+      return group === "active";
+    }
+    return false;
+  }
+
   // Removes dated resources that fall outside the timeframe saved on the choice page.
-  // AllergyIntolerance is never removed. A resource with no usable date stays,
-  // because a missing date is not evidence that it falls outside the range.
+  // Allergies are never removed. Current conditions and current medications are never removed.
+  // A resource with no usable date stays, because a missing date is not evidence that it falls outside the range.
   function applyTimeframe(key, resources) {
     if (key === "allergies") {
       return resources;
@@ -1389,7 +1453,11 @@
       return resources;
     }
     return resources.filter(function (resource) {
-      return resourceInTimeframe(key, resource || {}, range);
+      var item = resource || {};
+      if (isCurrentStatusGroup(key, resourceFilterGroup(key, item))) {
+        return true;
+      }
+      return resourceInTimeframe(key, item, range);
     });
   }
 
@@ -1572,22 +1640,9 @@
     return left.d - right.d;
   }
 
-  // Decides whether one MedicationRequest or Condition belongs in the selected status groups.
-  // Unexpected FHIR statuses still display so a missing or unknown code does not hide the patient's record.
-  function resourceMatchesFilter(key, resource, selectedGroups) {
-    var group =
-      key === "medications"
-        ? medicationFilterGroup(resource.status)
-        : conditionFilterGroup(resource);
-    if (!group) {
-      return true;
-    }
-    return selectedGroups.indexOf(group) !== -1;
-  }
-
   // Maps MedicationRequest.status into current, completed, or stopped.
   // active and on-hold are Current; completed is Completed; stopped and cancelled are Stopped.
-  // Unknown codes such as draft return "" so the fallback in resourceMatchesFilter can still show the row.
+  // Unknown codes such as draft return "" so filterResources can still show the row.
   function medicationFilterGroup(status) {
     var code = String(status || "").toLowerCase();
     if (code === "active" || code === "on-hold") {
@@ -1604,7 +1659,7 @@
 
   // Maps Condition.clinicalStatus into active, inactive, resolved, or remission.
   // It reads clinicalStatus.coding[].code (or text). recurrence and relapse are treated as Current.
-  // Unknown codes return "" so the fallback in resourceMatchesFilter can still show the row.
+  // Unknown codes return "" so filterResources can still show the row.
   function conditionFilterGroup(resource) {
     var code = conceptCode(resource && resource.clinicalStatus);
     if (code === "active" || code === "recurrence" || code === "relapse") {
@@ -1710,8 +1765,8 @@
       }
       var source = data.resources && data.resources[key];
       var list = Array.isArray(source) ? source : [];
-      // Selected section, after the existing status filters and the timeframe.
-      // Allergies stay complete. A resource with no usable date stays too.
+      // Same filtered list as the summary. Current conditions and current medications stay.
+      // A hidden historical status is already removed. Allergies stay complete.
       var filtered = applyTimeframe(key, filterResources(key, list));
       var entries = filtered.map(entry);
       sectionEntries = sectionEntries.concat(entries);

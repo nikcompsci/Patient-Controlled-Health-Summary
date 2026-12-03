@@ -1,0 +1,30 @@
+{
+  "resourceType": "MedicationRequest",
+  "id": "ryan-smith-med-azithromycin",
+  "status": "completed",
+  "intent": "order",
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+        "code": "308460",
+        "display": "Azithromycin 250 MG Oral Tablet"
+      }
+    ],
+    "text": "Azithromycin 250 MG Oral Tablet"
+  },
+  "subject": {
+    "reference": "Patient/ryan-smith-r4"
+  },
+  "authoredOn": "2026-04-01",
+  "note": [
+    {
+      "text": "Completed antibiotic course"
+    }
+  ],
+  "dosageInstruction": [
+    {
+      "text": "250 mg by mouth once daily for 5 days (completed antibiotic course)"
+    }
+  ]
+}

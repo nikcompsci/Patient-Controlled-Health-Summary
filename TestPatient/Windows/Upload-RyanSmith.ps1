@@ -4,7 +4,7 @@
     Seed, verify, or delete the fictional FHIR R4 patient Ryan Smith on the SMART Health IT sandbox.
 
 .DESCRIPTION
-    Uploads 18 FHIR R4 resources with PUT (preserving custom IDs), verifies via Patient/$everything,
+    Uploads 30 FHIR R4 resources with PUT (preserving custom IDs), verifies via Patient/$everything,
     or deletes them in reverse dependency order. Defaults to -Upload when no mode switch is passed.
 
 .PARAMETER Upload
@@ -14,7 +14,7 @@
     GET Patient/ryan-smith-r4/$everything and print a grouped summary.
 
 .PARAMETER Delete
-    DELETE all 18 resources in reverse dependency order. 404/410 are treated as already gone.
+    DELETE all 30 resources in reverse dependency order. 404/410 are treated as already gone.
 
 .PARAMETER FhirBaseUrl
     FHIR R4 base URL (no trailing slash). Default: https://r4.smarthealthit.org
@@ -70,9 +70,21 @@ $script:ResourceManifest = @(
     @{ File = '05-condition-rhinitis.json';      Type = 'Condition';          Id = 'ryan-smith-cond-rhinitis' }
     @{ File = '17-condition-migraine.json';      Type = 'Condition';          Id = 'ryan-smith-cond-migraine' }
     @{ File = '18-condition-crohns.json';        Type = 'Condition';          Id = 'ryan-smith-cond-crohns' }
+    @{ File = '19-condition-obesity.json';       Type = 'Condition';          Id = 'ryan-smith-cond-obesity' }
+    @{ File = '20-condition-asthma-recurrence.json'; Type = 'Condition';     Id = 'ryan-smith-cond-asthma' }
+    @{ File = '21-condition-eczema-relapse.json'; Type = 'Condition';         Id = 'ryan-smith-cond-eczema' }
+    @{ File = '22-condition-wrist-fracture-inactive.json'; Type = 'Condition'; Id = 'ryan-smith-cond-wrist-fracture' }
+    @{ File = '23-condition-allergic-conjunctivitis-inactive.json'; Type = 'Condition'; Id = 'ryan-smith-cond-conjunctivitis' }
+    @{ File = '24-condition-bronchitis-resolved.json'; Type = 'Condition';   Id = 'ryan-smith-cond-bronchitis' }
+    @{ File = '25-condition-ulcerative-colitis-remission.json'; Type = 'Condition'; Id = 'ryan-smith-cond-ulcerative-colitis' }
     @{ File = '06-medreq-lisinopril.json';       Type = 'MedicationRequest';  Id = 'ryan-smith-med-lisinopril' }
     @{ File = '07-medreq-metformin.json';        Type = 'MedicationRequest';  Id = 'ryan-smith-med-metformin' }
     @{ File = '08-medreq-amoxicillin.json';      Type = 'MedicationRequest';  Id = 'ryan-smith-med-amoxicillin' }
+    @{ File = '26-medreq-atorvastatin.json';     Type = 'MedicationRequest';  Id = 'ryan-smith-med-atorvastatin' }
+    @{ File = '27-medreq-warfarin-onhold.json';  Type = 'MedicationRequest';  Id = 'ryan-smith-med-warfarin' }
+    @{ File = '28-medreq-ibuprofen-stopped.json'; Type = 'MedicationRequest'; Id = 'ryan-smith-med-ibuprofen' }
+    @{ File = '29-medreq-azithromycin-completed.json'; Type = 'MedicationRequest'; Id = 'ryan-smith-med-azithromycin' }
+    @{ File = '30-medreq-prednisone-cancelled.json'; Type = 'MedicationRequest'; Id = 'ryan-smith-med-prednisone' }
     @{ File = '09-obs-blood-pressure.json';      Type = 'Observation';        Id = 'ryan-smith-obs-bp' }
     @{ File = '10-obs-weight.json';              Type = 'Observation';        Id = 'ryan-smith-obs-weight' }
     @{ File = '11-obs-hba1c.json';               Type = 'Observation';        Id = 'ryan-smith-obs-hba1c' }

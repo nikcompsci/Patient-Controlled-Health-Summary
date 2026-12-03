@@ -70,23 +70,14 @@
               class="subfilter-list"
               hidden
             >
-              <!-- MedicationRequest.status "active" is stored as value="current". -->
-              <!-- Display "Current" because it is more understandable to patients. -->
-              <label class="check-option check-option-child"
-                ><input
-                  type="checkbox"
-                  name="medication-status"
-                  value="current"
-                />
-                <span>Current</span></label
-              >
+              <!-- Active and on-hold medications stay visible. These boxes hide historical statuses. -->
               <label class="check-option check-option-child"
                 ><input
                   type="checkbox"
                   name="medication-status"
                   value="stopped"
                 />
-                <span>Stopped</span></label
+                <span>Hide Stopped Medications</span></label
               >
               <label class="check-option check-option-child"
                 ><input
@@ -94,7 +85,7 @@
                   name="medication-status"
                   value="completed"
                 />
-                <span>Completed</span></label
+                <span>Hide Completed Medications</span></label
               >
             </div>
             <label class="check-option"
@@ -106,23 +97,14 @@
               class="subfilter-list"
               hidden
             >
-              <!-- FHIR clinicalStatus uses "active". The checkbox value stays "active". -->
-              <!-- Display "Current" because it is more understandable to patients. -->
-              <label class="check-option check-option-child"
-                ><input
-                  type="checkbox"
-                  name="condition-status"
-                  value="active"
-                />
-                <span>Current</span></label
-              >
+              <!-- Active, recurrence, and relapse stay visible. These boxes hide historical statuses. -->
               <label class="check-option check-option-child"
                 ><input
                   type="checkbox"
                   name="condition-status"
                   value="inactive"
                 />
-                <span>Inactive</span></label
+                <span>Hide Inactive Conditions</span></label
               >
               <label class="check-option check-option-child"
                 ><input
@@ -130,7 +112,7 @@
                   name="condition-status"
                   value="resolved"
                 />
-                <span>Resolved</span></label
+                <span>Hide Resolved Conditions</span></label
               >
               <label class="check-option check-option-child"
                 ><input
@@ -138,7 +120,7 @@
                   name="condition-status"
                   value="remission"
                 />
-                <span>Remission</span></label
+                <span>Hide Conditions in Remission</span></label
               >
             </div>
             <label class="check-option"
@@ -169,10 +151,18 @@
         aria-labelledby="timeframe-title"
       >
         <h2 id="timeframe-title">Choose a timeframe</h2>
-        <p id="allergy-timeframe-note" class="notice" hidden>
-          Allergies, if selected, cannot be sorted by date selection. For
+        <p id="allergy-timeframe-note" class="notice notice-allergy" hidden>
+          ❗ Allergies, if selected, cannot be sorted by date selection. For
           patient safety, once an allergy is recorded, it will not be filtered
           out.
+        </p>
+        <p id="condition-timeframe-note" class="notice notice-condition" hidden>
+          📌 Current medical conditions will be included even if they started
+          before this timeframe.
+        </p>
+        <p id="medication-timeframe-note" class="notice notice-medication" hidden>
+          📌 Current medications will be included even if they started before
+          this timeframe.
         </p>
         <form id="timeframe-form">
           <fieldset>
