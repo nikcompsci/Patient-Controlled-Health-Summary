@@ -163,6 +163,52 @@
     </section>
 
       </section>
+      <dialog
+        id="timeframe-dialog"
+        class="card"
+        aria-labelledby="timeframe-title"
+      >
+        <h2 id="timeframe-title">Choose a timeframe</h2>
+        <p id="allergy-timeframe-note" class="notice" hidden>
+          Allergies, if selected, cannot be sorted by date selection. For
+          patient safety, once an allergy is recorded, it will not be filtered
+          out.
+        </p>
+        <form id="timeframe-form">
+          <fieldset>
+            <legend>Include information from</legend>
+            <label class="check-option">
+              <input type="radio" name="timeframe" value="1y" />
+              <span>Last 1 year</span>
+            </label>
+            <label class="check-option">
+              <input type="radio" name="timeframe" value="5y" />
+              <span>Last 5 years</span>
+            </label>
+            <label class="check-option">
+              <input type="radio" name="timeframe" value="all" checked />
+              <span>All time</span>
+            </label>
+            <label class="check-option">
+              <input type="radio" name="timeframe" value="since" />
+              <span>Since selected date</span>
+            </label>
+            <p id="since-date-field" hidden>
+              <label for="since-date">Recorded on or after</label>
+              <input id="since-date" name="since-date" type="date" />
+            </p>
+          </fieldset>
+          <p id="timeframe-error" class="notice error" role="alert" hidden>
+            Choose a date to continue.
+          </p>
+          <p id="timeframe-actions">
+            <button class="button" type="submit">Continue</button>
+            <button class="button" type="button" id="timeframe-cancel">
+              Cancel
+            </button>
+          </p>
+        </form>
+      </dialog>
     </main>
   </body>
 </html>

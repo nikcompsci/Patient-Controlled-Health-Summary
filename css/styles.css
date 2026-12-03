@@ -382,6 +382,46 @@ legend {
   border-style: dashed;
 }
 
+/* Timeframe dialog on the choice page. It reuses .card, .button, .notice, and .check-option. */
+#timeframe-dialog {
+  width: min(100% - 1.5rem, 36rem);
+  max-height: calc(100vh - 1.5rem);
+  margin: auto;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  overflow: auto;
+  border: 1px solid #d4dee4;
+}
+#timeframe-dialog::backdrop {
+  background: rgb(5 62 97 / 55%);
+}
+#since-date-field label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 700;
+}
+#since-date {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 2.75rem;
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #c9d7df;
+  border-radius: 0.5rem;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+}
+#timeframe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0;
+}
+#timeframe-actions .button {
+  margin: 0;
+}
+
 /* ==========================================================================
    SMART HEALTH LINK
    Added below the summary the patient already generated.
@@ -563,5 +603,7 @@ legend {
   .top-nav-link:first-of-type {
     border-left: 0;
   }
-
+  #timeframe-actions .button {
+    flex: 1 1 100%;
+  }
 }

@@ -4,6 +4,7 @@
   var STORAGE_KEY = "patientHealthSummaryData";
   var SELECTION_KEY = "patientHealthSummarySelections";
   var SUBFILTER_KEY = "patientHealthSummarySubfilters";
+  var TIMEFRAME_KEY = "patientHealthSummaryTimeframe";
   var MEDICATION_FILTERS = ["current", "completed", "stopped"];
   var CONDITION_FILTERS = ["active", "inactive", "resolved", "remission"];
   var sections = {
@@ -181,23 +182,32 @@
           updateChoiceError();
           return;
         }
-        var selected = selectedSectionKeys();
-        sessionStorage.setItem(SELECTION_KEY, JSON.stringify(selected));
-        sessionStorage.setItem(
-          SUBFILTER_KEY,
-          JSON.stringify({
-            medications:
-              selected.indexOf("medications") !== -1
-                ? checkedNamedValues("medication-status")
-                : [],
-            conditions:
-              selected.indexOf("conditions") !== -1
-                ? checkedNamedValues("condition-status")
-                : [],
-          }),
-        );
+        openTimeframeDialog();
+      });
+    var timeframeForm = document.getElementById("timeframe-form");
+    if (timeframeForm) {
+      timeframeForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (!saveTimeframeChoice()) {
+          return;
+        }
+        saveChoiceSelections();
         location.href = "./index.html";
       });
+      timeframeForm.addEventListener("change", function (event) {
+        if (event.target && event.target.name === "timeframe") {
+          syncSinceDateField();
+        }
+      });
+      document
+        .getElementById("since-date")
+        .addEventListener("input", hideTimeframeError);
+      document
+        .getElementById("timeframe-cancel")
+        .addEventListener("click", function () {
+          document.getElementById("timeframe-dialog").close();
+        });
+    }
     var backToSummary = document.querySelector(".nav-back");
     if (backToSummary) {
       backToSummary.addEventListener("click", function (event) {
@@ -236,6 +246,110 @@
       selected.push("conditions");
     }
     return selected;
+  }
+
+  // Opens the timeframe dialog on this page. The summary is not created until the patient confirms.
+  // The allergy note is shown only when Allergies and Reactions is part of this request.
+  function openTimeframeDialog() {
+    var note = document.getElementById("allergy-timeframe-note");
+    note.hidden = selectedSectionKeys().indexOf("allergies") === -1;
+    // The calendar cannot offer a day after today. Today itself remains selectable.
+    document.getElementById("since-date").max = todayIsoDate();
+    restoreTimeframeForm(readTimeframe());
+    hideTimeframeError();
+    document.getElementById("timeframe-dialog").showModal();
+  }
+
+  // Restores the timeframe that produced the current summary. All time is the starting choice.
+  function restoreTimeframeForm(choice) {
+    var preset = choice.preset || "all";
+    var radio = document.querySelector(
+      'input[name="timeframe"][value="' + preset + '"]',
+    );
+    if (radio) {
+      radio.checked = true;
+    }
+    document.getElementById("since-date").value =
+      preset === "since" ? choice.start : "";
+    syncSinceDateField();
+  }
+
+  // The single date field is relevant only for Since selected date.
+  function syncSinceDateField() {
+    var showSince = selectedTimeframePreset() === "since";
+    document.getElementById("since-date-field").hidden = !showSince;
+    if (!showSince) {
+      hideTimeframeError();
+    }
+  }
+
+  function selectedTimeframePreset() {
+    var checked = document.querySelector('input[name="timeframe"]:checked');
+    return checked ? checked.value : "";
+  }
+
+  // Saves Last 1 year, Last 5 years, All time, or one since-date.
+  // Since selected date must have a date before the summary is created.
+  function saveTimeframeChoice() {
+    var preset = selectedTimeframePreset();
+    if (
+      preset !== "1y" &&
+      preset !== "5y" &&
+      preset !== "all" &&
+      preset !== "since"
+    ) {
+      showTimeframeError("Choose a timeframe to continue.");
+      return false;
+    }
+    var start = "";
+    if (preset === "since") {
+      start = document.getElementById("since-date").value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) {
+        showTimeframeError("Choose a date to continue.");
+        return false;
+      }
+      if (start > todayIsoDate()) {
+        showTimeframeError("Choose today or an earlier date.");
+        return false;
+      }
+    }
+    sessionStorage.setItem(
+      TIMEFRAME_KEY,
+      JSON.stringify({ preset: preset, start: start }),
+    );
+    return true;
+  }
+
+  function showTimeframeError(message) {
+    var error = document.getElementById("timeframe-error");
+    error.textContent = message;
+    error.hidden = false;
+  }
+
+  function hideTimeframeError() {
+    var error = document.getElementById("timeframe-error");
+    error.textContent = "";
+    error.hidden = true;
+  }
+
+  // Writes the section choices and status filters the summary already uses.
+  // The timeframe is stored separately and does not replace those lists.
+  function saveChoiceSelections() {
+    var selected = selectedSectionKeys();
+    sessionStorage.setItem(SELECTION_KEY, JSON.stringify(selected));
+    sessionStorage.setItem(
+      SUBFILTER_KEY,
+      JSON.stringify({
+        medications:
+          selected.indexOf("medications") !== -1
+            ? checkedNamedValues("medication-status")
+            : [],
+        conditions:
+          selected.indexOf("conditions") !== -1
+            ? checkedNamedValues("condition-status")
+            : [],
+      }),
+    );
   }
 
   // Shows or hides the Generate Summary validation message without reloading.
@@ -377,6 +491,12 @@
     });
     document.getElementById("summary-title").textContent =
       "Here is the information you selected from your most recent patient record";
+    var timeframeNotice = document.getElementById("timeframe-notice");
+    if (timeframeNotice) {
+      timeframeNotice.textContent =
+        "Showing information from: " + timeframeSummaryLabel(readTimeframe());
+      timeframeNotice.hidden = false;
+    }
     summary.hidden = false;
   }
 
@@ -389,7 +509,7 @@
     heading.textContent = sections[key].title;
     section.appendChild(heading);
     var source = Array.isArray(resources) ? resources : [];
-    var filtered = filterResources(key, source);
+    var filtered = applyTimeframe(key, filterResources(key, source));
     var selectedGroups = selectedFilterGroups(key);
     var list = document.createElement("div");
     list.className = "entry-list";
@@ -1253,6 +1373,205 @@
     });
   }
 
+  // Removes dated resources that fall outside the timeframe saved on the choice page.
+  // AllergyIntolerance is never removed. A resource with no usable date stays,
+  // because a missing date is not evidence that it falls outside the range.
+  function applyTimeframe(key, resources) {
+    if (key === "allergies") {
+      return resources;
+    }
+    var choice = readTimeframe();
+    if (choice.preset === "all") {
+      return resources;
+    }
+    var range = timeframeWindow(choice);
+    if (!range) {
+      return resources;
+    }
+    return resources.filter(function (resource) {
+      return resourceInTimeframe(key, resource || {}, range);
+    });
+  }
+
+  // Reads the timeframe saved for this summary. An unrecognized value means All time.
+  function readTimeframe() {
+    try {
+      var stored = JSON.parse(sessionStorage.getItem(TIMEFRAME_KEY) || "{}");
+      if (!stored || typeof stored !== "object") {
+        return { preset: "all", start: "" };
+      }
+      if (
+        stored.preset === "1y" ||
+        stored.preset === "5y" ||
+        stored.preset === "all"
+      ) {
+        return { preset: stored.preset, start: "" };
+      }
+      if (
+        stored.preset === "since" &&
+        typeof stored.start === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(stored.start) &&
+        stored.start <= todayIsoDate()
+      ) {
+        return { preset: "since", start: stored.start };
+      }
+      return { preset: "all", start: "" };
+    } catch (error) {
+      return { preset: "all", start: "" };
+    }
+  }
+
+  // Patient-facing timeframe label shown above the generated summary.
+  function timeframeSummaryLabel(choice) {
+    if (choice.preset === "1y") {
+      return "Last 1 Year";
+    }
+    if (choice.preset === "5y") {
+      return "Last 5 Years";
+    }
+    if (choice.preset === "since") {
+      return formatDate(choice.start);
+    }
+    return "All Time";
+  }
+
+  // Last 1 year and Last 5 years include today. Since selected date has no end date.
+  function timeframeWindow(choice) {
+    var today = localDateParts(new Date());
+    if (choice.preset === "1y" || choice.preset === "5y") {
+      var years = choice.preset === "5y" ? 5 : 1;
+      var start = new Date(today.y - years, today.m - 1, today.d);
+      return { start: localDateParts(start), end: today };
+    }
+    if (choice.preset === "since") {
+      var since = parseFhirDate(choice.start);
+      if (!since || since.precision !== "day") {
+        return null;
+      }
+      return {
+        start: { y: since.y, m: since.m, d: since.d },
+        end: null,
+      };
+    }
+    return null;
+  }
+
+  function localDateParts(date) {
+    return {
+      y: date.getFullYear(),
+      m: date.getMonth() + 1,
+      d: date.getDate(),
+    };
+  }
+
+  // Local calendar day as YYYY-MM-DD. Used so the date picker and the summary share one "today."
+  function todayIsoDate() {
+    var today = localDateParts(new Date());
+    var month = today.m < 10 ? "0" + today.m : String(today.m);
+    var day = today.d < 10 ? "0" + today.d : String(today.d);
+    return today.y + "-" + month + "-" + day;
+  }
+
+  // Uses the same date the summary already sorts and displays for that resource.
+  // Free text that is not a calendar date is kept.
+  function resourceInTimeframe(key, resource, range) {
+    var parts = parseFhirDate(resourceTimeframeDate(key, resource));
+    if (!parts) {
+      return true;
+    }
+    var interval = expandDateParts(parts);
+    if (compareYmd(interval.end, range.start) < 0) {
+      return false;
+    }
+    if (range.end && compareYmd(interval.start, range.end) > 0) {
+      return false;
+    }
+    return true;
+  }
+
+  function resourceTimeframeDate(key, resource) {
+    if (key === "medications") {
+      return medicationSortDate(resource);
+    }
+    if (key === "conditions") {
+      return conditionSortDate(resource);
+    }
+    if (key === "observations") {
+      return observationSortDate(resource);
+    }
+    if (key === "immunizations") {
+      return immunizationSortDate(resource);
+    }
+    if (key === "procedures") {
+      return procedureSortDate(resource);
+    }
+    return "";
+  }
+
+  // Keeps a leading YYYY, YYYY-MM, or YYYY-MM-DD. Any other text is not a usable date.
+  function parseFhirDate(value) {
+    var text = String(value === undefined || value === null ? "" : value).trim();
+    var match = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?/.exec(text);
+    if (!match) {
+      return null;
+    }
+    var year = Number(match[1]);
+    var month = match[2] ? Number(match[2]) : 0;
+    var day = match[3] ? Number(match[3]) : 0;
+    if (month && (month < 1 || month > 12)) {
+      return null;
+    }
+    if (day && !month) {
+      return null;
+    }
+    if (day) {
+      var probe = new Date(year, month - 1, day);
+      if (
+        probe.getFullYear() !== year ||
+        probe.getMonth() !== month - 1 ||
+        probe.getDate() !== day
+      ) {
+        return null;
+      }
+    }
+    return {
+      y: year,
+      m: month || null,
+      d: day || null,
+      precision: day ? "day" : month ? "month" : "year",
+    };
+  }
+
+  function expandDateParts(parts) {
+    if (parts.precision === "day") {
+      return {
+        start: { y: parts.y, m: parts.m, d: parts.d },
+        end: { y: parts.y, m: parts.m, d: parts.d },
+      };
+    }
+    if (parts.precision === "month") {
+      var lastDay = new Date(parts.y, parts.m, 0).getDate();
+      return {
+        start: { y: parts.y, m: parts.m, d: 1 },
+        end: { y: parts.y, m: parts.m, d: lastDay },
+      };
+    }
+    return {
+      start: { y: parts.y, m: 1, d: 1 },
+      end: { y: parts.y, m: 12, d: 31 },
+    };
+  }
+
+  function compareYmd(left, right) {
+    if (left.y !== right.y) {
+      return left.y - right.y;
+    }
+    if (left.m !== right.m) {
+      return left.m - right.m;
+    }
+    return left.d - right.d;
+  }
+
   // Decides whether one MedicationRequest or Condition belongs in the selected status groups.
   // Unexpected FHIR statuses still display so a missing or unknown code does not hide the patient's record.
   function resourceMatchesFilter(key, resource, selectedGroups) {
@@ -1391,8 +1710,9 @@
       }
       var source = data.resources && data.resources[key];
       var list = Array.isArray(source) ? source : [];
-      // Selected section, after the existing status filters. This is the summary list.
-      var filtered = filterResources(key, list);
+      // Selected section, after the existing status filters and the timeframe.
+      // Allergies stay complete. A resource with no usable date stays too.
+      var filtered = applyTimeframe(key, filterResources(key, list));
       var entries = filtered.map(entry);
       sectionEntries = sectionEntries.concat(entries);
       compositionSections.push(
