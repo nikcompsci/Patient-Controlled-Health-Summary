@@ -1721,7 +1721,8 @@
     });
 
     // Composition is the table of contents. Its section list is the patient's selection.
-    // A selected section with no resources keeps an emptyReason, matching "No entries found."
+    // A selected section with no resources keeps a generated narrative and emptyReason,
+    // matching "No entries found."
     var composition = {
       resourceType: "Composition",
       status: "final",
@@ -1753,8 +1754,10 @@
   }
 
   // One Composition.section. The LOINC code tells a viewer which IPS section this is.
-  // When the patient selected the section but no resources matched, emptyReason is set
-  // and nothing clinical is added to the SMART Health Link for that section.
+  // When the patient selected the section but no resources matched, the section carries
+  // the same "No entries found." narrative the summary shows, plus emptyReason.
+  // Nothing clinical is added to the SMART Health Link for that section.
+  // A section that has entries keeps only those entry references.
   function section(title, code, entries) {
     var block = { title: title, code: loinc(code, title) };
     if (entries.length) {
@@ -1762,7 +1765,21 @@
         return { reference: item.fullUrl };
       });
     } else {
-      block.emptyReason = { text: "No information available" };
+      var message = "No entries found.";
+      block.text = {
+        status: "generated",
+        div: '<div xmlns="http://www.w3.org/1999/xhtml">' + message + "</div>",
+      };
+      block.emptyReason = {
+        coding: [
+          {
+            system: "http://terminology.hl7.org/CodeSystem/list-empty-reason",
+            code: "unavailable",
+            display: "Unavailable",
+          },
+        ],
+        text: message,
+      };
     }
     return block;
   }
