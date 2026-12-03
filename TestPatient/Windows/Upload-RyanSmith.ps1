@@ -20,7 +20,8 @@
     FHIR R4 base URL (no trailing slash). Default: https://r4.smarthealthit.org
 
 .PARAMETER ResourceFolder
-    Folder containing the numbered JSON resource files. Default: ./resources next to this script.
+    Folder containing the numbered JSON resource files.
+    Default: ../resources next to this script (TestPatient\resources).
 
 .EXAMPLE
     .\Upload-RyanSmith.ps1
@@ -272,6 +273,19 @@ function Write-InfoLine {
     Write-Host $Message -ForegroundColor Cyan
 }
 
+function Resolve-ResourceFolder {
+    param([string]$Folder)
+
+    # PowerShell's location and the .NET process directory are not the same.
+    # ReadAllText resolves a relative path from the process directory, often
+    # C:\WINDOWS\System32, so the folder is made absolute here first.
+    if (-not (Test-Path -LiteralPath $Folder -PathType Container)) {
+        throw "Resource folder not found: $Folder"
+    }
+
+    return (Resolve-Path -LiteralPath $Folder).ProviderPath
+}
+
 function Invoke-UploadMode {
     param(
         [string]$BaseUrl,
@@ -501,7 +515,7 @@ if ([string]::IsNullOrWhiteSpace($ResourceFolder)) {
     if ([string]::IsNullOrWhiteSpace($scriptRoot)) {
         $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
     }
-    $ResourceFolder = Join-Path $scriptRoot 'resources'
+    $ResourceFolder = Join-Path $scriptRoot '..\resources'
 }
 
 $FhirBaseUrl = Get-NormalizedFhirBaseUrl -Url $FhirBaseUrl
@@ -520,5 +534,6 @@ elseif ($Delete) {
     Invoke-DeleteMode -BaseUrl $FhirBaseUrl
 }
 else {
+    $ResourceFolder = Resolve-ResourceFolder -Folder $ResourceFolder
     Invoke-UploadMode -BaseUrl $FhirBaseUrl -Folder $ResourceFolder
 }

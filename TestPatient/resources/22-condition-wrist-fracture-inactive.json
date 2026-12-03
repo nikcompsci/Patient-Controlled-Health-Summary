@@ -34,8 +34,8 @@
     "coding": [
       {
         "system": "http://snomed.info/sct",
-        "code": "263102004",
-        "display": "Fracture of wrist"
+        "code": "208388003",
+        "display": "Fracture at wrist and/or hand level"
       }
     ],
     "text": "Wrist fracture"
