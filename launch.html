@@ -16,7 +16,8 @@
     <section class="card" aria-labelledby="launch-title">
       <h1 id="launch-title">Starting secure sign-in…</h1>
       <p>You are connecting to the SMART sandbox. Sign in there as the patient to continue.</p>
-      <p id="error" class="notice error" role="alert" aria-live="assertive"></p>
+      <p id="loading" class="notice" role="status" aria-live="polite">Loading…</p>
+      <p id="error" class="notice error" role="alert" aria-live="assertive" hidden></p>
     </section>
   </main>
   <script>
@@ -33,8 +34,11 @@
       redirectUri: "index.html",
       iss: sandboxIss
     }).catch(function (error) {
+      document.getElementById("loading").hidden = true;
       document.querySelector("h1").textContent = "Could not start sign-in";
-      document.getElementById("error").textContent = "Please check your connection and try again.";
+      var errorNotice = document.getElementById("error");
+      errorNotice.hidden = false;
+      errorNotice.textContent = "Please check your connection and try again.";
     });
   </script>
 </body>

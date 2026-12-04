@@ -518,18 +518,14 @@
   function showHiddenSummaryNotices() {
     var hidden = readSubfilters();
     var selected = readSelections();
-    fillHiddenNotice(
-      document.getElementById("condition-hidden-notice"),
-      selected.indexOf("conditions") === -1
-        ? []
-        : hiddenLabels("conditions", hidden.conditions),
-    );
-    fillHiddenNotice(
-      document.getElementById("medication-hidden-notice"),
-      selected.indexOf("medications") === -1
-        ? []
-        : hiddenLabels("medications", hidden.medications),
-    );
+    var labels = [];
+    if (selected.indexOf("conditions") !== -1) {
+      labels = labels.concat(hiddenLabels("conditions", hidden.conditions));
+    }
+    if (selected.indexOf("medications") !== -1) {
+      labels = labels.concat(hiddenLabels("medications", hidden.medications));
+    }
+    fillHiddenNotice(document.getElementById("summary-hidden-notice"), labels);
   }
 
   function hiddenLabels(key, stored) {
@@ -538,11 +534,11 @@
         ? ["stopped", "completed"]
         : ["inactive", "resolved", "remission"];
     var labels = {
-      inactive: "Inactive Conditions",
-      resolved: "Resolved Conditions",
-      remission: "Conditions in Remission",
-      stopped: "Stopped Medications",
-      completed: "Completed Medications",
+      inactive: "Hide Inactive Conditions",
+      resolved: "Hide Resolved Conditions",
+      remission: "Hide Conditions in Remission",
+      stopped: "Hide Stopped Medications",
+      completed: "Hide Completed Medications",
     };
     return order
       .filter(function (code) {
@@ -562,16 +558,24 @@
       element.replaceChildren();
       return;
     }
-    var heading = document.createElement("span");
-    heading.className = "hidden-note-label";
+    var heading = document.createElement("h3");
     heading.textContent = "Hidden from this summary:";
-    element.replaceChildren(heading);
+    var list = document.createElement("div");
+    list.className = "subfilter-list";
     labels.forEach(function (text) {
-      var item = document.createElement("span");
-      item.className = "hidden-note-item";
-      item.textContent = "\u2705 " + text;
-      element.appendChild(item);
+      var row = document.createElement("div");
+      row.className = "check-option check-option-child summary-hidden-option";
+      var mark = document.createElement("img");
+      mark.className = "summary-hidden-mark";
+      mark.src = "img/checked-box.png";
+      mark.alt = "";
+      var name = document.createElement("span");
+      name.textContent = text;
+      row.appendChild(mark);
+      row.appendChild(name);
+      list.appendChild(row);
     });
+    element.replaceChildren(heading, list);
     element.hidden = false;
   }
 

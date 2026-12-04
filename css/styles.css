@@ -147,18 +147,29 @@ input:focus-visible {
   margin: 0;
 }
 
-/* Name and date of birth values use the same size and weight as the "Here is the information you selected..." heading (h2). */
-.identity-grid dd {
+/* The patient name keeps its own size and weight. */
+#patient-name {
   font-size: clamp(1.35rem, 3vw, 1.75rem);
   font-weight: 700;
   line-height: 1.3;
 }
 
-/* Birth date and age are smaller than the patient name. */
+/* Birth date and age use the same type as a summary row. */
 .identity-grid .identity-detail {
-  font-size: clamp(1.05rem, 2.2vw, 1.2rem);
+  margin: 0;
+  font-size: 1rem;
   font-weight: 400;
-  line-height: 1.4;
+  line-height: 1.55;
+}
+
+/* The timeframe line sits in the identity card and uses the summary row divider. */
+.identity-timeframe {
+  margin: 0.75rem 0 0;
+  border-top: 1px solid #dfe6ea;
+  padding-top: 0.35rem;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.55;
 }
 
 /* Age is right-aligned, so it sits against the right edge of the card. */
@@ -256,11 +267,6 @@ dd {
   background: #fde7ef;
   color: #4a1830;
 }
-.notice-timeframe {
-  border-left-color: #8a6a00;
-  background: #fffbeb;
-  color: #3f3100;
-}
 .notice-condition {
   border-left-color: #075b8e;
   background: #f7fbfe;
@@ -274,13 +280,24 @@ dd {
 #summary > .notice {
   margin: 0 0 0.75rem;
 }
-.hidden-note-label {
-  display: block;
-  font-weight: 700;
+/* Summary hide group: the same heading as the other summary cards, then indented rows. */
+.summary-hidden {
+  margin: 0 0 1rem;
 }
-.hidden-note-item {
-  display: inline-block;
-  margin: 0.35rem 0.75rem 0 0;
+.summary-hidden .subfilter-list {
+  margin-bottom: 0;
+}
+.summary-hidden .check-option.summary-hidden-option,
+.summary-hidden .check-option.summary-hidden-option:hover {
+  cursor: default;
+  background: #f5f9fb;
+}
+.summary-hidden-mark {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0.15rem 0 0;
+  flex: 0 0 auto;
+  object-fit: contain;
 }
 
 /* ==========================================================================
@@ -305,7 +322,7 @@ dd {
 }
 .button:hover,
 .button.secondary:hover {
-  background: #ffff6e;
+  background: #ffffad;
   border-color: #075b8e;
   color: #075b8e;
   font-weight: 850;
@@ -501,8 +518,10 @@ legend {
    ========================================================================== */
 .top-nav {
   display: flex;
+  align-items: stretch;
   margin: 0.5rem 0.5rem 1.5rem 0.5rem;
-  height: 5.5rem;
+  min-height: 5.5rem;
+  height: auto;
   background: #fff;
   border: 1px solid #c9d7df;
   border-radius: 0.75rem;
@@ -514,8 +533,9 @@ legend {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 100%;
-  padding: 0 1rem;
+  min-height: 5.5rem;
+  height: auto;
+  padding: 0.25rem 1rem;
   font-size: 1.20rem;
   font-weight: 700;
   text-align: center;
@@ -523,6 +543,7 @@ legend {
 /* Box 1: text only, left aligned, takes the remaining width. */
 .top-nav-brand {
   flex: 1 1 auto;
+  min-width: 0;
   justify-content: flex-start;
   color: #8b4b0f;
   background: #EAE1DF;
@@ -539,7 +560,7 @@ legend {
   text-decoration: none;
 }
 .top-nav-link:hover {
-  background: #ffff6e;
+  background: #ffffad;
   color: #075b8e;
 
 }
@@ -571,12 +592,19 @@ legend {
   .container.narrow {
     width: min(100% - 1.25rem, 48rem);
   }
-  /* Name, birth date, and age stack in one column. Age lines up with the birth date. */
-  .summary-grid,
-  .identity-grid {
+  .summary-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* The name uses the full card. Birth date and age stay together on the next line. */
+  .identity-grid {
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+  .identity-grid > div:first-child {
+    grid-column: 1 / -1;
+  }
+  #patient-birth-date,
   #patient-age {
+    white-space: nowrap;
     text-align: left;
   }
   /* Entry labels stack above their values instead of sitting side by side. */
@@ -633,7 +661,8 @@ legend {
   .top-nav-link {
     flex: 1 1 0;
     width: auto;
-    height: 3rem;
+    min-height: 3rem;
+    height: auto;
   }
   .top-nav-link:first-of-type {
     border-left: 0;

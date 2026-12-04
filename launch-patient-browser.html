@@ -35,6 +35,10 @@
 
     <p id="status" hidden></p>
 
+    <p id="loading" class="notice" role="status" aria-live="polite" hidden>
+        Loading…
+    </p>
+
     <p
         id="error"
         class="notice error"
@@ -77,10 +81,14 @@ Workflow:
     );
 
     if (!popup) {
-        document.getElementById("error").textContent =
+        var errorNotice = document.getElementById("error");
+        errorNotice.hidden = false;
+        errorNotice.textContent =
         "Allow popups for this site and try again.";
         return;
     }
+
+    document.getElementById("error").hidden = true;
 
     document.getElementById("status").hidden = false;
     document.getElementById("status").textContent =
@@ -168,6 +176,10 @@ This bypasses the SMART sandbox's normal
         .replace(/\//g, "_") +
         "/fhir";
 
+    document.getElementById("status").hidden = true;
+    document.getElementById("error").hidden = true;
+    document.getElementById("loading").hidden = false;
+
     FHIR.oauth2
         .authorize({
         clientId: "my_web_app",
@@ -184,11 +196,13 @@ This bypasses the SMART sandbox's normal
         iss: sandboxIss,
         })
         .catch(function (error) {
+        document.getElementById("loading").hidden = true;
         document.querySelector("h1").textContent =
             "Could not start sign-in";
 
-        document.getElementById("error").textContent =
-            error.message || String(error);
+        var errorNotice = document.getElementById("error");
+        errorNotice.hidden = false;
+        errorNotice.textContent = error.message || String(error);
         });
     }
 </script>
