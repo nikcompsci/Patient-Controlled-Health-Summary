@@ -171,6 +171,11 @@ input:focus-visible {
   font-weight: 400;
   line-height: 1.55;
 }
+.identity-timeframe-icon {
+  font-size: 1.32rem;
+  line-height: 1;
+  vertical-align: -0.16rem;
+}
 
 /* Age is right-aligned, so it sits against the right edge of the card. */
 #patient-age {

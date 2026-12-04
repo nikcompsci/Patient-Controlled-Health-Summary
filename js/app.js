@@ -473,8 +473,11 @@
     document.getElementById("patient-name").textContent = displayName;
 
     // DATE CHANGE 1 of 4: birth date is shown as "June 10, 1995".
-    document.getElementById("patient-birth-date").textContent =
-      patient.birthDate ? formatDate(patient.birthDate) : "Not recorded";
+    // A missing birth date is labeled so the identity card does not leave a blank.
+    var birthText = patient.birthDate ? formatDate(patient.birthDate) : "";
+    document.getElementById("patient-birth-date").textContent = birthText
+      ? birthText
+      : "Date of birth: Not recorded";
     document.getElementById("patient-age").textContent = formatAge(
       patient.birthDate,
     );
@@ -500,7 +503,7 @@
       "Here is the information you selected from your most recent patient record";
     var timeframeNotice = document.getElementById("timeframe-notice");
     if (timeframeNotice) {
-      timeframeNotice.textContent = timeframeNoticeText(readTimeframe());
+      fillTimeframeNotice(timeframeNotice, readTimeframe());
       timeframeNotice.hidden = false;
     }
     showHiddenSummaryNotices();
@@ -508,9 +511,15 @@
   }
 
   // Summary date label only. The exemption sentences live in the timeframe dialog.
-  function timeframeNoticeText(choice) {
-    return (
-      "\uD83D\uDCC5\uFE0F Showing information from: " + timeframeSummaryLabel(choice)
+  function fillTimeframeNotice(element, choice) {
+    var icon = document.createElement("span");
+    icon.className = "identity-timeframe-icon";
+    icon.textContent = "\uD83D\uDCC5\uFE0F";
+    element.replaceChildren(
+      icon,
+      document.createTextNode(
+        " Showing information from: " + timeframeSummaryLabel(choice),
+      ),
     );
   }
 
@@ -907,8 +916,8 @@
   }
 
   // Builds the facts shown after the resource name on each compact summary line.
-  // Empty facts are skipped so missing FHIR fields do not leave blank " | " segments.
-  // Patients should see only the useful pieces that exist for that resource.
+  // A missing date is labeled "Date not found" so the date spot is never blank.
+  // Other empty facts are still skipped so missing FHIR fields do not leave blank " | " segments.
   function compactDetail(key, resource) {
     var parts = [];
     if (key === "allergies") {
@@ -929,45 +938,26 @@
     } else if (key === "medications") {
       // Reads MedicationRequest.authoredOn and MedicationRequest.status.
       // Used so the line reads "Lisinopril 10 MG Oral Tablet | Jan 15, 2025 | Current".
-      if (resource.authoredOn) {
-        parts.push(formatShortDate(resource.authoredOn));
-      }
+      parts.push(summaryDateText(medicationSortDate(resource)));
       parts.push(medicationDisplayStatus(resource.status));
     } else if (key === "conditions") {
-      // Reads Condition.clinicalStatus.
-      // Used so the line reads "Hypertension | Current".
+      // Reads the same onset date used for sorting, then Condition.clinicalStatus.
+      // Used so the line reads "Asthma | Feb 1, 1998 | Current".
+      parts.push(summaryDateText(conditionSortDate(resource)));
       parts.push(conditionDisplayStatus(resource.clinicalStatus));
     } else if (key === "observations") {
-      // Reads Observation.value[x] (or component values) and Observation.effectiveDateTime.
+      // Reads Observation.value[x] (or component values) and the same effective date used for sorting.
       // Used so the line reads "Hemoglobin A1c | 5.8 % | Feb 10, 2025".
       parts.push(observationValue(resource));
-      var effective =
-        resource.effectiveDateTime ||
-        (resource.effectivePeriod &&
-          (resource.effectivePeriod.start || resource.effectivePeriod.end)) ||
-        resource.effectiveDate;
-      if (effective) {
-        parts.push(formatShortDate(effective));
-      }
+      parts.push(summaryDateText(observationSortDate(resource)));
     } else if (key === "immunizations") {
-      // Reads Immunization.occurrenceDateTime (or occurrenceString). Status is not shown.
+      // Reads the same occurrence date used for sorting. Status is not shown.
       // Used so the line reads "Influenza, seasonal, injectable | Oct 15, 2024".
-      var given =
-        resource.occurrenceDateTime || resource.occurrenceString;
-      if (given) {
-        parts.push(formatShortDate(given));
-      }
+      parts.push(summaryDateText(immunizationSortDate(resource)));
     } else if (key === "procedures") {
-      // Reads Procedure.performedDateTime, performedPeriod, or performedString. Status is not shown.
+      // Reads the same performed date used for sorting. Status is not shown.
       // Used so the line reads "Appendectomy | Jul 22, 2012".
-      var performed =
-        resource.performedDateTime ||
-        (resource.performedPeriod &&
-          (resource.performedPeriod.start || resource.performedPeriod.end)) ||
-        resource.performedString;
-      if (performed) {
-        parts.push(formatShortDate(performed));
-      }
+      parts.push(summaryDateText(procedureSortDate(resource)));
     }
     return parts.filter(Boolean).join(" | ");
   }
@@ -1290,6 +1280,12 @@
       return monthNames[month - 1] + " " + year;
     }
     return monthNames[month - 1] + " " + day + ", " + year;
+  }
+
+  // Summary rows always show a date. A missing or blank date is labeled instead of left empty.
+  function summaryDateText(value) {
+    var formatted = formatShortDate(value);
+    return formatted ? formatted : "Date not found";
   }
 
   // Calculates age from the Patient.birthDate, including dates without a month or day.
