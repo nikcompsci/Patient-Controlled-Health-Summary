@@ -18,6 +18,21 @@ If a patient with severe food allergies needs to share allergy information with 
 
 Most patient portals are designed around displaying everything. This application is designed around helping patients quickly drill down to find exactly what they need right now.
 
+## Application Purpose
+
+Purpose:
+
+The Patient-Controlled Health Summary is designed to allow patients to create focused summaries from their health record and share only the information necessary for a specific use case.
+
+Examples:
+
+- Food allergies shared with a caterer
+- Current medications shared with a provider
+- Current conditions shared during a medical visit
+- Time-limited historical information for a specific purpose
+
+The application intentionally favors minimum necessary disclosure and patient control over sharing the entire health record.
+
 **Simple Core Philosophy:**
 
 - View only the information relevant to the current task.
@@ -42,6 +57,7 @@ Patients can also generate a SMART HEALTH LINK and QR code from the selected inf
 - Multiple summaries from the same retrieved dataset
 - Responsive, semantic HTML with keyboard-accessible controls
 - Read-only FHIR access
+- Timeframe filtering with patient-controlled historical exclusions
 - Graceful handling of empty and partially populated resources
 - Patient-controlled SMART HEALTH LINKS
 - QR code generation from patient-selected data
@@ -70,14 +86,6 @@ Generate SMART HEALTH LINK
     ↓
 Generate QR Code
 ```
-
-## Planned Enhancements
-
-- Add a timeframe filter in a popup window after **Generate Summary** button is selected of
-  -  1 year
-  - 5 years
-  - all time
-  -  date picker 
 
 ## FHIR resources used
 
