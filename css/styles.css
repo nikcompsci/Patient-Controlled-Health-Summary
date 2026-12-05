@@ -644,6 +644,18 @@ legend {
   .launch-option .button {
     width: 100%;
   }
+  /* Choose-a-patient actions stack to the full card width.
+     On a wide screen they sit side by side; .back-button's left margin is for that row only. */
+  #browse,
+  a.back-button {
+    display: block;
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  a.back-button {
+    margin-top: 0.75rem;
+  }
   /* Health-link actions stack so each one is a full-width tap target. */
   #health-link-actions .button {
     flex: 1 1 100%;
