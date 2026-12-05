@@ -20,8 +20,6 @@ Most patient portals are designed around displaying everything. This application
 
 ## Application Purpose
 
-Purpose:
-
 The Patient-Controlled Health Summary is designed to allow patients to create focused summaries from their health record and share only the information necessary for a specific use case.
 
 Examples:
@@ -120,8 +118,12 @@ FHIR search responses are Bundles. The app reads `Bundle.entry[].resource` and s
 
 Add project screenshots here when available:
 
-- `![Summary choices](screenshots/summary-choices.png)`
-- `![Generated patient summary](screenshots/generated-summary.png)`
+- signed-out-home.png — Sign In and Test Patient
+- choose-a-patient.png — Test Patient search
+- summary-choices.png — sections and status filters
+- timeframe.png — timeframe choices
+- generated-summary.png — the summary
+- health-link.png — the SMART Health Link and QR code
 
 ## How to use
 
