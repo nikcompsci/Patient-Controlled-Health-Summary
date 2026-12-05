@@ -67,25 +67,34 @@ Patients can also generate a SMART HEALTH LINK and QR code from the selected inf
 ## Architecture
 
 ```text
-launch.html
-    ↓ SMART authorization
 index.html
-    (read Patient and supported FHIR resources; cache for this session)
+    (signed-out home: Sign In or Test Patient)
+    ↓
+Sign In → launch.html → SMART authorization
+    or
+Test Patient → launch-patient-browser.html → choose a patient → SMART authorization
+    ↓
+index.html
+    (read Patient and the supported FHIR resources once; cache them for this session)
     ↓
 choice.html
-    (select desired sections; save choices in sessionStorage)
+    (select sections, status filters, and a timeframe; save those choices in sessionStorage)
     ↓
 index.html
-    (display selected summary from cached dataset)
+    (display the selected summary from the cached dataset)
     ↓
-Generate SMART HEALTH LINK
+Build the patient-controlled IPS bundle
     ↓
-Build patient-controlled IPS Bundle
+Encrypt the bundle
     ↓
-Generate SMART HEALTH LINK
+Host the encrypted file
     ↓
-Generate QR Code
+Generate the SMART Health Link
+    ↓
+Show the viewer address and QR code
 ```
+
+A later visit in the same session skips the FHIR read. If choices are already saved, index.html shows the summary. If they are not, it goes to choice.html.
 
 ## FHIR resources used
 
@@ -114,14 +123,15 @@ Add project screenshots here when available:
 - `![Summary choices](screenshots/summary-choices.png)`
 - `![Generated patient summary](screenshots/generated-summary.png)`
 
-## How to run
+## How to use
 
-1. Publish the repository as a GitHub Pages site using the repository root as the source.
-2. Register the deployed app URL as a redirect URI with the SMART authorization server you plan to use. The included launch page is configured for the public SMART Health IT R4 sandbox.
-3. Open `launch.html`, sign in as a patient in the SMART sandbox, and approve access.
-4. The sandbox returns to `index.html`; the app reads the patient record and opens the summary choices.
-
-The app is static and requires no install, build, or backend. GitHub Pages URLs are typically `https://<owner>.github.io/<repository>/launch.html`; the health check is available at `/health.html`.
+1. Open [https://nikcompsci.github.io/Patient-Controlled-Health-Summary/](https://nikcompsci.github.io/Patient-Controlled-Health-Summary/).
+2. Choose **Sign In** for the SMART sandbox login, or **Test Patient** to search the sandbox and select a patient.
+3. Approve access. The app reads the record once for this visit.
+4. Select the sections you want, any status filters, and a timeframe.
+5. Your summary shows only those choices.
+6. Choose **Back to Summary Choices** to change the sections, filters, or timeframe. This process can be repeated as often as desired.
+7. To share the summary, choose **Create health link**. After doing so. you are able to scan the **QR code**, Choose **Copy Link** or **Open Link**.
 
 ## SMART scopes required
 
