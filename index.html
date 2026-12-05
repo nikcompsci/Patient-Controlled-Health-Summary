@@ -121,6 +121,28 @@
             aria-live="polite"
             hidden
           ></p>
+          <!-- Copy and Open use the address already in the textbox.
+               They stay hidden until Create health link has filled that box.
+               They do not create, encrypt, or change the SMART Health Link. -->
+          <div id="health-link-actions" hidden>
+            <button type="button" class="button" id="copy-health-link">
+              <span aria-hidden="true">📋</span> Copy Link
+            </button>
+            <button type="button" class="button" id="open-health-link">
+              <span aria-hidden="true">↗</span> Open Link<span
+                class="visually-hidden"
+              >
+                in a new tab</span
+              >
+            </button>
+          </div>
+          <p
+            id="health-link-copy-status"
+            class="notice"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></p>
           <label class="visually-hidden" for="health-link-url"
             >SMART Health Link viewer address</label
           >

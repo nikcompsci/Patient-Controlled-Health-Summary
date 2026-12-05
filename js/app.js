@@ -1981,6 +1981,174 @@
     createLink.addEventListener("click", startHealthLink);
   }
 
+  // Copy Link and Open Link for a SMART Health Link that is already on screen.
+  // These buttons do not create, encrypt, upload, or filter a summary.
+  // createHealthLink() is unchanged: it still writes the viewer address into
+  // #health-link-url and then redraws the QR code.
+  //
+  // The address is not stored on the button or in another variable.
+  // Each click reads the textbox again. When the patient generates a new
+  // link, createHealthLink() replaces the textbox value, so Copy and Open
+  // use that new address. The previous address is not kept anywhere in this code.
+
+  // Start of the viewer address createHealthLink() writes into the textbox.
+  // Copy and Open ignore a textbox value that is not that kind of address.
+  var HEALTH_LINK_VIEWER = "https://viewer.tcpdev.org/shlink.html#shlink:/";
+
+  // The viewer address currently shown in the textbox.
+  // Empty when the textbox is hidden or does not hold a SMART Health Link.
+  // Call this at the moment of the click. Do not save the result for later,
+  // or a newer link would still copy or open the older one.
+  function currentHealthLink() {
+    var box = document.getElementById("health-link-url");
+    if (!box || box.hidden) {
+      return "";
+    }
+    var value = box.value.trim();
+    if (value.indexOf(HEALTH_LINK_VIEWER) !== 0) {
+      return "";
+    }
+    return value;
+  }
+
+  // Shows Copy and Open only while the textbox holds a viewer address.
+  // The hidden row is removed from the tab order. Disabling the buttons
+  // is a second guard so they cannot act on an empty or unrelated value.
+  function syncHealthLinkActions() {
+    var actions = document.getElementById("health-link-actions");
+    var copyButton = document.getElementById("copy-health-link");
+    var openButton = document.getElementById("open-health-link");
+    if (!actions || !copyButton || !openButton) {
+      return;
+    }
+    var available = currentHealthLink() !== "";
+    actions.hidden = !available;
+    copyButton.disabled = !available;
+    openButton.disabled = !available;
+  }
+
+  // Removes the previous "Link copied" note.
+  // That note described the old address. A new QR code means a new address
+  // is already in the textbox, so the old confirmation must not stay on screen.
+  function clearHealthLinkCopyStatus() {
+    var note = document.getElementById("health-link-copy-status");
+    if (!note) {
+      return;
+    }
+    note.hidden = true;
+    note.textContent = "";
+    note.classList.remove("error");
+  }
+
+  // Shows a short result for Copy Link. This is separate from #health-link-status,
+  // which createHealthLink() uses for encryption and hosting progress.
+  function showHealthLinkCopyStatus(message, isError) {
+    var note = document.getElementById("health-link-copy-status");
+    if (!note) {
+      return;
+    }
+    note.classList.toggle("error", isError);
+    note.textContent = message;
+    note.hidden = false;
+  }
+
+  // Copies the full viewer address that is in the textbox when the button is clicked.
+  // navigator.clipboard needs a secure page (https or localhost) and a click or tap.
+  // If that API is missing or the browser rejects it, copyHealthLinkFromTextbox()
+  // selects the same textbox. The fallback does not reuse the string from this
+  // attempt, so it cannot put an older address on the clipboard.
+  function copyHealthLink() {
+    var url = currentHealthLink();
+    if (!url) {
+      return;
+    }
+    if (
+      navigator.clipboard &&
+      typeof navigator.clipboard.writeText === "function"
+    ) {
+      navigator.clipboard.writeText(url).then(
+        function () {
+          showHealthLinkCopyStatus("✅ Link copied to clipboard", false);
+        },
+        function () {
+          copyHealthLinkFromTextbox();
+        },
+      );
+      return;
+    }
+    copyHealthLinkFromTextbox();
+  }
+
+  // Last-resort copy for browsers where the clipboard API is unavailable.
+  // The textbox is readonly, which still allows select-and-copy.
+  // It reads the textbox again so the copied text matches the address on screen.
+  function copyHealthLinkFromTextbox() {
+    var box = document.getElementById("health-link-url");
+    var copied = false;
+    if (box && currentHealthLink()) {
+      try {
+        box.focus();
+        box.select();
+        copied = document.execCommand("copy");
+      } catch (error) {
+        copied = false;
+      }
+    }
+    if (copied) {
+      showHealthLinkCopyStatus("✅ Link copied to clipboard", false);
+      return;
+    }
+    showHealthLinkCopyStatus(
+      "The link could not be copied. Select the address and copy it manually.",
+      true,
+    );
+  }
+
+  // Opens the viewer address that is in the textbox when the button is clicked.
+  // noopener and noreferrer stop the viewer page from reaching back into this page.
+  // With noopener, window.open often returns null even when the new tab opens,
+  // so the return value is not used to decide success or failure.
+  function openHealthLink() {
+    var url = currentHealthLink();
+    if (!url) {
+      return;
+    }
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  // Learns that a link is on screen without changing createHealthLink().
+  // That function reveals #health-link-url and then replaces the contents of
+  // #health-link-qr. A QR redraw means the textbox already holds the new
+  // address, so the old copy confirmation is cleared. The buttons still do
+  // not save the address; the next click reads the textbox.
+  // A failed attempt does not redraw the QR code. The textbox then keeps the
+  // previous address, if one was already showing, and the buttons follow it.
+  function onHealthLinkChange(records) {
+    var qrRedrawn = records.some(function (record) {
+      return record.target.id === "health-link-qr";
+    });
+    if (qrRedrawn) {
+      clearHealthLinkCopyStatus();
+    }
+    syncHealthLinkActions();
+  }
+
+  var copyLinkButton = document.getElementById("copy-health-link");
+  var openLinkButton = document.getElementById("open-health-link");
+  var healthLinkBox = document.getElementById("health-link-url");
+  var healthLinkQr = document.getElementById("health-link-qr");
+  if (copyLinkButton && openLinkButton && healthLinkBox && healthLinkQr) {
+    copyLinkButton.addEventListener("click", copyHealthLink);
+    openLinkButton.addEventListener("click", openHealthLink);
+    var healthLinkWatcher = new MutationObserver(onHealthLinkChange);
+    healthLinkWatcher.observe(healthLinkQr, { childList: true });
+    healthLinkWatcher.observe(healthLinkBox, {
+      attributes: true,
+      attributeFilter: ["hidden"],
+    });
+    syncHealthLinkActions();
+  }
+
   // Signs the patient out of the SMART app and removes this app's cached patient data and choices.
   // It clears sessionStorage before returning to the signed-out home page, so the next visit requests fresh authorization.
   var signOut = document.getElementById("sign-out");
