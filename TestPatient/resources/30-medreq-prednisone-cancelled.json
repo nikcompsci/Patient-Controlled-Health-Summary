@@ -1,0 +1,25 @@
+{
+  "resourceType": "MedicationRequest",
+  "id": "ryan-smith-med-prednisone",
+  "status": "cancelled",
+  "intent": "order",
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+        "code": "198145",
+        "display": "Prednisone 10 MG Oral Tablet"
+      }
+    ],
+    "text": "Prednisone 10 MG Oral Tablet"
+  },
+  "subject": {
+    "reference": "Patient/ryan-smith-r4"
+  },
+  "authoredOn": "2026-05-01",
+  "dosageInstruction": [
+    {
+      "text": "10 mg by mouth once daily, order cancelled"
+    }
+  ]
+}

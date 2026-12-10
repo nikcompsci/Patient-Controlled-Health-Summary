@@ -1,0 +1,47 @@
+<!-- Copyright © 2026 Nicole Boumans. All rights reserved. -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | Patient Health Summary</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+</head>
+<body>
+  <main class="container">
+    <header class="site-header"><span class="top-nav-brand"><img src="img/stethoscope1.png" alt="stethoscope" height="75" width="65">
+        Your patient-controlled health summary
+      </span>
+    </header>
+    <section class="card" aria-labelledby="launch-title">
+      <h1 id="launch-title">Starting secure sign-in…</h1>
+      <p>You are connecting to the SMART sandbox. Sign in there as the patient to continue.</p>
+      <p id="loading" class="notice" role="status" aria-live="polite">Loading…</p>
+      <p id="error" class="notice error" role="alert" aria-live="assertive" hidden></p>
+    </section>
+  </main>
+  <footer class="copyright-notice">© 2026 Nicole Boumans</footer>
+  <script>
+    // These options request a patient-standalone launch from the public SMART R4 sandbox; an iss supplied by a SMART launcher still takes precedence.
+    var launchOptions = [3, "", "", "AUTO", 0, 0, 0, "", "", "", "", "", "", "", 0, 1, ""];
+    var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
+      + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_") + "/fhir";
+
+    // FHIR.oauth2.authorize() starts SMART authorization and redirects to the FHIR server; the callback returns to index.html with the authorized session.
+    // The SMART scopes grant patient identity and read-only access to each resource used by the summaries.
+    FHIR.oauth2.authorize({
+      clientId: "my_web_app",
+      scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/MedicationRequest.read patient/Condition.read patient/Observation.read patient/Immunization.read patient/Procedure.read",
+      redirectUri: "index.html",
+      iss: sandboxIss
+    }).catch(function (error) {
+      document.getElementById("loading").hidden = true;
+      document.querySelector("h1").textContent = "Could not start sign-in";
+      var errorNotice = document.getElementById("error");
+      errorNotice.hidden = false;
+      errorNotice.textContent = "Please check your connection and try again.";
+    });
+  </script>
+</body>
+</html>

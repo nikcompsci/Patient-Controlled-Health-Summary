@@ -1,0 +1,205 @@
+<!-- Copyright © 2026 Nicole Boumans. All rights reserved. -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Choose Summary Information | Patient Health Summary</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <script defer src="js/app.js"></script>
+  </head>
+
+  <body data-page="choice">
+    <nav class="top-nav" aria-label="Main navigation">
+      <span class="top-nav-brand"><img src="img/stethoscope1.png" alt="stethoscope" height="75" width="65">
+        Your patient-controlled health summary
+      </span>
+      <a class="top-nav-link nav-action nav-back" href="./index.html"
+        >Back to your latest summary</a>
+      <a id="sign-out" class="top-nav-link nav-action nav-signout" href="./">Sign out</a>
+    </nav>
+    <main class="container">
+      <p
+        id="loading"
+        class="notice"
+        role="status"
+        aria-live="polite"
+        hidden
+      ></p>
+      <section
+        id="signed-out"
+        class="card"
+        aria-labelledby="signed-out-title"
+        hidden
+      >
+        <h1 id="signed-out-title">Sign in to choose summary information</h1>
+        <p>
+          Your secure session is not available. Sign in to retrieve your record.
+        </p>
+        <p>
+          <a class="button" href="./launch.html">Sign In</a>
+        </p>
+      </section>
+      <p id="page-error" class="notice error" role="alert" hidden></p>
+      <section
+        id="choice-panel"
+        class="card"
+        aria-labelledby="choice-title"
+        hidden
+      >
+        <h1 id="choice-title">
+          What would you like to retrieve from your health record?
+        </h1>
+        <p>
+          Select one or more sections. Your choices use the health information
+          already retrieved for this session.
+        </p>
+        <form id="choice-form">
+          <fieldset>
+            <legend>Choose the information to include</legend>
+            <label class="check-option"
+              ><input type="checkbox" name="sections" value="allergies" />
+              <span>Allergies and Reactions</span></label
+            >
+            <label class="check-option"
+              ><input type="checkbox" name="sections" value="medications" />
+              <span>Medications</span></label
+            >
+            <div
+              id="medication-subfilters"
+              class="subfilter-list"
+              hidden
+            >
+              <!-- Active and on-hold medications stay visible. These boxes hide historical statuses. -->
+              <label class="check-option check-option-child"
+                ><input
+                  type="checkbox"
+                  name="medication-status"
+                  value="stopped"
+                />
+                <span>Hide Stopped Medications</span></label
+              >
+              <label class="check-option check-option-child"
+                ><input
+                  type="checkbox"
+                  name="medication-status"
+                  value="completed"
+                />
+                <span>Hide Completed Medications</span></label
+              >
+            </div>
+            <label class="check-option"
+              ><input type="checkbox" name="sections" value="conditions" />
+              <span>Medical Conditions</span></label
+            >
+            <div
+              id="condition-subfilters"
+              class="subfilter-list"
+              hidden
+            >
+              <!-- Active, recurrence, and relapse stay visible. These boxes hide historical statuses. -->
+              <label class="check-option check-option-child"
+                ><input
+                  type="checkbox"
+                  name="condition-status"
+                  value="inactive"
+                />
+                <span>Hide Inactive Conditions</span></label
+              >
+              <label class="check-option check-option-child"
+                ><input
+                  type="checkbox"
+                  name="condition-status"
+                  value="resolved"
+                />
+                <span>Hide Resolved Conditions</span></label
+              >
+              <label class="check-option check-option-child"
+                ><input
+                  type="checkbox"
+                  name="condition-status"
+                  value="remission"
+                />
+                <span>Hide Conditions in Remission</span></label
+              >
+            </div>
+            <label class="check-option"
+              ><input type="checkbox" name="sections" value="observations" />
+              <span>Labs and Health Measurements</span></label
+            >
+            <label class="check-option"
+              ><input type="checkbox" name="sections" value="immunizations" />
+              <span>Immunizations</span></label
+            >
+            <label class="check-option"
+              ><input type="checkbox" name="sections" value="procedures" />
+              <span>Tests and Procedures</span></label
+            >
+          </fieldset>
+          <p id="choice-error" class="notice error" role="alert" hidden>
+            Select at least one section to create your summary.
+          </p>
+
+      <button class="button" type="submit">Generate Summary</button>
+      </form>
+    </section>
+
+      </section>
+      <dialog
+        id="timeframe-dialog"
+        class="card"
+        aria-labelledby="timeframe-title"
+      >
+        <h2 id="timeframe-title">Choose a timeframe</h2>
+        <p id="allergy-timeframe-note" class="notice notice-allergy" hidden>
+          ❗ Allergies, if selected, cannot be sorted by date selection. For
+          patient safety, once an allergy is recorded, it will not be filtered
+          out.
+        </p>
+        <p id="condition-timeframe-note" class="notice notice-condition" hidden>
+          📌 Current medical conditions will be included even if they started
+          before this timeframe.
+        </p>
+        <p id="medication-timeframe-note" class="notice notice-medication" hidden>
+          📌 Current medications will be included even if they started before
+          this timeframe.
+        </p>
+        <form id="timeframe-form">
+          <fieldset>
+            <legend>Include information from</legend>
+            <label class="check-option">
+              <input type="radio" name="timeframe" value="1y" />
+              <span>Last 1 year</span>
+            </label>
+            <label class="check-option">
+              <input type="radio" name="timeframe" value="5y" />
+              <span>Last 5 years</span>
+            </label>
+            <label class="check-option">
+              <input type="radio" name="timeframe" value="all" checked />
+              <span>All time</span>
+            </label>
+            <label class="check-option">
+              <input type="radio" name="timeframe" value="since" />
+              <span>Since selected date</span>
+            </label>
+            <p id="since-date-field" hidden>
+              <label for="since-date">Recorded on or after</label>
+              <input id="since-date" name="since-date" type="date" />
+            </p>
+          </fieldset>
+          <p id="timeframe-error" class="notice error" role="alert" hidden>
+            Choose a date to continue.
+          </p>
+          <p id="timeframe-actions">
+            <button class="button" type="submit">Continue</button>
+            <button class="button" type="button" id="timeframe-cancel">
+              Cancel
+            </button>
+          </p>
+        </form>
+      </dialog>
+    </main>
+    <footer class="copyright-notice">© 2026 Nicole Boumans</footer>
+  </body>
+</html>

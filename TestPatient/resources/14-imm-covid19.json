@@ -1,0 +1,20 @@
+{
+  "resourceType": "Immunization",
+  "id": "ryan-smith-imm-covid19",
+  "status": "completed",
+  "vaccineCode": {
+    "coding": [
+      {
+        "system": "http://hl7.org/fhir/sid/cvx",
+        "code": "208",
+        "display": "COVID-19, mRNA, LNP-S, PF, 30 mcg/0.3 mL dose"
+      }
+    ],
+    "text": "COVID-19, mRNA, LNP-S, PF, 30 mcg/0.3 mL dose"
+  },
+  "patient": {
+    "reference": "Patient/ryan-smith-r4"
+  },
+  "occurrenceDateTime": "2024-10-15",
+  "primarySource": true
+}

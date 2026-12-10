@@ -1,0 +1,20 @@
+{
+  "resourceType": "Immunization",
+  "id": "ryan-smith-imm-influenza",
+  "status": "completed",
+  "vaccineCode": {
+    "coding": [
+      {
+        "system": "http://hl7.org/fhir/sid/cvx",
+        "code": "141",
+        "display": "Influenza, split virus, trivalent, preservative"
+      }
+    ],
+    "text": "Influenza, split virus, trivalent, preservative"
+  },
+  "patient": {
+    "reference": "Patient/ryan-smith-r4"
+  },
+  "occurrenceDateTime": "2024-10-15",
+  "primarySource": true
+}

@@ -1,0 +1,4 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+# Shell script must stay LF so macOS and Linux can run it.
+TestPatient/macOS-Linux/upload-ryan-smith.sh text eol=lf

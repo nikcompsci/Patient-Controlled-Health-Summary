@@ -1,0 +1,47 @@
+{
+  "resourceType": "Condition",
+  "id": "ryan-smith-cond-conjunctivitis",
+  "clinicalStatus": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+        "code": "inactive",
+        "display": "Inactive"
+      }
+    ]
+  },
+  "verificationStatus": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+        "code": "confirmed",
+        "display": "Confirmed"
+      }
+    ]
+  },
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+          "code": "problem-list-item",
+          "display": "Problem List Item"
+        }
+      ]
+    }
+  ],
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "473460002",
+        "display": "Allergic conjunctivitis"
+      }
+    ],
+    "text": "Allergic conjunctivitis"
+  },
+  "onsetDateTime": "2026-06-01",
+  "subject": {
+    "reference": "Patient/ryan-smith-r4"
+  }
+}

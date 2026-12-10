@@ -1,0 +1,25 @@
+{
+  "resourceType": "MedicationRequest",
+  "id": "ryan-smith-med-atorvastatin",
+  "status": "active",
+  "intent": "order",
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+        "code": "617310",
+        "display": "Atorvastatin 20 MG Oral Tablet"
+      }
+    ],
+    "text": "Atorvastatin 20 MG Oral Tablet"
+  },
+  "subject": {
+    "reference": "Patient/ryan-smith-r4"
+  },
+  "authoredOn": "2018-05-01",
+  "dosageInstruction": [
+    {
+      "text": "20 mg by mouth once daily"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+# Cursor / AI tooling
+.asm_cache/
+
+# VS Code
+.vscode/
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db

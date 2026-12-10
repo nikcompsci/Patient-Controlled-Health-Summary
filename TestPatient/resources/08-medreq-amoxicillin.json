@@ -1,0 +1,63 @@
+{
+  "resourceType": "MedicationRequest",
+  "id": "ryan-smith-med-amoxicillin",
+  "status": "completed",
+  "intent": "order",
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+        "code": "308191",
+        "display": "Amoxicillin 500 MG Oral Capsule"
+      }
+    ],
+    "text": "Amoxicillin 500 MG Oral Capsule"
+  },
+  "subject": {
+    "reference": "Patient/ryan-smith-r4"
+  },
+  "authoredOn": "2024-11-01",
+  "note": [
+    {
+      "text": "Completed antibiotic course"
+    }
+  ],
+  "dosageInstruction": [
+    {
+      "text": "500 mg by mouth every 8 hours for 10 days (completed antibiotic course)",
+      "timing": {
+        "repeat": {
+          "boundsDuration": {
+            "value": 10,
+            "unit": "d",
+            "system": "http://unitsofmeasure.org",
+            "code": "d"
+          },
+          "frequency": 1,
+          "period": 8,
+          "periodUnit": "h"
+        }
+      },
+      "route": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "26643006",
+            "display": "Oral route"
+          }
+        ],
+        "text": "by mouth"
+      },
+      "doseAndRate": [
+        {
+          "doseQuantity": {
+            "value": 500,
+            "unit": "mg",
+            "system": "http://unitsofmeasure.org",
+            "code": "mg"
+          }
+        }
+      ]
+    }
+  ]
+}

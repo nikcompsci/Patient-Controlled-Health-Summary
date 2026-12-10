@@ -1,0 +1,268 @@
+<!-- Copyright © 2026 Nicole Boumans. All rights reserved. -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your Health Record Summary</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+    <!-- Same QR library Will Laolagi uses in the Week 10 SMART Health Link.
+         Nothing is drawn until the patient clicks Create health link. -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script defer src="js/app.js"></script>
+  </head>
+
+  <body data-page="summary">
+    <nav class="top-nav" aria-label="Main navigation">
+      <span class="top-nav-brand"><img src="img/stethoscope1.png" alt="stethoscope" height="75" width="65">
+        Your patient-controlled health summary</span>
+      <a class="top-nav-link nav-action nav-back" href="./choice.html"
+        >Back to Summary Choices</a
+      >
+
+      <a id="sign-out" class="top-nav-link nav-action nav-signout" href="./"
+        >Sign out</a
+      >
+      <a
+        class="top-nav-link nav-signedout nav-health"
+        href="./health.html"
+        hidden
+      >
+        App health check</a
+      >
+    </nav>
+
+    <main class="container">
+      <p id="loading" class="notice" role="status" aria-live="polite">
+        Loading your health record…
+      </p>
+      <section
+        id="signed-out"
+        class="card"
+        aria-labelledby="signed-out-title"
+        hidden
+      >
+        <h1 id="signed-out-title">Sign in to view your health record</h1>
+        <p>Sign in securely to choose the information you want to see.</p>
+
+        <p class="launch-actions">
+          <span class="launch-option">
+            <a class="button" href="./launch.html" aria-describedby="sign-in-tip"
+              >Sign In</a
+            >
+            <span id="sign-in-tip" class="launch-tip" role="tooltip"
+              >The standard SMART launch with drop-down choice patients.</span
+            >
+          </span>
+          <span class="launch-option">
+            <a
+              class="button"
+              href="./launch-patient-browser.html"
+              aria-describedby="test-patient-tip"
+              >Test Patient</a
+            >
+            <span id="test-patient-tip" class="launch-tip" role="tooltip"
+              >Access Ryan Smith (test patient) and other SMART Sandbox test patients. If Ryan Smith is missing, follow the <a href="https://github.com/nikcompsci/Patient-Controlled-Health-Summary/tree/main/TestPatient" target="_blank" rel="noopener noreferrer">Test Patient setup instructions</a>.
+              </span>
+          </span>
+        </p>
+      </section>
+      <p id="page-error" class="notice error" role="alert" hidden></p>
+
+      <section id="identity" class="card" aria-labelledby="page-title" hidden>
+        <h1 id="page-title" class="visually-hidden">
+          Your Health Record Summary
+        </h1>
+        <dl class="identity-grid">
+          <div>
+            <dt class="visually-hidden">Name</dt>
+            <dd id="patient-name"></dd>
+          </div>
+          <div>
+            <dt class="visually-hidden">Date of birth</dt>
+            <dd id="patient-birth-date" class="identity-detail"></dd>
+          </div>
+          <div>
+            <dt class="visually-hidden">Age</dt>
+            <dd id="patient-age" class="identity-detail"></dd>
+          </div>
+        </dl>
+        <p id="timeframe-notice" class="identity-timeframe" hidden></p>
+      </section>
+
+      <section id="summary" aria-labelledby="summary-title" hidden>
+        <h2 id="summary-title" class="visually-hidden">
+          Here is the information you selected from your most recent patient
+          record
+        </h2>
+        <div id="summary-hidden-notice" class="summary-card summary-hidden" hidden></div>
+        <div id="summary-sections" class="summary-grid"></div>
+        <!-- Sharing is added after the summary. It uses the sections already on screen.
+              It does not replace Back to Summary Choices or generate a new summary. -->
+        <section
+          id="health-link"
+          class="summary-card"
+          aria-labelledby="health-link-title"
+        >
+          <h3 id="health-link-title">Share or download this summary</h3>
+          <p id="health-link-lifetime">
+            A new link expires 30 days after it is created.
+          </p>
+          <div class="share-choices">
+            <div class="share-choice" id="share-choice-summary">
+              <h4>Patient-Controlled Health Summary</h4>
+              <p>
+                Create a SMART Health Link for the sections in this summary.
+                Only the sections you selected are encrypted and shared.
+              </p>
+              <span class="launch-option">
+                <button
+                  type="button"
+                  class="button"
+                  id="create-health-link"
+                  aria-pressed="false"
+                >
+                  Create health link
+                </button>
+                <span class="launch-tip" role="tooltip"
+                  >Informal patient chosen summary</span
+                >
+              </span>
+            </div>
+            <!-- The result follows the summary card in the page. A wide screen
+                 places it on a full row under both cards. A narrow screen
+                 places it after the card that created it. -->
+            <div id="share-result">
+              <p
+                id="health-link-status"
+                class="notice"
+                role="status"
+                aria-live="polite"
+                hidden
+              ></p>
+              <!-- Copy and Open use the address already in the textbox.
+                   They stay hidden until Create health link has filled that box.
+                   They do not create, encrypt, or change the SMART Health Link. -->
+              <div
+                id="health-link-actions"
+                role="group"
+                aria-labelledby="health-link-title"
+                hidden
+              >
+                <div class="health-link-field">
+                  <div class="health-link-toolbar">
+                    <button type="button" class="button" id="copy-health-link">
+                      <span aria-hidden="true">📋</span> Copy Link
+                    </button>
+                    <button type="button" class="button" id="open-health-link">
+                      <span aria-hidden="true">↗</span> Open Link<span
+                        class="visually-hidden"
+                      >
+                        in a new tab</span
+                      >
+                    </button>
+                  </div>
+                  <label class="visually-hidden" for="health-link-url"
+                    >SMART Health Link viewer address</label
+                  >
+                  <textarea id="health-link-url" readonly hidden></textarea>
+                </div>
+                <p
+                  id="health-link-copy-status"
+                  class="notice"
+                  role="status"
+                  aria-live="polite"
+                  hidden
+                ></p>
+              </div>
+              <!-- The QR and the review link stay together. When IPS is selected,
+                   this group moves to the right with the code. The JSON itself
+                   stays full width below. -->
+              <div id="health-link-qr-group">
+                <div id="health-link-qr" hidden></div>
+                <!-- View Consent JSON is for the HL7 review, not the patient path.
+                     The resource is already inside the shared file. This button only
+                     reveals a copy so the computable Consent can be shown on request. -->
+                <button type="button" id="view-consent-json" hidden>
+                  View Consent JSON
+                </button>
+              </div>
+              <div id="health-link-consent" hidden>
+                <h4>FHIR Consent</h4>
+                <label class="visually-hidden" for="health-link-consent-json"
+                  >FHIR Consent resource</label
+                >
+                <textarea id="health-link-consent-json" readonly></textarea>
+              </div>
+            </div>
+            <div class="share-choice" id="share-choice-ips">
+              <h4>IPS Export</h4>
+              <p>
+                Create an International Patient Summary. Required sections you
+                leave out are marked as not shared.
+              </p>
+              <span class="launch-option">
+                <button
+                  type="button"
+                  class="button"
+                  id="create-ips-export"
+                  aria-pressed="false"
+                >
+                  Create IPS export
+                </button>
+                <span class="launch-tip" role="tooltip">Use when sharing health information with a new doctor, while traveling, or between healthcare organizations.</span>
+              </span>
+            </div>
+          </div>
+        </section>
+        <p>
+          <a class="button" href="./choice.html">Back to Summary Choices</a>
+        </p>
+      </section>
+      <!-- The patient agreement screen. This dialog is not a FHIR resource.
+           The patient reads the PDF and checks I agree. Cancel closes the
+           dialog and does not create a link, a QR code, or a Consent.
+           Continue is what allows shareConsent() to run. -->
+      <dialog
+        id="share-consent-dialog"
+        class="card"
+        aria-labelledby="share-consent-title"
+      >
+        <h2 id="share-consent-title">Agree before sharing</h2>
+        <p>
+          Read the agreement. The selected categories are shared only after
+          you agree.
+        </p>
+        <iframe
+          id="share-consent-pdf"
+          title="Patient sharing consent"
+          src="Consent/Patient_Sharing_Consent.pdf"
+        ></iframe>
+        <p>
+          <a href="Consent/Patient_Sharing_Consent.pdf" target="_blank" rel="noopener"
+            >Open the agreement in a new tab</a
+          >
+        </p>
+        <form id="share-consent-form">
+          <label class="check-option" for="share-consent-agree">
+            <input type="checkbox" id="share-consent-agree" />
+            <span>I agree</span>
+          </label>
+          <p id="share-consent-expires"></p>
+          <p id="share-consent-error" class="notice error" role="alert" hidden>
+            Agree to the sharing terms to continue.
+          </p>
+          <p id="share-consent-actions">
+            <button class="button" type="submit">Continue</button>
+            <button class="button" type="button" id="share-consent-cancel">
+              Cancel
+            </button>
+          </p>
+        </form>
+      </dialog>
+      <div id="signed-in-actions" hidden></div>
+    </main>
+    <footer class="copyright-notice">© 2026 Nicole Boumans</footer>
+  </body>
+</html>

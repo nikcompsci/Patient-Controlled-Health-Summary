@@ -1,0 +1,25 @@
+{
+  "resourceType": "MedicationRequest",
+  "id": "ryan-smith-med-warfarin",
+  "status": "on-hold",
+  "intent": "order",
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+        "code": "855332",
+        "display": "Warfarin Sodium 5 MG Oral Tablet"
+      }
+    ],
+    "text": "Warfarin Sodium 5 MG Oral Tablet"
+  },
+  "subject": {
+    "reference": "Patient/ryan-smith-r4"
+  },
+  "authoredOn": "2016-04-01",
+  "dosageInstruction": [
+    {
+      "text": "5 mg by mouth once daily, currently on hold"
+    }
+  ]
+}

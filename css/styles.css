@@ -1,0 +1,988 @@
+/* Copyright © 2026 Nicole Boumans. All rights reserved. */
+/* ==========================================================================
+   GLOBAL SETTINGS
+   Page-wide defaults: font, text color, background color, line spacing.
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  color: #172b3a;
+  background: #053E61 ;
+  font-synthesis: none;
+  line-height: 1.55;
+}
+/* Makes padding and borders count inside an element's width, so sizes behave predictably. */
+* {
+  box-sizing: border-box;
+}
+/* Page body: removes the default margin and sets a minimum width for small phones. */
+body {
+  margin: 0;
+  min-width: 320px;
+  font-size: 1rem;
+}
+
+/* ==========================================================================
+   PAGE LAYOUT
+   Centered content area and the top header bar.
+   ========================================================================== */
+/* Main content wrapper (wide pages such as the summary). */
+.container {
+  margin: 0.5rem;
+  padding: 1.5rem 0.75rem 0.75rem 0.75rem;
+  background: #EAE1DF;
+  border: 1px solid #c9d7df;
+  border-radius: 0.75rem;
+}
+/* Narrower wrapper variant (used for the sign-in and choice pages). */
+.container.narrow {
+  width: min(100% - 2rem, 48rem);
+}
+/* Top bar holding "Your health information" on the left and Sign out on the right. */
+.site-header {
+  min-height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+/* Small bold label in the header ("Your health information"). */
+.eyebrow {
+  color: #3d5667;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin: 0;
+}
+
+/* ==========================================================================
+   TYPOGRAPHY
+   Headings, paragraphs and links.
+   ========================================================================== */
+/* Page title (for example "Name's Health Record Summary"). */
+h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  line-height: 1.2;
+}
+/* Section titles (for example "Here is the information you selected..."). */
+h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  line-height: 1.3;
+}
+/* Summary card headings (for example "Current Medications"). */
+h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.2rem;
+}
+/* Normal paragraph text spacing. */
+p {
+  margin: 0.5rem 0 1rem;
+}
+/* Links: color, underline spacing, and the darker hover color. */
+a {
+  color: #075b8e;
+  text-underline-offset: 0.18em;
+}
+a:hover {
+  color: #621406;
+}
+/* Keyboard focus outline for links, buttons and checkboxes (accessibility; keep visible). */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #176da0;
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   CARDS
+   White boxes with a border and soft shadow.
+   .card is used on the sign-in/choice pages; .summary-card holds each summary section.
+   ========================================================================== */
+.card,
+.summary-card {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  background: #fff;
+  border: 1px solid #d4dee4;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgb(20 45 60 / 5%);
+}
+/* Extra vertical spacing for the general card only. */
+.card {
+  margin: 1rem 0;
+}
+
+/* The first card inside the container sits flush with the top edge (the container's border keeps its top margin from collapsing). */
+#identity,
+#signed-out {
+  margin-top: 0;
+}
+/* Main card headings (sign-in, choice and summary pages) share one size so the pages feel consistent. */
+#signed-out h1,
+#choice-title,
+#page-title {
+  font-size: clamp(1.2rem, 4vw, 1.9rem);
+}
+
+/* Space above and below the Back to Summary Choices button. The bottom margin is smaller because the container's own 0.75rem padding adds to it, giving 1.5rem on both sides like the Generate Summary button. */
+#summary > p {
+  margin: 1.5rem 0 0.75rem 0;
+}
+/* ==========================================================================
+   PATIENT IDENTITY
+   Name and Date of birth shown side by side at the top of the summary.
+   ========================================================================== */
+.identity-grid {
+  display: grid;
+  /* grid-template-columns: repeat(2, minmax(0, 1fr)); */
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: last baseline;
+  gap: 1rem 2rem;
+  margin: 0;
+}
+
+/* The patient name keeps its own size and weight. */
+#patient-name {
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Birth date and age use the same type as a summary row. */
+.identity-grid .identity-detail {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+/* The timeframe line sits in the identity card and uses the summary row divider. */
+.identity-timeframe {
+  margin: 0.75rem 0 0;
+  border-top: 1px solid #dfe6ea;
+  padding-top: 0.35rem;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.55;
+}
+.identity-timeframe-icon {
+  font-size: 1.32rem;
+  line-height: 1;
+  vertical-align: -0.16rem;
+}
+
+/* Age is right-aligned, so it sits against the right edge of the card. */
+#patient-age {
+  text-align: right;
+}
+/* Labels (for example "Name", "Date of birth", "Status"). */
+dt {
+  font-weight: 700;
+}
+/* Values next to the labels; long text wraps instead of overflowing. */
+dd {
+  margin: 0.15rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* Hides text from the screen but keeps it available to screen readers (used for the page title). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================================
+   SUMMARY SECTIONS
+   Layout of the selected sections and the entries inside each section.
+   ========================================================================== */
+/* Container that holds all selected sections. */
+.summary-grid {
+  display: grid;
+  /* LAYOUT CHANGE: one column so each selected section gets its own full-width row. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+/* Lets a summary card shrink instead of overflowing its column. */
+.summary-card {
+  min-width: 0;
+}
+/* List of entries inside one section (for example each medication). */
+.entry-list {
+  display: grid;
+  gap: 0.35rem;
+}
+/* One compact entry (for example one medication) with a divider line above it. */
+.entry {
+  border-top: 1px solid #dfe6ea;
+  padding-top: 0.35rem;
+}
+/* No divider above the first entry in a section. */
+.entry:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+/* One-line summary text: Name | Status (or Name | Value). */
+.entry-line {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+/* Field labels and values inside an entry, in two columns (label | value). */
+.entry dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(7rem, 0.45fr) minmax(0, 1fr);
+  gap: 0.3rem 0.8rem;
+}
+.entry dt,
+.entry dd {
+  margin: 0;
+}
+
+/* ==========================================================================
+   NOTICES
+   Message boxes. .notice is informational; .notice.error is the red error box.
+   ========================================================================== */
+.notice {
+  padding: 0.8rem 1rem;
+  border-left: 4px solid #365c70;
+  background: #eaf1f4;
+  border-radius: 0.25rem;
+}
+.notice.error {
+  border-left-color: #9b2525;
+  background: #fff0ef;
+  color: #5c1717;
+}
+/* Timeframe exceptions reuse .notice. Color distinguishes the category. */
+.notice-allergy {
+  border-left-color: #9b2558;
+  background: #fde7ef;
+  color: #4a1830;
+}
+.notice-condition {
+  border-left-color: #075b8e;
+  background: #f7fbfe;
+  color: #053e61;
+}
+.notice-medication {
+  border-left-color: #2f7d4a;
+  background: #eef8f0;
+  color: #1d3d28;
+}
+#summary > .notice {
+  margin: 0 0 0.75rem;
+}
+/* Summary hide group: the same heading as the other summary cards, then indented rows. */
+.summary-hidden {
+  margin: 0 0 1rem;
+}
+.summary-hidden .subfilter-list {
+  margin-bottom: 0;
+}
+.summary-hidden .check-option.summary-hidden-option,
+.summary-hidden .check-option.summary-hidden-option:hover {
+  cursor: default;
+  background: #f5f9fb;
+}
+.summary-hidden-mark {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0.15rem 0 0;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+/* ==========================================================================
+   BUTTONS
+   Main blue button, its hover state, and the white "secondary" version
+   (for example Back to Summary Choices).
+   ========================================================================== */
+.button {
+  display: inline-block;
+  min-height: 2.75rem;
+  min-width: 8rem;
+  padding: 0.65rem 1rem;
+  border: 2px solid #075b8e;
+  border-radius: 0.6rem;
+  background: #075b8e;
+  color: #fff;
+  font: inherit;
+  font-weight: 750;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover {
+  background: #fff;
+  border-color: #075b8e;
+  color: #075b8e;
+}
+.back-button {
+  margin-left: 0.75rem;
+}
+/* Signed-out launch options: sit side by side and wrap when the card is narrow. */
+.launch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+/* Each launch button keeps its help text so hover, focus, and small screens can show it. */
+.launch-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+/* Help text stays in the accessibility tree and is shown on hover or keyboard focus. */
+.launch-tip {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.launch-option:hover .launch-tip,
+.launch-option:focus-within .launch-tip {
+  top: calc(100% + 0.35rem);
+  left: 0;
+  z-index: 2;
+  width: max-content;
+  max-width: 18rem;
+  height: auto;
+  margin: 0;
+  padding: 0.5rem 0.65rem;
+  overflow: visible;
+  clip: auto;
+  white-space: pre-wrap;
+  border: 1px solid #d4dee4;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #172b3a;
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  box-shadow: 0 1px 2px rgb(20 45 60 / 5%);
+}
+
+/* ==========================================================================
+   CHOICE PAGE FORM
+   The "What would you like to retrieve from your health record?" checklist.
+   ========================================================================== */
+/* Group wrapper around the checkboxes, with the browser's default border removed. */
+fieldset {
+  min-width: 0;
+  margin: 1rem 0;
+  padding: 0.5rem 0 0;
+  border: 0;
+}
+/* Title of the checkbox group. */
+legend {
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+/* One checkbox row, drawn as a clickable bordered box. */
+.check-option {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.8rem 0.75rem;
+  margin: 0.5rem 0;
+  border: 1px solid #c9d7df;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+.check-option:hover {
+  background: #f5f9fb;
+}
+/* The checkbox itself: size and color. */
+.check-option input {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0.15rem 0 0;
+  flex: 0 0 auto;
+  accent-color: #075b8e;
+}
+/* Nested status filters under Medications and Medical Conditions. */
+.subfilter-list {
+  margin: 0 0 0.5rem 1.5rem;
+  padding: 0.15rem 0 0.15rem 0.75rem;
+  border-left: 3px solid #c9d7df;
+}
+/* Child options are smaller and indented so they look different from section checkboxes. */
+.check-option-child {
+  padding: 0.4rem 0.75rem;
+  margin: 0.25rem 0;
+  background: #f5f9fb;
+  border-style: dashed;
+}
+
+/* Timeframe dialog on the choice page. It reuses .card, .button, .notice, and .check-option. */
+#timeframe-dialog {
+  width: min(100% - 1.5rem, 36rem);
+  max-height: calc(100vh - 1.5rem);
+  margin: auto;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  overflow: auto;
+  border: 1px solid #d4dee4;
+}
+#timeframe-dialog::backdrop {
+  background: rgb(5 62 97 / 55%);
+}
+#since-date-field label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 700;
+}
+#since-date {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 2.75rem;
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #c9d7df;
+  border-radius: 0.5rem;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+}
+#timeframe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0;
+}
+#timeframe-actions .button {
+  margin: 0;
+}
+
+/* ==========================================================================
+   SMART HEALTH LINK
+   Added below the summary the patient already generated.
+   The link and QR code share only that summary.
+   ========================================================================== */
+#health-link {
+  margin-top: 1rem;
+}
+/* Two share choices. Source order is the summary card, the link result,
+   then the IPS card. A wide screen puts the cards on one row and the result
+   on a full row beneath them. A narrow screen stacks the rows and, when the
+   summary card is selected, moves the result between the cards. The result
+   stays out of the layout until it has something to show, so an empty row
+   does not add space between the cards. */
+.share-choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0.75rem;
+}
+#share-choice-summary {
+  grid-column: 1;
+  grid-row: 1;
+}
+#share-choice-ips {
+  grid-column: 2;
+  grid-row: 1;
+}
+#share-result {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+  display: none;
+}
+#share-result:has(#health-link-status:not([hidden])),
+#share-result:has(#health-link-actions:not([hidden])),
+#share-result:has(#health-link-qr:not([hidden])),
+#share-result:has(#view-consent-json:not([hidden])),
+#share-result:has(#health-link-consent:not([hidden])) {
+  display: block;
+}
+.share-choice {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0.75rem;
+  border: 2px solid #c9d7df;
+  border-radius: 0.65rem;
+}
+.share-choice .launch-option {
+  margin-top: auto;
+  flex: 0 0 auto;
+}
+.share-choice.share-choice-selected {
+  border-color: #075b8e;
+}
+.share-choice h4 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+}
+.share-choice p {
+  margin-top: 0;
+}
+#health-link-lifetime {
+  margin: 0 0 0.75rem;
+  color: #3d5667;
+}
+#share-consent-expires {
+  margin: 0 0 0.75rem;
+  font-weight: 650;
+}
+.share-choice .button {
+  width: 100%;
+}
+#health-link textarea {
+  display: block;
+  width: 100%;
+  min-height: 4.5rem;
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #c9d7df;
+  border-radius: 0.5rem;
+  font: inherit;
+  color: inherit;
+}
+#health-link textarea:focus-visible {
+  outline: 3px solid #176da0;
+  outline-offset: 3px;
+}
+/* Shown only after View Consent JSON is clicked. Patients do not see this
+   while they are creating the link. */
+#health-link-consent {
+  margin-top: 0.75rem;
+}
+#health-link-consent h4 {
+  margin: 0 0 0.35rem;
+}
+#health-link-consent textarea {
+  min-height: 16rem;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.85rem;
+}
+/* Review-only control. It stays a button so it can be clicked, but it looks
+   like a small grey link until the pointer or keyboard focus is on it. */
+#view-consent-json {
+  display: block;
+  width: fit-content;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #9aa3ab;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+  transition: color 0.15s ease, font-size 0.15s ease;
+}
+#view-consent-json:hover,
+#view-consent-json:focus-visible {
+  font-size: 1.15rem;
+  color: #053e61;
+}
+#view-consent-json:focus-visible {
+  outline: 2px solid #053e61;
+  outline-offset: 3px;
+}
+/* Agreement dialog. The PDF is the human-readable terms. The I agree checkbox
+   is the patient's action on this screen. The FHIR Consent is built later. */
+#share-consent-dialog {
+  width: min(100% - 1.5rem, 46rem);
+  max-height: calc(100vh - 1.5rem);
+  margin: auto;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  overflow: auto;
+  border: 1px solid #d4dee4;
+}
+#share-consent-dialog::backdrop {
+  background: rgb(5 62 97 / 55%);
+}
+#share-consent-pdf {
+  display: block;
+  width: 100%;
+  height: min(60vh, 28rem);
+  margin: 0 0 0.75rem;
+  border: 1px solid #c9d7df;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+#share-consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0;
+}
+#share-consent-actions .button {
+  margin: 0;
+}
+/* Copy Link and Open Link are one joined pair. They sit above the address,
+   on the same side as the share choice that is selected. Create health link
+   is the left choice, so the pair sits on the left. Create IPS export is the
+   right choice, so the pair sits on the right. The address stays full width. */
+#health-link-actions {
+  margin-top: 0.75rem;
+  background: transparent;
+}
+.health-link-field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+}
+.health-link-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: flex-end;
+  align-items: stretch;
+  width: fit-content;
+  max-width: 100%;
+  gap: 0;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  background: transparent;
+  position: relative;
+  z-index: 1;
+}
+#health-link:has(#share-choice-summary.share-choice-selected) .health-link-toolbar {
+  align-self: flex-start;
+}
+#health-link:has(#share-choice-ips.share-choice-selected) .health-link-toolbar {
+  align-self: flex-end;
+}
+#health-link-actions .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  position: relative;
+  min-width: 0;
+  height: 45px;
+  min-height: 45px;
+  padding: 0 18px;
+  background: #fff;
+  color: #075b8e;
+  border: 1px solid #c9d7df;
+  border-top: 3px solid #FECDAA;
+  border-radius: 0;
+  font-size: 1rem;
+  font-weight: 750;
+  line-height: inherit;
+}
+#health-link-actions #copy-health-link {
+  border-right-width: 0;
+  border-radius: 10px 0 0 10px;
+}
+#health-link-actions #open-health-link {
+  border-left: 1px solid #c9d7df;
+  border-radius: 0 10px 10px 0;
+}
+#health-link-actions .button:hover {
+  background: #075b8e;
+  border-color: #075b8e;
+  color: #fff;
+  font-weight: 850;
+}
+#health-link-actions #open-health-link:hover {
+  border-left: 1px solid rgba(255, 255, 255, 0.4);
+}
+#health-link-actions textarea {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 0;
+  border: 1px solid #c9d7df;
+  border-radius: 0.5rem;
+  resize: vertical;
+}
+#health-link-copy-status {
+  margin: 0.75rem 0 0;
+}
+/* The QR sits under the share choice that created it. The consent link is in
+   the same group, directly under the code, so it moves with the code.
+   Create health link keeps the group on the left. Create IPS export lines
+   the group's right edge up with the IPS card. The consent link stays
+   centered under the code on either side. On a narrow screen the two
+   cards stack, and the group stays on the left. */
+#health-link-qr-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+}
+#health-link-qr-group:has(#health-link-qr:not([hidden])) {
+  margin-top: 0.75rem;
+}
+#health-link:has(#share-choice-ips.share-choice-selected) #health-link-qr-group {
+  margin-left: auto;
+}
+#health-link-qr img,
+#health-link-qr canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ==========================================================================
+   FOOTER LINKS AND HIDDEN ELEMENTS
+   ========================================================================== */
+/* Spacing above the links at the bottom of a page. */
+.footer-link {
+  margin-top: 1.5rem;
+}
+.copyright-notice {
+  margin: 0.35rem 0.75rem 0.85rem;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #d6e2e9;
+}
+/* Makes the HTML "hidden" attribute always win. The app's JavaScript uses it to show and hide things. */
+[hidden] {
+  display: none !important;
+}
+/* ==========================================================================
+   TOP NAVIGATION BAR
+   One solid bar of joined boxes, identical on index.html and choice.html.
+   Box 1 (.top-nav-brand) is text only and fills the leftover space.
+   Boxes 2 and 3 (.top-nav-link) are links with fixed widths so nothing shifts between pages.
+   ========================================================================== */
+.top-nav {
+  display: flex;
+  align-items: stretch;
+  margin: 0.5rem 0.5rem 1.5rem 0.5rem;
+  min-height: 5.5rem;
+  height: auto;
+  background: #fff;
+  border: 1px solid #c9d7df;
+  border-top: 0;
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+/* Shared look for every box in the bar. */
+.top-nav-brand,
+.top-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 5.5rem;
+  height: auto;
+  padding: 0.25rem 1rem;
+  font-size: 1.20rem;
+  font-weight: 700;
+  text-align: center;
+}
+/* Box 1: text only, left aligned, takes the remaining width. */
+.top-nav-brand {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-start;
+  color: #8b4b0f;
+  background: #EAE1DF;
+  box-shadow: inset 0 1px 0 #c9d7df;
+  font-size: 1.5rem;
+  font-style: italic;
+  gap: 1.5rem;
+  text-align: left;
+}
+/* Boxes 2 and 3: links, separated from the previous box by a thin line. */
+.top-nav-link {
+  flex: 0 0 auto;
+  border-left: 2px solid #61686c;
+  color: #075b8e;
+  text-decoration: none;
+}
+.top-nav-link:hover {
+  background: #ffffad;
+  color: #075b8e;
+
+}
+/* Keeps the keyboard focus outline inside the box so the bar does not clip it. */
+.top-nav-link:focus-visible {
+  outline-offset: -3px;
+}
+/* Summary Choices, Sign out, and App health check: white fill, blue text,
+   peach along the outer top edge. The grey split between links stays. */
+.nav-back,
+.nav-signout,
+.nav-health {
+  background: #fff;
+  color: #075b8e;
+  box-shadow: inset 0 1px 0 #c9d7df;
+
+  border-left-width: 1px;
+  border-left-color: #9eb4c0;
+}
+.nav-back {
+  width: 19rem;
+}
+.nav-signout {
+  width: 9rem;
+}
+.nav-health {
+  width: 12rem;
+}
+.nav-back:hover,
+.nav-signout:hover,
+.nav-health:hover {
+  background: #075b8e;
+  color: #fff;
+  border-top-color: #FECDAA;
+  border-left-color: #9eb4c0;
+}
+
+
+
+/* ==========================================================================
+   PHONE AND SMALL-SCREEN LAYOUT
+   Applies when the screen is 42rem (about 672px) wide or narrower.
+   ========================================================================== */
+@media (max-width: 42rem) {
+  /* Slightly smaller side margins on small screens. */
+  .container,
+  .container.narrow {
+    width: min(100% - 1.25rem, 48rem);
+  }
+  .summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* The name uses the full card. Birth date and age stay together on the next line. */
+  .identity-grid {
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+  .identity-grid > div:first-child {
+    grid-column: 1 / -1;
+  }
+  #patient-birth-date,
+  #patient-age {
+    white-space: nowrap;
+    text-align: left;
+  }
+  /* Entry labels stack above their values instead of sitting side by side. */
+  .entry dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.05rem;
+  }
+  .entry dd {
+    margin-bottom: 0.4rem;
+  }
+  .share-choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #share-choice-summary,
+  #share-choice-ips,
+  #share-result {
+    grid-column: 1;
+  }
+  #share-choice-ips {
+    grid-row: 2;
+  }
+  #share-result {
+    grid-row: 3;
+  }
+  #health-link:has(#share-choice-summary.share-choice-selected) #share-result {
+    grid-row: 2;
+  }
+  #health-link:has(#share-choice-summary.share-choice-selected) #share-choice-ips {
+    grid-row: 3;
+  }
+  /* Launch buttons stack to the full card width, with help text visible underneath. */
+  .launch-option {
+    flex: 1 1 100%;
+  }
+  .launch-option .button {
+    width: 100%;
+  }
+  /* Choose-a-patient actions stack to the full card width.
+     On a wide screen they sit side by side; .back-button's left margin is for that row only. */
+  #browse,
+  a.back-button {
+    display: block;
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  a.back-button {
+    margin-top: 0.75rem;
+  }
+  /* Keep the corner buttons side by side. They wrap only if the card is too narrow. */
+  #health-link-actions .button {
+    flex: 0 1 auto;
+  }
+  /* The two share cards are stacked, so there is no right-hand IPS column. */
+  #health-link:has(#share-choice-ips.share-choice-selected) #health-link-qr-group {
+    margin-left: 0;
+  }
+  .launch-tip,
+  .launch-option:hover .launch-tip,
+  .launch-option:focus-within .launch-tip {
+    position: static;
+    width: auto;
+    max-width: none;
+    height: auto;
+    margin: 0.4rem 0 0;
+    padding: 0.5rem 0.65rem;
+    overflow: visible;
+    clip: auto;
+    white-space: pre-wrap;
+    border: 1px solid #d4dee4;
+    border-radius: 0.5rem;
+    background: #fff;
+    color: #172b3a;
+    font-size: 0.9rem;
+    font-weight: 400;
+    line-height: 1.45;
+    text-align: left;
+    box-shadow: 0 1px 2px rgb(20 45 60 / 5%);
+  }
+}
+/* Phones: the text box takes the first row; the two links share the second row. */
+@media (max-width: 42rem) {
+  .top-nav {
+    flex-wrap: wrap;
+    height: auto;
+  }
+  .top-nav-brand {
+    flex: 1 1 100%;
+    min-height: 5rem;
+    height: auto;
+    border-bottom: 1px solid #c9d7df;
+    /* font-size: 1.25rem; */
+  }
+  .top-nav-link {
+    flex: 1 1 0;
+    width: auto;
+    min-height: 3rem;
+    height: auto;
+  }
+  .top-nav-link:first-of-type {
+    border-left: 0;
+  }
+  #timeframe-actions .button {
+    flex: 1 1 100%;
+  }
+}

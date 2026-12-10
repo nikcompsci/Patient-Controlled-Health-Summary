@@ -1,0 +1,31 @@
+{
+  "resourceType": "Procedure",
+  "id": "ryan-smith-proc-chest-xray",
+  "status": "completed",
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "399208008",
+        "display": "Plain chest X-ray"
+      }
+    ],
+    "text": "Chest X-ray"
+  },
+  "subject": {
+    "reference": "Patient/ryan-smith-r4"
+  },
+  "performedDateTime": "2024-11-01",
+  "reasonCode": [
+    {
+      "coding": [
+        {
+          "system": "http://snomed.info/sct",
+          "code": "284523002",
+          "display": "Persistent cough"
+        }
+      ],
+      "text": "Persistent cough"
+    }
+  ]
+}
