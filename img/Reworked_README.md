@@ -4,8 +4,10 @@
        width="100%">
 </p>
 <h1 align="center">
+<p>
+  <img src="img/logo.png" alt="Patient-Controlled Health Summary">
+</p>
 
-<img src="img/logo.png" alt="Patient-Controlled Health Summary">
 
 A patient-facing SMART on FHIR application that helps people retrieve a focused view of the information in their health record. Built as a static GitHub Pages site with no framework, build step, or backend.
 
