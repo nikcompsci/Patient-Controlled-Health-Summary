@@ -2998,6 +2998,10 @@
       clearHealthLinkCopyStatus();
     }
     syncHealthLinkActions();
+    var actions = document.getElementById("health-link-actions");
+    if (qrRedrawn && actions && !actions.hidden) {
+      actions.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
 
   var copyLinkButton = document.getElementById("copy-health-link");
