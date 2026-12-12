@@ -47,6 +47,7 @@ The standard smart launch is the original launch sequence in starter app provide
 
 To be able to test this app, a second launch sequence was created for controlled test conditions (e.g., if there were no patients currently in the standard launch with allergies, allergies could not be tested). Ryan Smith (test patient created for this app) and other SMART Sandbox test patients. 
 
+## To Begin
 
 On `index.html`  you are given choice of (the page that opens when you push the main link), choose one button. After SMART authorization, both paths use the same pages.
 
@@ -121,51 +122,51 @@ On `index.html`  you are given choice of (the page that opens when you push the 
 
    - Each selected category is displayed in its own summary card.
 
-     \- Information is presented in a compact patient-friendly format using plain-language labels and dates.
+     - Information is presented in a compact patient-friendly format using plain-language labels and dates.
 
-     \- Categories with no matching data display a clear message instead of leaving the section blank.
+     - Categories with no matching data display a clear message instead of leaving the section blank.
 
-     \- Data is displayed from information previously retrieved during the SMART session; additional FHIR requests are not made when the summary is regenerated.
+     - Data is displayed from information previously retrieved during the SMART session; additional FHIR requests are not made when the summary is regenerated.
 
-     \- The Back to Summary Choices button returns the patient to `choice.html` where different selections can be made using the same retrieved session data.
+     - The Back to Summary Choices button returns the patient to `choice.html` where different selections can be made using the same retrieved session data.
 
-     \- The Sign Out button clears the browser session and returns the patient to the launch page.
+     - The Sign Out button clears the browser session and returns the patient to the launch page.
 
-     \### Share or Download This Summary
+### Share or Download This Summary
 
-     The bottom of `index.html` contains sharing options.
+The bottom of `index.html` contains sharing options.
 
-     \- **Patient-Controlled Health Summary** creates a SMART Health Link containing only the categories visible in the summary.
+     - **Patient-Controlled Health Summary** creates a SMART Health Link containing only the categories visible in the summary.
+    
+     - **IPS Export** creates an International Patient Summary (IPS) document using the selected information while preserving required IPS section behavior.
+    
+     - Both sharing options require the patient to review and agree to the consent dialog before a link is generated.
+    
+     - The generated sharing link expires after 30 days.
+    
+     - The summary can be shared using:
+    
+      - SMART Health Link
+    
+      - QR code
+    
+      - Copy Link
+    
+      - Open Link
+    
+     ### Successful Result
 
-     \- **IPS Export** creates an International Patient Summary (IPS) document using the selected information while preserving required IPS section behavior.
+A successful summary generation allows the patient to:
 
-     \- Both sharing options require the patient to review and agree to the consent dialog before a link is generated.
-
-     \- The generated sharing link expires after 30 days.
-
-     \- The summary can be shared using:
-
-      \- SMART Health Link
-
-      \- QR code
-
-      \- Copy Link
-
-      \- Open Link
-
-     \### Successful Result
-
-     A successful summary generation allows the patient to:
-
-     \- Review selected health information.
-
-     \- Generate a SMART Health Link.
-
-     \- Generate a QR code.
-
-     \- Create an International Patient Summary (IPS) export.
-
-     \- View the generated Consent resource used for the sharing workflow.
+     - Review selected health information.
+    
+     - Generate a SMART Health Link.
+    
+     - Generate a QR code.
+    
+     - Create an International Patient Summary (IPS) export.
+    
+     - View the generated Consent resource used for the sharing workflow.
 
 5. **Successful launch.** `index.html` shows the a line beginning 
 
