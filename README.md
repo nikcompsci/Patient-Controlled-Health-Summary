@@ -9,7 +9,7 @@ This is a patient-facing SMART on FHIR app. A patient signs in, chooses which pa
 
 # Credential Requirements
 
-Documentation beyond the requirements:  [Test Patient setup instructions](https://github.com/nikcompsci/Patient-Controlled-Health-Summary/tree/main/TestPatient).
+Documentation beyond the requirements:  [click here](https://github.com/nikcompsci/Patient-Controlled-Health-Summary/blob/main/Documentation/Documentation.md).
 
 # Application Links
 
