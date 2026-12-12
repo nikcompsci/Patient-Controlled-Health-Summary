@@ -1,6 +1,120 @@
-# Patient-Controlled Health Summary
+<p align="center">
+  <img src="https://raw.githubusercontent.com/nikcompsci/Patient-Controlled-Health-Summary/main/img/logo.png"
+       alt="Patient-Controlled Health Summary"
+       width="100%">
+</p>
 
-A patient-facing SMART on FHIR application that helps people retrieve a focused view of the information in their health record. Built as a static GitHub Pages site with no framework, build step, or backend.
+
+This is a patient-facing SMART on FHIR app. A patient signs in, chooses which parts of the record to see, and can share that selection with a link or QR code. By showing the minimum information necessary, the user can quickly and easily retrieve, view and share information. With a goal of minimum cognitive load, user experience is prioritized so that patients can drill down to view and send exactly what information they need right at the moment they need it.
+
+# Credential Requirements
+
+Documentation beyond the requirements:  [Test Patient setup instructions](https://github.com/nikcompsci/Patient-Controlled-Health-Summary/tree/main/TestPatient).
+
+# Application Links
+
+Application URL: https://nikcompsci.github.io/Patient-Controlled-Health-Summary/
+
+Repository URL: https://github.com/nikcompsci/Patient-Controlled-Health-Summary
+
+# Launch instructions
+
+**First URL.** Open [https://nikcompsci.github.io/Patient-Controlled-Health-Summary/](https://nikcompsci.github.io/Patient-Controlled-Health-Summary/). That address is `index.html`. The page title is **Sign in to view your health record**.
+
+**Sandbox.** Public SMART Health IT R4 sandbox. The app selects it. You do not type a server address.
+
+**Launch mode.** Standalone patient launch. The app is not opened from inside an EHR. **Sign In** and **Test Patient** both use this mode. They differ only in how you choose the patient.
+
+**Configuration.** No reviewer configuration is required. Both paths send the public client id `my_web_app`, return to `index.html`, and request these read-only scopes:
+
+`launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/MedicationRequest.read patient/Condition.read patient/Observation.read patient/Immunization.read patient/Procedure.read`
+
+There is no client secret.
+
+## Two launch paths available to start:
+
+<p align="center">
+  <img src="img/login.png"
+       alt="Patient-Controlled Health Summary"
+       width="100%">
+</p>
+
+### 1. Standard SMART Launch
+
+The standard smart launch is the original launch sequence in starter app provided by HL7 Break the Code. This provides a list of 10 patients to choose from. 
+
+### 2. Patient Browser Launch
+
+To be able to test this app, a second launch sequence was created for controlled test conditions (e.g., if there were no patients currently in the standard launch with allergies, allergies could not be tested). Ryan Smith (test patient created for this app) and other SMART Sandbox test patients. 
+
+
+On `index.html`  you are given choice of (the page that opens when you push the main link), choose one button. After SMART authorization, both paths use the same pages.
+
+| | Standard SMART Launch | Patient Browser Launch |
+| --- | --- | --- |
+| **Button** | **Sign In** | **Test Patient** |
+| **Page that opens** **after click** | `launch.html`. The page says it is starting secure sign-in, then the sandbox login opens. | `launch-patient-browser.html`, titled **Choose a patient**. |
+| **How you choose the patient** | Pick a patient from the SMART Health IT sandbox dropdown. | Choose **Browse patients**. The SMART Patient Browser pop-up window appears and lists the patients in the sandbox. Select a patient, click **Select** and **OK**. |
+
+
+## 3. The launch sequence becomes identical:
+
+**SMART authorization**: the user must approve the requested read access to continue.
+
+**Successful Launch**: default index.html; logic programmed to be on choice.html if a selection is to be made or index.html if the user selects to view the summary.
+
+## 4. Successful Launch: shared steps after authorization
+
+- `index.html` reads the record once. On a new visit it then opens `choice.html`.
+
+### 4.1 Choice of Categories:
+
+- On `choice.html`, select one or more sections. Medication and condition choices can also hide historical statuses. Choose
+
+<p align="center">
+  <img src="img/SelectCategorieschoice.html.png"
+       alt="Patient-Controlled Health Summary"
+       width="100%">
+</p>
+
+#### Example Selection	
+
+- Allergies and Reactions
+
+- Medications
+
+  - Hide Stopped Medications (hide historical data option)
+
+  - Hide Completed Medications (hide historical data option)
+
+- Medical Conditions
+  - Hide Inactive Conditions (hide historical data option)
+  - Hide Resolved Conditions (hide historical data option)
+
+- Hide Conditions in Remission (hide historical data option)
+
+- Labs and Health Measurements
+
+- Immunizations
+
+- Tests and Procedures
+
+### 4.2 Click Generate Summary
+
+2. The page stays on `choice.html`, and **Choose a timeframe** opens.
+
+   
+
+3. **All time** is auto selected. Date selections also include **Last 1 year**, **Last 5 years**, or **Since selected date** (user can choose how far back in time they want their summary to include). After the selection is made, click **Continue** (or **Cancel**).
+
+   - Allergies, if selected, cannot be sorted by date selection. For patient safety, once an allergy is recorded, it will not be filtered out.
+   - Current medical conditions, if selected,  will be included in every summary, even if they started before this timeframe.
+   - Current medications, if selected will be included in every summary, even if they started before this timeframe.
+
+
+####  Optional Test Patient
+
+- Ryan Smith (test patient created for this app) and other SMART Sandbox test patients. 
 1. Step 1: Open Postman
 
    - **In your browser (fastest):** Open a new tab and go to https://postman.co, then sign in with a free Postman or Google account.

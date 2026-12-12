@@ -2,8 +2,8 @@
   <img src="https://raw.githubusercontent.com/nikcompsci/Patient-Controlled-Health-Summary/main/img/logo.png"
        alt="Patient-Controlled Health Summary"
        width="100%">
-This is a patient-facing SMART on FHIR app. A patient signs in, chooses which parts of the record to see, and can share that selection with a link or QR code. By showing the minimum information necessary, the user can quickly and easily retrieve, view and share information. With a goal of minimum cognitive load, user experience is prioritized so that patients can drill down to view and send exactly what information they need right at the moment they need it.
 
+This is a patient-facing SMART on FHIR app. A patient signs in, chooses which parts of the record to see, and can share that selection with a link or QR code. By showing the minimum information necessary, the user can quickly and easily retrieve, view and share information. With a goal of minimum cognitive load, user experience is prioritized so that patients can drill down to view and send exactly what information they need right at the moment they need it.
 
 # Credential Requirements
 
@@ -32,6 +32,12 @@ There is no client secret.
 ## Two launch paths available to start:
 
 ![login](C:\Users\nicol\OneDrive\Grad School Florida\Other Related Organizations\HL7\app build\README.md\READMEImages\login.png)
+
+<p align="center">
+  <img src="img/login.png"
+       alt="Patient-Controlled Health Summary"
+       width="100%">
+</p>
 
 ### 1. Standard SMART Launch
 
