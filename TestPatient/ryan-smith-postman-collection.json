@@ -1,0 +1,62 @@
+{
+  "info": {
+    "name": "Load Ryan Smith FHIR R4 Test Patient",
+    "schema": "https://getpostman.com"
+  },
+  "item": [
+    {
+      "name": "Upload FHIR Resource from GitHub",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "const files = [",
+              "  '01-patient-ryan-smith.json',",
+              "  '02-allergy-penicillin.json',",
+              "  '03-allergy-peanut.json',",
+              "  // Add the remaining files from 04 through 30 in order",
+              "  '30-medreq-prednisone-cancelled.json'",
+              "];",
+              "let idx = Number(pm.collectionVariables.get('fileIndex') || 0);",
+              "const base = 'https://githubusercontent.com';",
+              "pm.sendRequest(base + files[idx], (err, res) => {",
+              "  const data = res.json();",
+              "  pm.collectionVariables.set('resourceBody', JSON.stringify(data));",
+              "  pm.collectionVariables.set('targetPath', data.id ? `${data.resourceType}/${data.id}` : data.resourceType);",
+              "  pm.request.method = data.id ? 'PUT' : 'POST';",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const totalFiles = 30;",
+              "let idx = Number(pm.collectionVariables.get('fileIndex') || 0) + 1;",
+              "if (idx < totalFiles) {",
+              "  pm.collectionVariables.set('fileIndex', idx);",
+              "  postman.setNextRequest('Upload FHIR Resource from GitHub');",
+              "} else {",
+              "  pm.collectionVariables.unset('fileIndex');",
+              "  postman.setNextRequest(null);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/fhir+json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{{resourceBody}}"
+        },
+        "url": "https://smarthealthit.org{{targetPath}}"
+      }
+    }
+  ]
+}
