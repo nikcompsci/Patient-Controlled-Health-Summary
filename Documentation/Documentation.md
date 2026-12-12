@@ -2,8 +2,13 @@
   <img src="https://raw.githubusercontent.com/nikcompsci/Patient-Controlled-Health-Summary/main/img/logo.png"
        alt="Patient-Controlled Health Summary"
        width="100%">
+# Application Name: My Health Summary
+
+This is a patient-facing SMART on FHIR app. A patient signs in, chooses which parts of the record to see, and can share that selection with a link or QR code. By showing the minimum information necessary, the user can quickly and easily retrieve, view and share information. With a goal of minimum cognitive load, user experience is prioritized so that patients can drill down to view and send exactly what information they need right at the moment they need it.
 
 A patient-facing SMART on FHIR application that helps people retrieve a focused view of the information in their health record. Built as a static GitHub Pages site with no framework, build step, or backend.
+
+**Back to repo**:  [click here](https://github.com/nikcompsci/Patient-Controlled-Health-Summary).
 
 ## Problem statement
 

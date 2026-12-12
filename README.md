@@ -67,7 +67,7 @@ On `index.html`  you are given choice of (the page that opens when you push the 
 
 - `index.html` reads the record once. On a new visit it then opens `choice.html`.
 
-### 4.1 Choice of Categories:
+### 4.1. Choice of Categories:
 
 - On `choice.html`, select one or more sections. Medication and condition choices can also hide historical statuses. Choose
 
@@ -99,7 +99,7 @@ On `index.html`  you are given choice of (the page that opens when you push the 
 
 - Tests and Procedures
 
-### 4.2 Click Generate Summary
+### 4.2. Click Generate Summary
 
 2. The page stays on `choice.html`, and **Choose a timeframe** opens.
 
@@ -110,6 +110,76 @@ On `index.html`  you are given choice of (the page that opens when you push the 
    - Allergies, if selected, cannot be sorted by date selection. For patient safety, once an allergy is recorded, it will not be filtered out.
    - Current medical conditions, if selected,  will be included in every summary, even if they started before this timeframe.
    - Current medications, if selected will be included in every summary, even if they started before this timeframe.
+
+4. **Continue** leaves `choice.html` and opens `index.html`, which displays the summary.
+
+   - The top of the page shows patient’s name, date of birth, and age.
+
+   - The summary shows the selected timeframe used to generate the summary.
+
+   - The summary displays historical medication or historical medical conditions the user chose to hide from the summary.
+
+   - Each selected category is displayed in its own summary card.
+
+     \- Information is presented in a compact patient-friendly format using plain-language labels and dates.
+
+     \- Categories with no matching data display a clear message instead of leaving the section blank.
+
+     \- Data is displayed from information previously retrieved during the SMART session; additional FHIR requests are not made when the summary is regenerated.
+
+     \- The Back to Summary Choices button returns the patient to `choice.html` where different selections can be made using the same retrieved session data.
+
+     \- The Sign Out button clears the browser session and returns the patient to the launch page.
+
+     \### Share or Download This Summary
+
+     The bottom of `index.html` contains sharing options.
+
+     \- **Patient-Controlled Health Summary** creates a SMART Health Link containing only the categories visible in the summary.
+
+     \- **IPS Export** creates an International Patient Summary (IPS) document using the selected information while preserving required IPS section behavior.
+
+     \- Both sharing options require the patient to review and agree to the consent dialog before a link is generated.
+
+     \- The generated sharing link expires after 30 days.
+
+     \- The summary can be shared using:
+
+      \- SMART Health Link
+
+      \- QR code
+
+      \- Copy Link
+
+      \- Open Link
+
+     \### Successful Result
+
+     A successful summary generation allows the patient to:
+
+     \- Review selected health information.
+
+     \- Generate a SMART Health Link.
+
+     \- Generate a QR code.
+
+     \- Create an International Patient Summary (IPS) export.
+
+     \- View the generated Consent resource used for the sharing workflow.
+
+5. **Successful launch.** `index.html` shows the a line beginning 
+
+**Showing information from:**, one card for each selected section, and **Share or download this summary** with **Create health link** and **Create IPS export**.
+
+If the record cannot be loaded, `index.html` stays on **Sign in to view your health record** and says **We could not load your health record. Please sign in again.**
+
+
+
+
+
+
+
+
 
 
 ####  Optional Test Patient
@@ -135,6 +205,615 @@ On `index.html`  you are given choice of (the page that opens when you push the 
    3. Click the orange **Run Load Ryan Smith FHIR R4 Test Patient** button to upload all 30 files.
 
    *(Why your current browser tab shows `HTTP 400 Bad Request`: Navigating directly to `https://r4.smarthealthit.org` in a web browser sends a plain `GET` request to the root server without specifying a resource like `/Patient`, which is why the FHIR server returned that `OperationOutcome` message.)*
+
+# Credential Requirements
+
+## Requirement 1: Working App and Clear Purpose
+
+### Intended User
+
+The intended user is a patient who wants convenient access to selected information from their electronic health record.
+
+### Problem Addressed
+
+Traditional patient portals often display large amounts of information. Finding a particular allergy, medication, laboratory result, or previous procedure can require navigating multiple screens.
+
+Patients may also be asked to share health information with another healthcare provider or organization when only a small portion of their record is relevant.
+
+This application provides a more focused approach.
+
+### Main Features
+
+**Patient-controlled information selection**
+
+Patients can choose from six categories:
+
+- Allergies and Reactions
+- Medications
+- Medical Conditions
+- Labs and Health Measurements
+- Immunizations
+- Tests and Procedures
+
+**Status filtering**
+
+Patients can hide selected historical medication and condition statuses.
+
+For medications, the available filters include stopped and completed medications.
+
+For medical conditions, the available filters include inactive, resolved, and remission statuses.
+
+Current medications and current conditions remain visible.
+
+**Timeframe selection**
+
+Patients can choose:
+
+- Last 1 year
+- Last 5 years
+- All time
+- Since a selected date
+
+Allergy information is intentionally excluded from timeframe filtering.
+
+Current medications and current conditions are retained even when their dates fall outside the selected timeframe.
+
+**Focused summaries**
+
+The application generates a summary using the selected categories and filters. Patients can return to the selection screen and create different summaries using the information already retrieved during that browser session.
+
+**Patient-controlled sharing**
+
+Patients can create a SMART Health Link and QR code for their selected summary or create an IPS export for broader clinical sharing.
+
+### Improvements Beyond the Starter Application
+
+The application extends the original SMART on FHIR starter application into a patient-controlled health summary.
+
+The improvements include:
+
+- Multiple patient-selectable health categories.
+- Patient-controlled historical status filters.
+- Customizable date ranges.
+- Organized, patient-readable summaries.
+- Missing-data handling.
+- Session-based FHIR data caching.
+- Patient-controlled sharing agreements.
+- Encrypted SMART Health Links.
+- QR-code generation.
+- International Patient Summary export.
+- FHIR Consent resource generation.
+
+These features provide a more focused patient experience than simply displaying an entire FHIR record.
+
+## Requirement 2: FHIR Data Retrieval and Use
+
+### FHIR Sandbox
+
+The application connects to the SMART Health IT R4 sandbox.
+
+The standard launch configuration constructs the FHIR server URL using:
+
+```
+https://launch.smarthealthit.org/v/r4/sim/
+```
+
+The application uses the resulting server URL as its SMART `iss` value.
+
+The Test Patient launch also constructs an R4 simulator URL using the selected patient identifier.
+
+### FHIR Resources Requested
+
+The application retrieves seven FHIR resource types.
+
+| FHIR Resource      | How the Application Uses It                             |
+| ------------------ | ------------------------------------------------------- |
+| Patient            | Patient name, date of birth, and age                    |
+| AllergyIntolerance | Allergies, reactions, and severity                      |
+| MedicationRequest  | Medication names, dates, dosage information, and status |
+| Condition          | Medical conditions, onset dates, and clinical status    |
+| Observation        | Laboratory results and health measurements              |
+| Immunization       | Immunization names and administration dates             |
+| Procedure          | Previous tests and procedures                           |
+
+### How Data Is Retrieved
+
+The application uses the authenticated FHIR client returned by `FHIR.oauth2.ready()`.
+
+First, it retrieves the authorized patient's Patient resource:
+
+```
+client.patient.read()
+```
+
+It then obtains the patient identifier:
+
+```
+client.patient.id
+```
+
+The application uses that identifier to make patient-specific searches for the six additional resource types.
+
+The requests follow this pattern:
+
+```
+ResourceType?patient=PATIENT_ID&_count=100
+```
+
+Each search is performed using `client.request()`.
+
+The six resource searches are executed together using JavaScript `Promise.all()`.
+
+### Processing FHIR Responses
+
+FHIR search responses are returned as Bundles.
+
+The application extracts the resources from:
+
+```
+Bundle.entry[].resource
+```
+
+The `bundleEntries()` function checks whether entries are available before extracting them.
+
+The retrieved information is organized into patient data and resource collections.
+
+The application saves the retrieved information in browser `sessionStorage` so that patients can create multiple summaries without repeating the original FHIR requests during the same session.
+
+### How Resources Relate
+
+All six resource searches use the authorized patient's identifier.
+
+This ensures that the application retrieves information associated with the patient selected during SMART authorization.
+
+The Patient resource provides the patient's identity. The other resources provide the clinical information displayed in the selected summary sections.
+
+The application does not create or update clinical resources on the connected FHIR server.
+
+### Consent Resource
+
+The FHIR Consent resource is generated locally when the patient agrees to share information.
+
+It is not retrieved from the FHIR server and is not written back to the patient's EHR.
+
+Instead, it is included in the document shared through the SMART Health Link workflow.
+
+## Requirement 3: SMART on FHIR Workflow and Settings
+
+### Launch Type
+
+The application uses a standalone patient launch.
+
+The patient begins at the application's homepage and selects either Sign In or Test Patient.
+
+The application supplies its configured FHIR server URL through the `iss` parameter.
+
+The SMART sandbox handles authentication and provides the patient launch context after authorization.
+
+### FHIR Server Base URL (`iss`)
+
+The standard launch page constructs the SMART sandbox URL using an encoded launch configuration.
+
+The resulting URL is passed to:
+
+```
+FHIR.oauth2.authorize()
+```
+
+The fhirclient library uses the supplied FHIR server URL to discover the SMART authorization configuration and communicate with the authorization server.
+
+### Client ID
+
+The application uses:
+
+```
+my_web_app
+```
+
+This identifies the application during SMART authorization.
+
+The client ID is not a password, client secret, or access token.
+
+This is a browser-based public client. No client secret is included in the application code.
+
+### Requested SMART Scopes
+
+The application requests:
+
+```
+launch/patient
+openid
+fhirUser
+patient/Patient.read
+patient/AllergyIntolerance.read
+patient/MedicationRequest.read
+patient/Condition.read
+patient/Observation.read
+patient/Immunization.read
+patient/Procedure.read
+```
+
+The scopes provide the following access:
+
+- `launch/patient`: Requests patient launch context.
+- `openid`: Requests authentication through OpenID Connect.
+- `fhirUser`: Requests the authenticated user's FHIR identity.
+- `patient/Patient.read`: Allows patient-scoped Patient resource reading.
+- `patient/AllergyIntolerance.read`: Allows patient-scoped allergy reading.
+- `patient/MedicationRequest.read`: Allows patient-scoped medication request reading.
+- `patient/Condition.read`: Allows patient-scoped condition reading.
+- `patient/Observation.read`: Allows patient-scoped observation reading.
+- `patient/Immunization.read`: Allows patient-scoped immunization reading.
+- `patient/Procedure.read`: Allows patient-scoped procedure reading.
+
+These are read-only permissions. The application does not request write access.
+
+The authorization server determines which requested scopes are granted. The application requires the relevant patient and clinical resource permissions to retrieve its supported information.
+
+### Redirect URI
+
+The configured redirect URI is:
+
+```
+index.html
+```
+
+After the patient authorizes the application, the SMART authorization server returns the browser to this page.
+
+The redirect URI must match the application registration and configuration used by the SMART sandbox.
+
+### Starting Authorization: `FHIR.oauth2.authorize()`
+
+The authorization process begins in `launch.html` or `launch-patient-browser.html`.
+
+The application passes the client ID, requested scopes, redirect URI, and FHIR server URL to:
+
+```
+FHIR.oauth2.authorize()
+```
+
+The fhirclient library handles the SMART authorization sequence and redirects the browser to the authorization server.
+
+The patient completes the sandbox authentication and grants the requested access.
+
+### Completing Authorization: `FHIR.oauth2.ready()`
+
+After authorization, the browser returns to `index.html`.
+
+The application calls:
+
+```
+FHIR.oauth2.ready()
+```
+
+The fhirclient library completes the authorization callback, exchanges the authorization code for an access token when required, and restores the authorized FHIR client.
+
+The application then uses the returned client to request the authorized patient's FHIR resources.
+
+The access token is used by the FHIR client to authorize the subsequent requests.
+
+### Authorization Sequence
+
+```
+Patient opens application
+        |
+        v
+Selects Sign In or Test Patient
+        |
+        v
+launch.html or launch-patient-browser.html
+        |
+        v
+FHIR.oauth2.authorize()
+        |
+        v
+SMART authorization server
+        |
+        v
+Patient authenticates and grants access
+        |
+        v
+Authorization code returned to index.html
+        |
+        v
+FHIR.oauth2.ready()
+        |
+        v
+Access token obtained and SMART client restored
+        |
+        v
+Patient resource retrieved
+        |
+        v
+Six patient-specific FHIR searches
+        |
+        v
+Health information displayed
+```
+
+### SMART Library
+
+The application uses the SMART on FHIR JavaScript client library, `fhirclient` version 3.0.1.
+
+The library is loaded through a CDN in the HTML pages.
+
+Official documentation:
+
+https://docs.smarthealthit.org/client-js/
+
+## Requirement 4: Accurate and Understandable Information
+
+The application presents retrieved information using patient-readable labels and organized sections.
+
+### Patient Identity
+
+The application displays the patient's name, birth date, and calculated age when available.
+
+If the patient's name is missing, the application displays:
+
+```
+Name not recorded
+```
+
+If the birth date is missing, it displays:
+
+```
+Date of birth: Not recorded
+```
+
+If the age cannot be calculated, it displays:
+
+```
+Age: Not recorded
+```
+
+### Clinical Information
+
+The application converts available FHIR information into readable entries.
+
+Examples include:
+
+- Medication names and current or historical status.
+- Allergy reactions and severity.
+- Condition names and clinical status.
+- Laboratory values and units.
+- Immunization dates.
+- Procedure names and dates.
+
+Medication and condition statuses are translated into patient-friendly labels.
+
+For example, an active medication is displayed as Current.
+
+### Missing Information
+
+The application uses defensive checks when reading FHIR resources.
+
+Missing fields do not automatically prevent the rest of an entry from displaying.
+
+When a date is unavailable, the application displays:
+
+```
+Date not found
+```
+
+When a selected section contains no returned entries, it displays:
+
+```
+No entries found.
+```
+
+This message means that no entries were available in the retrieved search results. It should not be interpreted as proof that a patient has never had the condition, allergy, medication, or procedure.
+
+### Data Limitations
+
+The information displayed depends on what is available from the connected FHIR server.
+
+The application cannot guarantee that the patient's complete medical history is present.
+
+It also does not independently verify the clinical accuracy or completeness of the information supplied by the sandbox.
+
+The application is intended to organize and display available information, not interpret it as a diagnosis or treatment recommendation.
+
+## Requirement 5: Responsible Development
+
+### Synthetic Patient Data
+
+The application is designed and demonstrated using synthetic patient data from the SMART Health IT R4 sandbox.
+
+The repository includes a fictional test patient named Ryan Smith.
+
+The test-patient resources include:
+
+- 1 Patient
+- 2 AllergyIntolerance resources
+- 11 Condition resources
+- 8 MedicationRequest resources
+- 4 Observation resources
+- 2 Immunization resources
+- 2 Procedure resources
+
+This represents 30 synthetic FHIR resources.
+
+The repository includes scripts for uploading and verifying the test data.
+
+### Secret Protection
+
+The application is a static browser-based application hosted on GitHub Pages.
+
+The SMART client ID is a public application identifier, not a secret.
+
+The application does not include a client secret or hardcoded patient password.
+
+SMART authorization and access-token handling are delegated to the fhirclient library.
+
+Patient information retrieved during a session is cached in browser `sessionStorage`.
+
+Shared health information is encrypted in the browser before it is uploaded to the external SMART Health Link hosting service.
+
+The encryption key is included in the generated sharing link rather than uploaded as part of the encrypted file.
+
+The sharing link must therefore be treated as sensitive information. Anyone who obtains the complete link may be able to access the shared information until expiration.
+
+Only synthetic patient data should be used for demonstrations and testing.
+
+### Current Limitations
+
+- The application is read-only against the connected FHIR server.
+- It does not update or modify the patient's EHR.
+- It depends on the resources and permissions provided by the sandbox.
+- FHIR searches currently request up to 100 resources per resource type and do not implement pagination.
+- The application does not independently validate the clinical accuracy of returned information.
+- The application is not a substitute for professional medical advice.
+- SMART Health Links depend on external hosting and viewer services.
+- The IPS export has not yet been established as fully profile-validated against the IPS specification.
+- The application currently has limited handling of individual FHIR request failures.
+
+## Requirement 6: Kill the Clipboard Feature
+
+**Applicable: Yes.**
+
+The Patient-Controlled Health Summary is a patient-facing application that includes a patient-controlled health information sharing workflow.
+
+The purpose is to reduce repeated manual information collection by allowing patients to share relevant health information electronically.
+
+### Patient-Controlled Health Summary Link
+
+The patient selects the categories they want to share.
+
+The application creates a FHIR document Bundle containing the Patient resource and the selected clinical information.
+
+Unselected categories are excluded.
+
+The patient must first read the sharing agreement and check the I agree box before the application creates the shared document.
+
+### FHIR Consent
+
+After the patient agrees, the application generates a FHIR R4 Consent resource.
+
+The Consent resource records:
+
+- The patient associated with the agreement.
+- The date and time of consent.
+- The selected categories of information.
+- The permitted sharing action.
+- The reference to the patient sharing agreement.
+
+The Consent resource is included in the shared document.
+
+It is not written back to the original patient record.
+
+### SMART Health Link and QR Code
+
+The application uses client-side encryption before uploading the document to the external hosting service.
+
+The implementation uses the `jose` JavaScript library with:
+
+- Direct encryption (`dir`).
+- AES-256-GCM (`A256GCM`).
+- A randomly generated 32-byte encryption key.
+
+The encrypted document is uploaded to:
+
+https://api.vaxx.link
+
+The application then creates a SMART Health Link containing the document location, decryption key, label, and expiration.
+
+The link is displayed as a viewer URL and converted into a QR code.
+
+The recipient can open the link or scan the QR code to access the shared document through the SMART Health Link viewer.
+
+The application sets the link expiration to 30 days.
+
+### International Patient Summary Export
+
+The application also provides an IPS export option.
+
+The IPS export is different from the patient-controlled summary.
+
+The patient-controlled summary contains only the selected categories.
+
+The IPS export includes its required sections even when the patient does not select those categories. Sections not shared are identified using FHIR list-empty-reason codes and explanatory narrative.
+
+Recommended and optional sections are included when selected and populated.
+
+The export is structured as a FHIR document Bundle with a Composition resource.
+
+### What Works and What Remains Limited
+
+The application implements:
+
+- Patient-selected sharing.
+- A sharing agreement.
+- FHIR Consent generation.
+- Encrypted document creation.
+- SMART Health Link generation.
+- QR-code generation.
+- A 30-day expiration.
+- A separate IPS export workflow.
+
+The sharing workflow depends on external hosting and viewer services. The IPS document structure still requires complete validation against the applicable IPS profiles before it can be described as fully validated.
+
+The feature reduces the need for patients to repeatedly locate and manually enter selected health information when sharing it with another person or healthcare organization.
+
+## Project Structure
+
+```
+Patient-Controlled-Health-Summary/
+│
+├── Consent/
+│   └── Patient_Sharing_Consent.pdf
+│
+├── TestPatient/
+│   ├── Windows/
+│   ├── macOS-Linux/
+│   └── resources/
+│
+├── css/
+│   └── styles.css
+│
+├── img/
+│
+├── js/
+│   └── app.js
+│
+├── .gitattributes
+├── .gitignore
+├── .nojekyll
+├── README.md
+├── choice.html
+├── health.html
+├── index.html
+├── launch-patient-browser.html
+└── launch.html
+```
+
+### Main Application Files
+
+| File                                  | Purpose                                                      |
+| ------------------------------------- | ------------------------------------------------------------ |
+| `index.html`                          | Displays the patient summary and sharing features            |
+| `choice.html`                         | Allows patients to select health categories and filters      |
+| `launch.html`                         | Starts standard SMART authorization                          |
+| `launch-patient-browser.html`         | Allows patients to be selected through the SMART Patient Browser |
+| `js/app.js`                           | Handles FHIR retrieval, summary generation, filtering, and sharing |
+| `css/styles.css`                      | Application styling and responsive layout                    |
+| `health.html`                         | Static-hosting health check page                             |
+| `Consent/Patient_Sharing_Consent.pdf` | Patient sharing agreement                                    |
+
+## Technologies Used
+
+- HTML5
+- CSS3
+- JavaScript
+- HL7 FHIR R4
+- SMART on FHIR
+- fhirclient 3.0.1
+- jose 4.15.5
+- QRCode.js
+- GitHub Pages
+
+
+
 
 
 ## Problem statement
