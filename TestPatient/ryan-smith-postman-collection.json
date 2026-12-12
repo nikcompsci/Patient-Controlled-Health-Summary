@@ -5,52 +5,23 @@
   },
   "item": [
     {
-      "name": "Upload FHIR Resource from GitHub",
+      "name": "Upload FHIR Resource",
       "event": [
         {
           "listen": "prerequest",
           "script": {
             "exec": [
-              "const files = [",
-              "  '01-patient-ryan-smith.json',",
-              "  '02-allergy-penicillin.json',",
-              "  '03-allergy-peanut.json',",
-              "  '04-condition-hypertension.json',",
-              "  '05-condition-rhinitis.json',",
-              "  '06-medreq-lisinopril.json',",
-              "  '07-medreq-metformin.json',",
-              "  '08-medreq-amoxicillin.json',",
-              "  '09-obs-blood-pressure.json',",
-              "  '10-obs-weight.json',",
-              "  '11-obs-hba1c.json',",
-              "  '12-obs-cholesterol.json',",
-              "  '13-imm-influenza.json',",
-              "  '14-imm-covid19.json',",
-              "  '15-proc-appendectomy.json',",
-              "  '16-proc-chest-xray.json',",
-              "  '17-condition-migraine.json',",
-              "  '18-condition-crohns.json',",
-              "  '19-condition-obesity.json',",
-              "  '20-condition-asthma-recurrence.json',",
-              "  '21-condition-eczema-relapse.json',",
-              "  '22-condition-wrist-fracture-inactive.json',",
-              "  '23-condition-allergic-conjunctivitis-inactive.json',",
-              "  '24-condition-bronchitis-resolved.json',",
-              "  '25-condition-ulcerative-colitis-remission.json',",
-              "  '26-medreq-atorvastatin.json',",
-              "  '27-medreq-warfarin-onhold.json',",
-              "  '28-medreq-ibuprofen-stopped.json',",
-              "  '29-medreq-azithromycin-completed.json',",
-              "  '30-medreq-prednisone-cancelled.json'",
-              "];",
-              "let idx = Number(pm.collectionVariables.get('fileIndex') || 0);",
-              "const base = 'https://githubusercontent.com';",
-              "pm.sendRequest(base + files[idx], (err, res) => {",
-              "  if (err) { console.error(err); return; }",
-              "  const data = res.json();",
-              "  pm.collectionVariables.set('resourceBody', JSON.stringify(data));",
-              "  pm.collectionVariables.set('targetPath', data.id ? `${data.resourceType}/${data.id}` : data.resourceType);",
-              "  pm.request.method = data.id ? 'PUT' : 'POST';",
+              "const api = 'https://github.com';",
+              "const idx = Number(pm.collectionVariables.get('idx') || 0);",
+              "pm.sendRequest({ url: api, header: { 'User-Agent': 'Postman' } }, (err, res) => {",
+              "  const list = res.json().map(f => f.download_url).sort();",
+              "  pm.collectionVariables.set('total', list.length);",
+              "  pm.sendRequest(list[idx], (e2, r2) => {",
+              "    const doc = r2.json();",
+              "    pm.collectionVariables.set('payload', JSON.stringify(doc));",
+              "    pm.collectionVariables.set('path', doc.id ? `${doc.resourceType}/${doc.id}` : doc.resourceType);",
+              "    pm.request.method = doc.id ? 'PUT' : 'POST';",
+              "  });",
               "});"
             ],
             "type": "text/javascript"
@@ -60,13 +31,13 @@
           "listen": "test",
           "script": {
             "exec": [
-              "const totalFiles = 30;",
-              "let idx = Number(pm.collectionVariables.get('fileIndex') || 0) + 1;",
-              "if (idx < totalFiles) {",
-              "  pm.collectionVariables.set('fileIndex', idx);",
-              "  pm.execution.setNextRequest('Upload FHIR Resource from GitHub');",
+              "const next = Number(pm.collectionVariables.get('idx') || 0) + 1;",
+              "const total = Number(pm.collectionVariables.get('total') || 0);",
+              "if (next < total) {",
+              "  pm.collectionVariables.set('idx', next);",
+              "  pm.execution.setNextRequest('Upload FHIR Resource');",
               "} else {",
-              "  pm.collectionVariables.unset('fileIndex');",
+              "  pm.collectionVariables.unset('idx');",
               "  pm.execution.setNextRequest(null);",
               "}"
             ],
@@ -77,16 +48,10 @@
       "request": {
         "method": "PUT",
         "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/fhir+json"
-          }
+          { "key": "Content-Type", "value": "application/fhir+json" }
         ],
-        "body": {
-          "mode": "raw",
-          "raw": "{{resourceBody}}"
-        },
-        "url": "https://smarthealthit.org{{targetPath}}"
+        "body": { "mode": "raw", "raw": "{{payload}}" },
+        "url": "https://smarthealthit.org{{path}}"
       }
     }
   ]

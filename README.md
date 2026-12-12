@@ -1,6 +1,27 @@
 # Patient-Controlled Health Summary
 
 A patient-facing SMART on FHIR application that helps people retrieve a focused view of the information in their health record. Built as a static GitHub Pages site with no framework, build step, or backend.
+1. Step 1: Open Postman
+
+   - **In your browser (fastest):** Open a new tab and go to https://postman.co, then sign in with a free Postman or Google account.
+   - **On your computer (Desktop App):** Open your Start Menu (Windows) or Applications/Spotlight (Mac) and search for **Postman**. If it isn't installed, download it from https://postman.com.
+     *(Note: Using the Postman Desktop App—or the Postman Desktop Agent if you use the web version—avoids browser CORS restrictions when sending requests to `r4.smarthealthit.org`.)*
+
+   Step 2: Import Your Collection
+
+   1. Once Postman opens, select **Workspaces** -> **My Workspace** from the top navigation bar.
+   2. Click the **Import** button near the top-left corner (next to *New*).
+   3. Paste the raw GitHub URL for your collection file (`ryan-smith-postman-collection.json`):
+      - Build the URL using your repo path: `https://githubusercontent.com` followed by `nikcompsci/Patient-Controlled-Health-Summary/main/TestPatient/ryan-smith-postman-collection.json`.
+
+   Step 3: Run It
+
+   1. Click **Collections** in the left sidebar and open **Load Ryan Smith FHIR R4 Test Patient**.
+   2. Click **Run** (or the **▶** icon) in the top-right corner of the collection view.
+   3. Click the orange **Run Load Ryan Smith FHIR R4 Test Patient** button to upload all 30 files.
+
+   *(Why your current browser tab shows `HTTP 400 Bad Request`: Navigating directly to `https://r4.smarthealthit.org` in a web browser sends a plain `GET` request to the root server without specifying a resource like `/Patient`, which is why the FHIR server returned that `OperationOutcome` message.)*
+
 
 ## Problem statement
 
