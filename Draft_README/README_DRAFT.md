@@ -60,7 +60,7 @@ You can seed all 30 resources into the [SMART Health IT R4 Sandbox](https://r4.s
 1. Open **Postman** and click **Import** (top-left).
 2. Paste the raw URL for the Postman collection:
    ```text
-   https://githubusercontent.com
+   [https://githubusercontent.com](https://raw.githubusercontent.com/nikcompsci/Patient-Controlled-Health-Summary/main/TestPatient/ryan-smith-postman-collection.json)
    ```
 3. In the left sidebar, select **Load Ryan Smith FHIR R4 Test Patient** and click **Run** (or the **▶ Run collection** icon).
 4. Click **Run Load Ryan Smith FHIR R4 Test Patient** to upload all 30 resources sequentially (`01` → `30`).
