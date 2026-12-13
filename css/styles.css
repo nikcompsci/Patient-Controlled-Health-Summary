@@ -840,6 +840,7 @@ body:has(#back-to-top) {
 /* rounded corners in health.html nav */
 .health-brand {
   border-radius: 0.75rem;
+  border-bottom: 3px solid #97D7F8;
 }
 
 /* Boxes 2 and 3: links, separated from the previous box by a thin line. */
@@ -1023,5 +1024,8 @@ body:has(#back-to-top) {
   }
   #timeframe-actions .button {
     flex: 1 1 100%;
+  }
+    .health-brand {
+    border-bottom: 3px solid #97D7F8;
   }
 }
