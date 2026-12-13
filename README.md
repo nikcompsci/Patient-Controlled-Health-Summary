@@ -880,6 +880,8 @@ Patients can generate a SMART Health Link and QR code in either of two ways. The
 - FHIR R4 Consent resource included in the shared file
 - Optional View Consent JSON control for review
 - SMART Health Links expire 30 days after the agreement is opened
+- Automatic navigation to newly generated sharing controls after successful link creation
+- Back to Top navigation button for efficient movement through lengthy patient summaries and sharing results
 
 ## Architecture
 
@@ -960,7 +962,12 @@ Add project screenshots here when available:
 4. Select the sections you want, any status filters, and a timeframe.
 5. Your summary shows only those choices.
 6. Choose **Back to Summary Choices** to change the sections, filters, or timeframe. This process can be repeated as often as desired.
-7. To share the summary, choose **Create health link** for the sections on screen, or **Create IPS export** for an International Patient Summary. Read the agreement. The dialog shows the date and time the link will expire. Check **I agree**, then choose **Continue**. **Cancel** returns to the summary and does not create a link. After the link is created, scan the **QR code**, or choose **Copy Link** or **Open Link**. The success message repeats the expiration date. The choice you clicked is outlined in blue. **View Consent JSON** stays hidden until you ask to see the Consent resource.
+## To share the summary
+choose **Create health link** for the sections on screen, or **Create IPS export** for an International Patient Summary. Read the agreement. The dialog shows the date and time the link will expire. Check **I agree**, then choose **Continue**. **Cancel** returns to the summary and does not create a link. 
+
+After the link is created, the page automatically scrolls to the sharing controls so the QR code, Copy Link, and Open Link options are immediately visible.
+
+The success message repeats the expiration date. The choice you clicked is outlined in blue. **View Consent JSON** stays hidden until you ask to see the Consent resource.
 
 ## SMART scopes required
 

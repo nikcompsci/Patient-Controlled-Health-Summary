@@ -3030,4 +3030,34 @@
       location.href = "./";
     });
   }
+
+  // Summary-page navigation only. choice.html has no #back-to-top button,
+  // so this does not run there. It does not create a link, a QR code, or a Consent.
+  var backToTop = document.getElementById("back-to-top");
+  if (backToTop) {
+    var summaryNav = document.querySelector(".top-nav");
+    function syncBackToTop() {
+      var show = window.scrollY > window.innerHeight;
+      if (backToTop.hidden === !show) {
+        return;
+      }
+      backToTop.hidden = !show;
+    }
+    window.addEventListener("scroll", syncBackToTop, { passive: true });
+    window.addEventListener("resize", syncBackToTop);
+    backToTop.addEventListener("click", function () {
+      var reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      window.scrollTo({
+        top: 0,
+        behavior: reduceMotion ? "auto" : "smooth",
+      });
+      if (summaryNav) {
+        summaryNav.setAttribute("tabindex", "-1");
+        summaryNav.focus({ preventScroll: true });
+      }
+    });
+    syncBackToTop();
+  }
 })();
