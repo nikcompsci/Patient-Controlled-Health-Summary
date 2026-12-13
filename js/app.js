@@ -185,14 +185,16 @@
   }
 
   // Opens the timeframe dialog on this page. The summary is not created until the patient confirms.
-  // The allergy note follows Allergies and Reactions. Condition and medication notes follow their hide boxes.
+  // Allergy, medication, and condition notes follow the parent section checkboxes.
+  // Hide-status boxes do not control these notes.
   function openTimeframeDialog() {
+    var selected = checkedNamedValues("sections");
     document.getElementById("allergy-timeframe-note").hidden =
-      selectedSectionKeys().indexOf("allergies") === -1;
-    document.getElementById("condition-timeframe-note").hidden =
-      checkedNamedValues("condition-status").length === 0;
+      selected.indexOf("allergies") === -1;
     document.getElementById("medication-timeframe-note").hidden =
-      checkedNamedValues("medication-status").length === 0;
+      selected.indexOf("medications") === -1;
+    document.getElementById("condition-timeframe-note").hidden =
+      selected.indexOf("conditions") === -1;
     // The calendar cannot offer a day after today. Today itself remains selectable.
     document.getElementById("since-date").max = todayIsoDate();
     restoreTimeframeForm(readTimeframe());
