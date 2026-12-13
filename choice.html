@@ -50,13 +50,9 @@
         <h1 id="choice-title">
           What would you like to retrieve from your health record?
         </h1>
-        <p>
-          Select one or more sections. Your choices use the health information
-          already retrieved for this session.
-        </p>
         <form id="choice-form">
           <fieldset>
-            <legend>Choose the information to include</legend>
+            <legend>Select the information to include:</legend>
             <label class="check-option"
               ><input type="checkbox" name="sections" value="allergies" />
               <span>Allergies and Reactions</span></label
@@ -152,17 +148,19 @@
       >
         <h2 id="timeframe-title">Choose a timeframe</h2>
         <p id="allergy-timeframe-note" class="notice notice-allergy" hidden>
-          ❗ Allergies, if selected, cannot be sorted by date selection. For
-          patient safety, once an allergy is recorded, it will not be filtered
-          out.
-        </p>
-        <p id="condition-timeframe-note" class="notice notice-condition" hidden>
-          📌 Current medical conditions will be included even if they started
-          before this timeframe.
+          ❗ Allergies and Reactions, if selected: for patient safety, if an
+          allergy or reaction is recorded, it will not be filtered out based on
+          selected timeframe.
         </p>
         <p id="medication-timeframe-note" class="notice notice-medication" hidden>
-          📌 Current medications will be included even if they started before
-          this timeframe.
+          📌 Medications, if selected: for patient safety, current medications
+          will be included and will not be filtered out based on selected
+          timeframe.
+        </p>
+        <p id="condition-timeframe-note" class="notice notice-condition" hidden>
+          📌 Medical Conditions, if selected: for patient safety, current
+          medical conditions will be included and will not be filtered out
+          based on selected timeframe.
         </p>
         <form id="timeframe-form">
           <fieldset>
