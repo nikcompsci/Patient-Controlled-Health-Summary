@@ -2,7 +2,10 @@
   <img src="https://raw.githubusercontent.com/nikcompsci/Patient-Controlled-Health-Summary/main/img/logo.png"
        alt="Patient-Controlled Health Summary"
        width="100%">
-# Application Name: My Health Summary
+
+# HealthBoumb™ — My Health Summary 
+
+## *A Patient-Controlled Health Summary*
 
 This is a patient-facing SMART on FHIR app. A patient signs in, chooses which parts of the record to see, and can share that selection with a link or QR code. By showing the minimum information necessary, the user can quickly and easily retrieve, view and share information. With a goal of minimum cognitive load, user experience is prioritized so that patients can drill down to view and send exactly what information they need right at the moment they need it.
 
@@ -36,6 +39,7 @@ Examples:
 - Current medications shared with a provider
 - Current conditions shared during a medical visit
 - Time-limited historical information for a specific purpose
+- An International patient summary for a move or travel locally, to another state / province, or internationally
 
 The application intentionally favors minimum necessary disclosure and patient control over sharing the entire health record.
 
