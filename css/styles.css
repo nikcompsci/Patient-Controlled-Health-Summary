@@ -317,9 +317,9 @@ dd {
   min-height: 2.75rem;
   min-width: 8rem;
   padding: 0.65rem 1rem;
-  border: 2px solid #075b8e;
+  border: 2px solid #023F6B;
   border-radius: 0.6rem;
-  background: #075b8e;
+  background: #023F6B;
   color: #fff;
   font: inherit;
   font-weight: 750;
@@ -329,8 +329,8 @@ dd {
 }
 .button:hover {
   background: #fff;
-  border-color: #075b8e;
-  color: #075b8e;
+  border-color: #023F6B;
+  color: #023F6B;
 }
 .back-button {
   margin-left: 0.75rem;
@@ -684,7 +684,7 @@ legend {
   min-height: 45px;
   padding: 0 18px;
   background: #fff;
-  color: #075b8e;
+  color: #023F6B;
   border: 1px solid #c9d7df;
   border-top: 3px solid #FECDAA;
   border-radius: 0;
@@ -701,8 +701,8 @@ legend {
   border-radius: 0 10px 10px 0;
 }
 #health-link-actions .button:hover {
-  background: #075b8e;
-  border-color: #075b8e;
+  background: #023F6B;
+  border-color: #023F6B;
   color: #fff;
   font-weight: 850;
 }
@@ -819,10 +819,7 @@ body:has(#back-to-top) {
   flex: 1 1 auto;
   min-width: 0;
   justify-content: flex-start;
-  /* color: #8b4b0f; */
   color: #023F6B;
-  /* color: #FD8A2F; */
-  /* background: #EAE1DF; */
   background: #fff;
   box-shadow: inset 0 1px 0 #c9d7df;
   font-size: 1.3rem;
