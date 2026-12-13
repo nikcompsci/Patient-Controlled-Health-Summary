@@ -698,11 +698,8 @@ legend {
   border-right-width: 0;
   border-radius: 10px 0 0 10px;
 }
-/* grey seperation line between buttons */
+/* grey seperation line between Copy Link and Open Link buttons buttons */
 #health-link-actions #open-health-link {
-  /* border-left: 1px solid #c9d7df; */
-  /* border-left: 3px solid #DCF1FC; */
-  /* border-left: 3px solid #FD8A2F; */
   border-left: 3px solid #c9d7df; 
   border-radius: 0 10px 10px 0;
 }
@@ -784,6 +781,9 @@ body:has(#back-to-top) {
   right: calc(1rem + env(safe-area-inset-right, 0px));
   bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   box-shadow: 0 0.25rem 0.75rem rgb(5 20 32 / 35%);
+    box-shadow:
+    0 0 0 2px #fff,
+    0 0.25rem 0.75rem rgb(5 20 32 / 35%);
 }
 #back-to-top:focus-visible {
   outline: 3px solid #fff;
@@ -867,18 +867,16 @@ body:has(#back-to-top) {
   box-shadow: inset 0 1px 0 #c9d7df;
   border-left-width: 1px;
   border-left: 3px solid #c9d7df;
-  
-  /* border-left-color: #c9d7df; */
-  /* border: 3px solid #023F6B; */
+
     border-top: 3px solid #FD8A2F;
 }
 
 
 .nav-back {
-  width: 19rem;
+  width: 17rem;
 }
 .nav-signout {
-  width: 9rem;
+  width: 8rem;
 }
 .nav-health {
   width: 12rem;
@@ -1018,7 +1016,7 @@ body:has(#back-to-top) {
     min-height: 3rem;
     height: auto;
     /* border-top: 1px solid #c9d7df; */
-    border-top: 1px solid #DCF1FC;
+    border-top: 2px solid #DCF1FC;
   }
   .top-nav-link:first-of-type {
     border-left: 0;
