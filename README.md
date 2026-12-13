@@ -19,9 +19,7 @@ Application URL: https://nikcompsci.github.io/Patient-Controlled-Health-Summary/
 
 Repository URL: https://github.com/nikcompsci/Patient-Controlled-Health-Summary
 
-# Launch instructions
-
-**First URL.** Open [https://nikcompsci.github.io/Patient-Controlled-Health-Summary/](https://nikcompsci.github.io/Patient-Controlled-Health-Summary/). That address is `index.html`. The page title is **Sign in to view your health record**.
+# Launch information
 
 **Sandbox.** Public SMART Health IT R4 sandbox. The app selects it. You do not type a server address.
 
@@ -33,9 +31,11 @@ Repository URL: https://github.com/nikcompsci/Patient-Controlled-Health-Summary
 
 There is no client secret.
 
+# Launch instructions
+
+**First URL.** Open [https://nikcompsci.github.io/Patient-Controlled-Health-Summary/](https://nikcompsci.github.io/Patient-Controlled-Health-Summary/). That address is `index.html`. The page title is **Sign in to view your health record**.
+
 ## Two launch paths available to start:
-
-
 
 <p align="center">
   <img src="img/login.png"
@@ -49,7 +49,15 @@ The standard smart launch is the original launch sequence in starter app provide
 
 ### 2. Patient Browser Launch
 
-To be able to test this app, a second launch sequence was created for controlled test conditions (e.g., if there were no patients currently in the standard launch with allergies, allergies could not be tested). Ryan Smith (test patient created for this app) and other SMART Sandbox test patients. 
+To be able to test this app, a second launch sequence was created for controlled test conditions (e.g., if there were no patients currently in the drop-down standard launch with allergies, allergies could not be tested). 
+
+#### Optional Test Patient
+
+The application includes a Test Patient workflow that allows reviewers to browse patients available in the entire SMART Health IT Sandbox.
+
+- Ryan Smith is a synthetic patient created for this project. If Ryan Smith is unavailable due to SMART Sandbox resets, reviewers may use any available SMART Sandbox patient when testing the application.
+
+- If you would like to reset Ryan Smith is in the sandbox, follow the [Test Patient setup instructions](https://github.com/nikcompsci/Patient-Controlled-Health-Summary/tree/main/TestPatient).
 
 ## To Begin
 
@@ -177,39 +185,6 @@ A successful summary generation allows the patient to:
 **Showing information from:**, one card for each selected section, and **Share or download this summary** with **Create health link** and **Create IPS export**.
 
 If the record cannot be loaded, `index.html` stays on **Sign in to view your health record** and says **We could not load your health record. Please sign in again.**
-
-
-
-
-
-
-
-
-
-
-####  Optional Test Patient
-
-- Ryan Smith (test patient created for this app) and other SMART Sandbox test patients. 
-1. Step 1: Open Postman
-
-   - **In your browser (fastest):** Open a new tab and go to https://postman.co, then sign in with a free Postman or Google account.
-   - **On your computer (Desktop App):** Open your Start Menu (Windows) or Applications/Spotlight (Mac) and search for **Postman**. If it isn't installed, download it from https://postman.com.
-     *(Note: Using the Postman Desktop App—or the Postman Desktop Agent if you use the web version—avoids browser CORS restrictions when sending requests to `r4.smarthealthit.org`.)*
-
-   Step 2: Import Your Collection
-
-   1. Once Postman opens, select **Workspaces** -> **My Workspace** from the top navigation bar.
-   2. Click the **Import** button near the top-left corner (next to *New*).
-   3. Paste the raw GitHub URL for your collection file (`ryan-smith-postman-collection.json`):
-      - Build the URL using your repo path: `https://githubusercontent.com` followed by `nikcompsci/Patient-Controlled-Health-Summary/main/TestPatient/ryan-smith-postman-collection.json`.
-
-   Step 3: Run It
-
-   1. Click **Collections** in the left sidebar and open **Load Ryan Smith FHIR R4 Test Patient**.
-   2. Click **Run** (or the **▶** icon) in the top-right corner of the collection view.
-   3. Click the orange **Run Load Ryan Smith FHIR R4 Test Patient** button to upload all 30 files.
-
-   *(Why your current browser tab shows `HTTP 400 Bad Request`: Navigating directly to `https://r4.smarthealthit.org` in a web browser sends a plain `GET` request to the root server without specifying a resource like `/Patient`, which is why the FHIR server returned that `OperationOutcome` message.)*
 
 # Credential Requirements
 
