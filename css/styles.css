@@ -65,13 +65,6 @@ body {
    TYPOGRAPHY
    Headings, paragraphs and links.
    ========================================================================== */
-/* Headings stay in the branding navy. Reading text inherits the near-black page color. */
-h1,
-h2,
-h3,
-h4 {
-  color: #023F6B;
-}
 /* Page title (for example "Name's Health Record Summary"). */
 h1 {
   margin: 0 0 1rem;
@@ -284,7 +277,7 @@ dd {
 .notice-condition {
   border-left-color: #075b8e;
   background: #f7fbfe;
-  color: #053e61;
+  color: #172b3a;
 }
 .notice-medication {
   border-left-color: #2f7d4a;
