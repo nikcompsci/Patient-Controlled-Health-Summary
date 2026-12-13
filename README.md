@@ -35,6 +35,8 @@ There is no client secret.
 
 ## Two launch paths available to start:
 
+
+
 <p align="center">
   <img src="img/login.png"
        alt="Patient-Controlled Health Summary"
