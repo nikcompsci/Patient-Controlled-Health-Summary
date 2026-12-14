@@ -318,7 +318,7 @@ Creates a SMART Health Link containing only the categories visible in the genera
 
 #### 5.1.1. Agree Before Sharing
 
-After clicking Create Health Link, a consent form will prompt up. You must click agree to continue. More details about the consent are found in section **5.3. Consent**.
+After clicking Create Health Link, the consent dialog appears. You must click agree to continue. More details about the consent are found in section **5.3. Consent**.
 
 
 
@@ -367,6 +367,27 @@ The generated SMART Health Link can be shared in several ways.
 - **QR Code** provides an alternative sharing method that can be scanned using a mobile device to open the same SMART Health Link.
 
 All three options access the same shared document. They differ only in how the recipient receives or opens the SMART Health Link.
+
+
+
+<img src="img\Summary Viewer.png" alt="summary share view" style="zoom:100%;" />
+
+
+
+> The screenshot shows the SMART Health Link viewer after the shared document has been opened. The viewer displays the patient-selected information, organized into sections such as Allergies and Reactions, Medications, and Medical Conditions. Information that was not selected by the patient does not appear.
+
+
+
+The shared document can be viewed directly in a web browser by using either the generated SMART Health Link, the Open Link action, or the QR code.
+
+The viewer also provides options to:
+
+- Save the document as a PDF.
+- Save the document as a FHIR document.
+- View the underlying FHIR source.
+- Review the information in an organized, patient-friendly format.
+
+The information displayed in the viewer reflects the selections the patient made when generating the Patient-Controlled Health Summary.
 
 
 
@@ -449,10 +470,6 @@ The generated SMART Health Link expires 30 days after creation. The consent dial
 - View Consent JSON
 
 
-
-```
-
-```
 
 ### Successful Result
 
@@ -550,7 +567,7 @@ The improvements include:
 - Encrypted SMART Health Links.
 - QR-code generation.
 - International Patient Summary export.
-- FHIR Consent resource generation.
+- FHIR Consent resource generation. With tested unavailability upon expiry.
 
 
 
@@ -580,7 +597,7 @@ These features provide a more focused patient experience than simply displaying 
 
 - Separate IPS 2.0.1 export for clinical sharing
 
-- Copy Link | Open link quick actions and QR code that appear on the left if a Patient-Controlled Health Summary is selected and on the right if a IPS Export is selected
+- Copy Link and Open link quick actions and QR code that appear on the left if a Patient-Controlled Health Summary is selected and on the right if a IPS Export is selected
 
 - Share only selected categories in the patient-controlled summary
 
@@ -1163,7 +1180,7 @@ The sharing link must therefore be treated as sensitive information. Anyone who 
 
 Only synthetic patient data should be used for demonstrations and testing.
 
-### Current Limitations
+## Current Limitations
 
 - The application is read-only against the connected FHIR server.
 - It does not update or modify the patient's EHR.
@@ -1174,6 +1191,22 @@ Only synthetic patient data should be used for demonstrations and testing.
 - SMART Health Links depend on external hosting and viewer services.
 - The IPS export has not yet been established as fully profile-validated against the IPS specification.
 - The application currently has limited handling of individual FHIR request failures.
+
+
+
+### SMART Health Link Expiration
+
+SMART Health Links are intentionally time-limited. The application currently sets link expiration to 30 days. After expiration, the shared information is no longer accessible through the SMART Health Link viewer.
+
+
+
+<img src="img/SHL-expired.png" alt="SHL is expired" style="zoom:100%;" />
+
+
+
+> Example of an expired SMART Health Link. The viewer indicates that the shared document is no longer available after the configured expiration period.
+
+
 
 ## Requirement 6: Kill the Clipboard Feature
 
