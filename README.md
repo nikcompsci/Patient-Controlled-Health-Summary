@@ -3,6 +3,9 @@
        alt="Patient-Controlled Health Summary"
        width="100%">
 </p>
+
+
+
 # HealthBoumb™ — My Health Summary 
 
 ## *A Patient-Controlled Health Summary*
@@ -11,17 +14,17 @@
 
 This is a patient-facing SMART on FHIR app. A patient signs in, chooses which parts of the record to see, and can share that selection with a link or QR code. By showing the minimum information necessary, the user can quickly and easily retrieve, view and share information. With a goal of minimum cognitive load, user experience is prioritized so that patients can drill down to view and send exactly what information they need right at the moment they need it.
 
-# Credential Requirements
+## Credential Requirements
 
 Documentation beyond the requirements:  [click here](https://github.com/nikcompsci/Patient-Controlled-Health-Summary/blob/main/Documentation/Documentation.md).
 
-# Application Links
+## Application Links
 
 Application URL: https://nikcompsci.github.io/Patient-Controlled-Health-Summary/
 
 Repository URL: https://github.com/nikcompsci/Patient-Controlled-Health-Summary
 
-# Launch information
+## Launch information
 
 **Sandbox.** Public SMART Health IT R4 sandbox. The app selects it. You do not type a server address.
 
@@ -46,6 +49,7 @@ Choose **Sign In** for the dropdown SMART sandbox login, or **Test Patient** to 
        alt="Patient-Controlled Health Summary"
        width="100%">
 </p>
+> Two launch options
 
 ### 1. Standard SMART Launch
 
@@ -95,6 +99,8 @@ The app retrieves the record once at the beginning of the browser session and re
        alt="Patient-Controlled Health Summary"
        width="100%">
 </p>
+
+
 > The screenshot shows Allergies and Reactions, Medications (Hide Stopped Medications) and Medical Conditions (Hide Inactive Conditions and Hide Resolved Conditions) selected.
 
 #### Selection Categories	
@@ -121,34 +127,69 @@ The app retrieves the record once at the beginning of the browser session and re
 
 ### 4.2. Click Generate Summary
 
-2. The page stays on `choice.html`, and **Choose a timeframe** opens.
+The page stays on `choice.html`, and **Choose a timeframe** opens.
 
-   
+![timeframeSelection](C:\Projects\Patient-Controlled-Health-Summary\img\timeframeSelection.png)
 
-3. **All time** is auto selected. Date selections also include **Last 1 year**, **Last 5 years**, or **Since selected date** (user can choose how far back in time they want their summary to include). After the selection is made, click **Continue** (or **Cancel**).
 
-- Allergies, if selected, cannot be sorted by date selection. For patient safety, once an allergy is recorded, it will not be filtered out.
-- Current medical conditions, if selected,  will be included in every summary, even if they started before this timeframe.
-- Current medications, if selected will be included in every summary, even if they started before this timeframe.
 
-4. **Continue** leaves `choice.html` and opens `index.html`, which displays the summary.
+> The screenshot displays the "Choose a timeframe" popup module. The date selected in the screenshot is November 1, 2009. Notice is given to user about selections that cannot be filtered out by time. See Category Selections below for more information.
+
+### Date selections include: 
+
+- **Last 1 year**
+- **Last 5 years**
+- **All time** (auto selected).  
+- **Since selected date** (user can choose how far back in time they want their summary to include). 
+
+### Category Notices
+
+Constraints on timeframe filtering are provided to users. The following notes are provided only when their respective categories are selected:
+
+##### Allergies and Reactions:
+
+ ❗Allergies and Reactions: for patient safety, allergies and reactions are always included regardless of timeframe.
+
+##### Medications:
+
+📌 Medications: for patient safety, current medications are always included regardless of timeframe.
+
+##### Medical Conditions:
+
+📌 Medical Conditions: for patient safety, current medical conditions are always included regardless of timeframe. 
+
+### 4.3. Continue to Summary
+
+After the timeframe selection is made, click **Continue** (or **Cancel**).
+
+<img src="img\timeframeContinurCancel.png" alt="timeframeContinurCancel" style="zoom:60%;" />
+
+> Choose continue to view the selected summary or cancel to go back to the category selection.
+
+## 5. Patient-Controlled Healthcare Summary
+
+**Continue** leaves `choice.html` and opens `index.html`, which displays the summary.
+
+![summary](img\summary.png)
+
+
+
+> Example Patient-Controlled Healthcare Summary interface.
+
+The summary displays **name**, **date of birth** and **age** on the top line. The timeframe selected on the next line, and feedback to show the user what historical information is "**Hidden from this summary**".
+
+
+
+
 
 - The top of the page shows patient’s name, date of birth, and age.
-
 - The summary shows the selected timeframe used to generate the summary.
-
 - The summary displays historical medication or historical medical conditions the user chose to hide from the summary.
-
 - Each selected category is displayed in its own summary card.
-
 - Information is presented in a compact patient-friendly format using plain-language labels and dates.
-
 - Categories with no matching data display a clear message instead of leaving the section blank.
-
 - Data is displayed from information previously retrieved during the SMART session; additional FHIR requests are not made when the summary is regenerated.
-
 - The Back to Summary Choices button returns the patient to `choice.html` where different selections can be made using the same retrieved session data.
-
 - The Sign Out button clears the browser session and returns the patient to the launch page.
 
 ### Share or Download This Summary
