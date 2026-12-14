@@ -157,7 +157,11 @@ Constraints on timeframe filtering are provided to users. The following notes ar
 
 After the timeframe selection is made, click **Continue** (or **Cancel**).
 
-<img src="img\timeframeContinurCancel.png" alt="timeframeContinurCancel" style="zoom:60%;"/>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/nikcompsci/Patient-Controlled-Health-Summary/main/img/timeframeContinurCancel.png"
+       alt="Patient-Controlled Health Summary"
+       width="65%">
+</p>
 
 > Choose continue to view the selected summary or cancel to go back to the category selection.
 
@@ -171,21 +175,34 @@ After the timeframe selection is made, click **Continue** (or **Cancel**).
 
 > Example Patient-Controlled Healthcare Summary interface.
 
-The summary displays **name**, **date of birth** and **age** on the top line. The timeframe selected on the next line, and feedback to show the user what historical information is "**Hidden from this summary**".
 
 
+### Displayed on the Patient-Controlled Healthcare Summary:
 
-
-
-- The top of the page shows patient’s name, date of birth, and age.
-- The summary shows the selected timeframe used to generate the summary.
-- The summary displays historical medication or historical medical conditions the user chose to hide from the summary.
+- The top of the page shows patient’s **name, date of birth,** and **age**.
+- The summary shows the **selected timeframe** used to generate the summary.
+-  **Hidden from this summary**: contains **historical medication** or **historical medical conditions** the user chose to hide from the summary.
 - Each selected category is displayed in its own summary card.
-- Information is presented in a compact patient-friendly format using plain-language labels and dates.
+- Information is presented in a readable format using plain-language labels and dates.
 - Categories with no matching data display a clear message instead of leaving the section blank.
 - Data is displayed from information previously retrieved during the SMART session; additional FHIR requests are not made when the summary is regenerated.
 - The Back to Summary Choices button returns the patient to `choice.html` where different selections can be made using the same retrieved session data.
+- Upon return to`choice.html`  the  last choice of categories and timeframe is preserved reflecting the user's last summary.
 - The Sign Out button clears the browser session and returns the patient to the launch page.
+
+### Scrolling Through Large Summaries
+
+To improve user experience, a floating Back to Top button appears on lengthy summaries.
+
+
+
+![back-to-top](img\back-to-top.png)
+
+
+
+> The Back to top button appears as users scroll long summaries.
+
+
 
 ### Share or Download This Summary
 
