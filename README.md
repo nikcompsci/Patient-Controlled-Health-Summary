@@ -12,7 +12,7 @@
 
 > *A Nicole Boumans creation*
 
-This is a patient-facing SMART on FHIR app. A patient signs in, chooses which parts of the record to see, and can share that selection with a link or QR code. By showing the minimum information necessary, the user can quickly and easily retrieve, view and share information. With a goal of minimum cognitive load, user experience is prioritized so that patients can drill down to view and send exactly what information they need right at the moment they need it.
+This is a patient-facing SMART on FHIR app. A patient signs in, chooses which parts of the record to see, and can share that selection with a link or QR code. By showing the minimum information necessary, the user can quickly and easily retrieve, view and share information. With a goal of minimum cognitive load, user experience is prioritized to be intuitive so that patients can drill down to retrieve, view and send exactly what information they need right at the moment they need it.
 
 ## Credential Requirements
 
@@ -44,12 +44,9 @@ Choose **Sign In** for the dropdown SMART sandbox login, or **Test Patient** to 
 
 ## Two launch paths available to start:
 
-<p align="center">
-  <img src="img/login.png"
-       alt="Patient-Controlled Health Summary"
-       width="100%">
-</p>
-> Two launch options
+<img src="img\login.png" alt="login" style="zoom:100%;" />
+
+> Two launch options are shown in the screenshot.
 
 ### 1. Standard SMART Launch
 
@@ -78,7 +75,7 @@ On `index.html`  (the page that opens when you push the main link), you are give
 | **How you choose the patient** | Pick a patient from the SMART Health IT sandbox dropdown. | Choose **Browse patients**. The SMART Patient Browser pop-up window appears and lists the patients in the sandbox. Select a patient, click **Select** and **OK**. |
 
 
-## 3. The launch sequence becomes identical:
+## The launch sequence becomes identical:
 
 **SMART authorization**: the user must approve the requested read access to continue.
 
@@ -86,11 +83,11 @@ On `index.html`  (the page that opens when you push the main link), you are give
 
 The app retrieves the record once at the beginning of the browser session and reuses the retrieved information when generating additional summaries during that session.
 
-## 4. Successful Launch: shared steps after authorization
+## Successful Launch: shared steps after authorization
 
 - `index.html` reads the record once. On a new visit it then opens `choice.html`.
 
-### 4.1. Choice of Categories:
+### Choice of Categories:
 
 - On `choice.html`, select one or more sections. Medication and condition choices can also hide historical statuses. 
 
@@ -99,9 +96,7 @@ The app retrieves the record once at the beginning of the browser session and re
        alt="Patient-Controlled Health Summary"
        width="100%">
 </p>
-
-
-> The screenshot shows Allergies and Reactions, Medications (Hide Stopped Medications) and Medical Conditions (Hide Inactive Conditions and Hide Resolved Conditions) selected.
+> The screenshot shows an example of category selection: Allergies and Reactions, Medications (Hide Stopped Medications) and Medical Conditions (Hide Inactive Conditions and Hide Resolved Conditions) selected.
 
 #### Selection Categories	
 
@@ -125,11 +120,11 @@ The app retrieves the record once at the beginning of the browser session and re
 
 - Tests and Procedures
 
-### 4.2. Click Generate Summary
+### Click Generate Summary
 
 The page stays on `choice.html`, and **Choose a timeframe** opens.
 
-![timeframeSelection](C:\Projects\Patient-Controlled-Health-Summary\img\timeframeSelection.png)
+<img src="img\timeframeSelection.png" alt="timeframe secection" style="zoom:100%;" />
 
 
 
@@ -146,33 +141,33 @@ The page stays on `choice.html`, and **Choose a timeframe** opens.
 
 Constraints on timeframe filtering are provided to users. The following notes are provided only when their respective categories are selected:
 
-##### Allergies and Reactions:
+**Allergies and Reactions:**
 
  ❗Allergies and Reactions: for patient safety, allergies and reactions are always included regardless of timeframe.
 
-##### Medications:
+**Medications:**
 
 📌 Medications: for patient safety, current medications are always included regardless of timeframe.
 
-##### Medical Conditions:
+**Medical Conditions:**
 
 📌 Medical Conditions: for patient safety, current medical conditions are always included regardless of timeframe. 
 
-### 4.3. Continue to Summary
+### Continue to Patient-Controlled Healthcare Summary
 
 After the timeframe selection is made, click **Continue** (or **Cancel**).
 
-<img src="img\timeframeContinurCancel.png" alt="timeframeContinurCancel" style="zoom:60%;" />
+<img src="img\timeframeContinurCancel.png" alt="timeframeContinurCancel" style="zoom:60%;"/>
 
 > Choose continue to view the selected summary or cancel to go back to the category selection.
 
-## 5. Patient-Controlled Healthcare Summary
+
+
+## Patient-Controlled Healthcare Summary
 
 **Continue** leaves `choice.html` and opens `index.html`, which displays the summary.
 
-![summary](img\summary.png)
-
-
+<img src="img\summary.png" alt="summary" style="zoom:100%;" />
 
 > Example Patient-Controlled Healthcare Summary interface.
 
