@@ -35,6 +35,8 @@ There is no client secret.
 
 **First URL.** Open [https://nikcompsci.github.io/Patient-Controlled-Health-Summary/](https://nikcompsci.github.io/Patient-Controlled-Health-Summary/). That address is `index.html`. The page title is **Sign in to view your health record**.
 
+Choose **Sign In** for the dropdown SMART sandbox login, or **Test Patient** to search the sandbox and     select a patient.
+
 ## Two launch paths available to start:
 
 <p align="center">
@@ -61,7 +63,7 @@ The application includes a Test Patient workflow that allows reviewers to browse
 
 ## To Begin
 
-On `index.html`  you are given choice of (the page that opens when you push the main link), choose one button. After SMART authorization, both paths use the same pages.
+On `index.html`  (the page that opens when you push the main link), you are given choice of  two buttons. After SMART authorization, both paths use the same pages.
 
 | | Standard SMART Launch | Patient Browser Launch |
 | --- | --- | --- |
@@ -76,21 +78,24 @@ On `index.html`  you are given choice of (the page that opens when you push the 
 
 **Successful Launch**: default index.html; logic programmed to be on choice.html if a selection is to be made or index.html if the user selects to view the summary.
 
+The app retrieves the record once at the beginning of the browser session and reuses the retrieved information when generating additional summaries during that session.
+
 ## 4. Successful Launch: shared steps after authorization
 
 - `index.html` reads the record once. On a new visit it then opens `choice.html`.
 
 ### 4.1. Choice of Categories:
 
-- On `choice.html`, select one or more sections. Medication and condition choices can also hide historical statuses. Choose
+- On `choice.html`, select one or more sections. Medication and condition choices can also hide historical statuses. 
 
 <p align="center">
   <img src="img/SelectCategorieschoice.html.png"
        alt="Patient-Controlled Health Summary"
        width="100%">
 </p>
+> The screenshot shows Medications and Medical Conditions selected.
 
-#### Example Selection	
+#### Selection Categories	
 
 - Allergies and Reactions
 
@@ -584,6 +589,46 @@ No entries found.
 
 This message means that no entries were available in the retrieved search results. It should not be interpreted as proof that a patient has never had the condition, allergy, medication, or procedure.
 
+### Patient-Friendly Labels
+
+The application translates technical FHIR resource names and status values into more understandable language for patients.
+
+Examples include:
+
+| FHIR Resource / Status | Displayed to Patient |
+
+|-----------------------|----------------------|
+
+| AllergyIntolerance | Allergies and Reactions |
+
+| MedicationRequest | Medications |
+
+| Condition | Medical Conditions |
+
+| Observation | Labs and Health Measurements |
+
+| Immunization | Immunizations |
+
+| Procedure | Tests and Procedures |
+
+| active medication | Current |
+
+| active condition | Current |
+
+| recurrence condition | Current |
+
+| relapse condition | Current |
+
+| stopped medication | Stopped |
+
+| completed medication | Completed |
+
+| resolved condition | Resolved |
+
+| remission condition | Remission |
+
+The goal is to reduce technical terminology and present information using language that is easier for patients to understand.
+
 ### Data Limitations
 
 The information displayed depends on what is available from the connected FHIR server.
@@ -735,52 +780,7 @@ The sharing workflow depends on external hosting and viewer services. The IPS do
 
 The feature reduces the need for patients to repeatedly locate and manually enter selected health information when sharing it with another person or healthcare organization.
 
-## Project Structure
-
-```
-Patient-Controlled-Health-Summary/
-│
-├── Consent/
-│   └── Patient_Sharing_Consent.pdf
-│
-├── TestPatient/
-│   ├── Windows/
-│   ├── macOS-Linux/
-│   └── resources/
-│
-├── css/
-│   └── styles.css
-│
-├── img/
-│
-├── js/
-│   └── app.js
-│
-├── .gitattributes
-├── .gitignore
-├── .nojekyll
-├── README.md
-├── choice.html
-├── health.html
-├── index.html
-├── launch-patient-browser.html
-└── launch.html
-```
-
-### Main Application Files
-
-| File                                  | Purpose                                                      |
-| ------------------------------------- | ------------------------------------------------------------ |
-| `index.html`                          | Displays the patient summary and sharing features            |
-| `choice.html`                         | Allows patients to select health categories and filters      |
-| `launch.html`                         | Starts standard SMART authorization                          |
-| `launch-patient-browser.html`         | Allows patients to be selected through the SMART Patient Browser |
-| `js/app.js`                           | Handles FHIR retrieval, summary generation, filtering, and sharing |
-| `css/styles.css`                      | Application styling and responsive layout                    |
-| `health.html`                         | Static-hosting health check page                             |
-| `Consent/Patient_Sharing_Consent.pdf` | Patient sharing agreement                                    |
-
-## Technologies Used
+### Technologies Used
 
 - HTML5
 - CSS3
@@ -791,10 +791,6 @@ Patient-Controlled-Health-Summary/
 - jose 4.15.5
 - QRCode.js
 - GitHub Pages
-
-
-
-
 
 ## Problem statement
 
@@ -814,18 +810,26 @@ Most patient portals are designed around displaying everything. This application
 
 ## Application Purpose
 
+The application intentionally favors minimum necessary disclosure and patient control over sharing the entire health record.
+
+### Patient Controlled Health Summary
+
 The Patient-Controlled Health Summary is designed to allow patients to create focused summaries from their health record and share only the information necessary for a specific use case.
 
 Examples:
 
 - Food allergies shared with a caterer
 - Current medications shared with a provider
-- Current conditions shared during a medical visit
+-  Current conditions shared during a medical visit
 - Time-limited historical information for a specific purpose
 
-The application intentionally favors minimum necessary disclosure and patient control over sharing the entire health record.
+### International Patient Summary (IPS) 
 
-**Simple Core Philosophy:**
+In addition to the Patient-Controlled Health Summary workflow, the application also supports creation of an International Patient Summary (IPS) export. 
+
+The Patient-Controlled Health Summary is intended for patient-selected sharing, while the IPS export provides a more structured healthcare-oriented summary that can be shared with another provider, healthcare organization, or used while traveling locally or internationally.
+
+## **Simple Core Philosophy:**
 
 - View only the information relevant to the current task.
 - Reduce cognitive load and unnecessary scrolling.
@@ -834,6 +838,7 @@ The application intentionally favors minimum necessary disclosure and patient co
 - Allow patients to change their minds and explore different views during the same session.
 - Support focused summaries instead of overwhelming data dumps.
 - Give patients more control over what they view and what they share.
+- Support both patient-directed sharing and structured healthcare-oriented sharing through IPS export.
 
 ## Solution
 
@@ -855,108 +860,14 @@ Patients can generate a SMART Health Link and QR code in either of two ways. The
 - QR code generation from patient-selected data
 - Separate IPS 2.0.1 export for clinical sharing
 - Share only selected categories in the patient-controlled summary
-- Agreement dialog before either share is created
-- FHIR R4 Consent resource included in the shared file
-- Optional View Consent JSON control for review
-- SMART Health Links expire 30 days after the agreement is opened
+- FHIR R4 Consent resource included in the shared file 
+  - FHIR consent mechanism built in
+  -  Agreement to consent dialog before either share is created
+  -  Option to open the consent documentation in a new browser window
+  - Optional View Consent JSON control for review
+  - SMART Health Links expire 30 days after the agreement is opened
 - Automatic navigation to newly generated sharing controls after successful link creation
-- Back to Top navigation button for efficient movement through lengthy patient summaries and sharing results
-
-## Architecture
-
-```text
-index.html
-    (signed-out home: Sign In or Test Patient)
-    ↓
-Sign In → launch.html → SMART authorization
-    or
-Test Patient → launch-patient-browser.html → choose a patient → SMART authorization
-    ↓
-index.html
-    (read Patient and the supported FHIR resources once; cache them for this session)
-    ↓
-choice.html
-    (select sections, status filters, and a timeframe; save those choices in sessionStorage)
-    ↓
-index.html
-    (display the selected summary from the cached dataset)
-    ↓
-Agreement dialog
-    (read the consent PDF; Continue only after I agree; Cancel creates nothing)
-    ↓
-Patient-Controlled Health Summary          IPS export (IPS 2.0.1)
-(selected sections only)                   (required sections always present)
-    ↓                                      ↓
-Add the FHIR R4 Consent resource, encrypt the chosen document, and host it
-    ↓
-Show one SMART Health Link and QR code
-(the link expires 30 days after the agreement dialog was opened)
-```
-
-A later visit in the same session skips the FHIR read. If choices are already saved, index.html shows the summary. If they are not, it goes to choice.html.
-
-## FHIR resources used
-
-- Patient
-- AllergyIntolerance
-- MedicationRequest
-- Condition
-- Observation
-- Immunization
-- Procedure
-
-FHIR search responses are Bundles. The app reads `Bundle.entry[].resource` and safely treats missing entries as an empty list. A selected section without entries displays “No entries found.”
-
-Generated in the browser, not retrieved:
-
-- Consent
-
-Consent is not retrieved from the server. After the patient agrees, the app builds one FHIR R4 Consent resource in the browser and places it in the document being shared. That resource records the selected categories. It is not requested with a Consent scope, and it is not written back to the EHR.
-
-## Technologies
-
-- SMART on FHIR
-- HL7 FHIR R4
-- JavaScript, HTML, and CSS
-- SMART on FHIR JavaScript client, [fhirclient 3.0.1](https://www.npmjs.com/package/fhirclient)
-- GitHub Pages
-
-## Screenshots
-
-Add project screenshots here when available:
-
-- signed-out-home.png — Sign In and Test Patient
-- choose-a-patient.png — Test Patient search
-- summary-choices.png — sections and status filters
-- timeframe.png — timeframe choices
-- generated-summary.png — the summary
-- consent-dialog.png — the agreement, expiration date, and I agree
-- health-link-expires.png — the link with its expiration message
-
-## How to use
-
-1. Open [https://nikcompsci.github.io/Patient-Controlled-Health-Summary/](https://nikcompsci.github.io/Patient-Controlled-Health-Summary/).
-2. Choose **Sign In** for the SMART sandbox login, or **Test Patient** to search the sandbox and select a patient.
-3. Approve access. The app reads the record once for this visit.
-4. Select the sections you want, any status filters, and a timeframe.
-5. Your summary shows only those choices.
-6. Choose **Back to Summary Choices** to change the sections, filters, or timeframe. This process can be repeated as often as desired.
-## To share the summary
-choose **Create health link** for the sections on screen, or **Create IPS export** for an International Patient Summary. Read the agreement. The dialog shows the date and time the link will expire. Check **I agree**, then choose **Continue**. **Cancel** returns to the summary and does not create a link. 
-
-After the link is created, the page automatically scrolls to the sharing controls so the QR code, Copy Link, and Open Link options are immediately visible.
-
-The success message repeats the expiration date. The choice you clicked is outlined in blue. **View Consent JSON** stays hidden until you ask to see the Consent resource.
-
-## SMART scopes required
-
-The authorization request keeps the original scopes and adds read access for every supported resource:
-
-```text
-launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/MedicationRequest.read patient/Condition.read patient/Observation.read patient/Immunization.read patient/Procedure.read
-```
-
-Each `patient/<Resource>.read` scope permits patient-scoped read access to that resource type. The app does not create or update FHIR resources.
+- Floating Back to Top navigation button for efficient movement through lengthy patient summaries and sharing results
 
 ## Acknowledgements
 
