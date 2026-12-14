@@ -14,6 +14,10 @@
 
 This is a patient-facing SMART on FHIR app. A patient signs in, chooses which parts of the record to see, and can share that selection with a link or QR code. By showing the minimum information necessary, the user can quickly and easily retrieve, view and share information. With a goal of minimum cognitive load, user experience is prioritized to be intuitive so that patients can drill down to retrieve, view and send exactly what information they need right at the moment they need it.
 
+[TOC]
+
+
+
 ## Credential Requirements
 
 Documentation beyond the requirements:  [click here](https://github.com/nikcompsci/Patient-Controlled-Health-Summary/blob/main/Documentation/Documentation.md).
@@ -64,7 +68,9 @@ The application includes a Test Patient workflow that allows reviewers to browse
 
 - If you would like to reset Ryan Smith is in the sandbox, follow the [Test Patient setup instructions](https://github.com/nikcompsci/Patient-Controlled-Health-Summary/tree/main/TestPatient).
 
-## To Begin
+
+
+## 1. To Begin
 
 On `index.html`  (the page that opens when you push the main link), you are given choice of  two buttons. After SMART authorization, both paths use the same pages.
 
@@ -75,7 +81,8 @@ On `index.html`  (the page that opens when you push the main link), you are give
 | **How you choose the patient** | Pick a patient from the SMART Health IT sandbox dropdown. | Choose **Browse patients**. The SMART Patient Browser pop-up window appears and lists the patients in the sandbox. Select a patient, click **Select** and **OK**. |
 
 
-## The launch sequence becomes identical:
+
+### 1.1. The launch sequence becomes identical:
 
 **SMART authorization**: the user must approve the requested read access to continue.
 
@@ -83,11 +90,15 @@ On `index.html`  (the page that opens when you push the main link), you are give
 
 The app retrieves the record once at the beginning of the browser session and reuses the retrieved information when generating additional summaries during that session.
 
-## Successful Launch: shared steps after authorization
+
+
+## 2. Successful Launch: shared steps after authorization
 
 - `index.html` reads the record once. On a new visit it then opens `choice.html`.
 
-### Choice of Categories:
+
+
+### 2.1. Choice of Categories:
 
 - On `choice.html`, select one or more sections. Medication and condition choices can also hide historical statuses. 
 
@@ -96,9 +107,13 @@ The app retrieves the record once at the beginning of the browser session and re
        alt="Patient-Controlled Health Summary"
        width="100%">
 </p>
+
+
 > The screenshot shows an example of category selection: Allergies and Reactions, Medications (Hide Stopped Medications) and Medical Conditions (Hide Inactive Conditions and Hide Resolved Conditions) selected.
 
-#### Selection Categories	
+
+
+### 2.2. Selection Categories	
 
 - Allergies and Reactions
 
@@ -120,7 +135,9 @@ The app retrieves the record once at the beginning of the browser session and re
 
 - Tests and Procedures
 
-### Click Generate Summary
+
+
+## 3. Click Generate Summary
 
 The page stays on `choice.html`, and **Choose a timeframe** opens.
 
@@ -130,14 +147,18 @@ The page stays on `choice.html`, and **Choose a timeframe** opens.
 
 > The screenshot displays the "Choose a timeframe" popup module. The date selected in the screenshot is November 1, 2009. Notice is given to user about selections that cannot be filtered out by time. See Category Selections below for more information.
 
-### Date selections include: 
+
+
+### 3.1. Date selections include: 
 
 - **Last 1 year**
 - **Last 5 years**
 - **All time** (auto selected).  
 - **Since selected date** (user can choose how far back in time they want their summary to include). 
 
-### Category Notices
+
+
+### 3.2. Category Notices
 
 Constraints on timeframe filtering are provided to users. The following notes are provided only when their respective categories are selected:
 
@@ -153,7 +174,9 @@ Constraints on timeframe filtering are provided to users. The following notes ar
 
 📌 Medical Conditions: for patient safety, current medical conditions are always included regardless of timeframe. 
 
-### Continue to Patient-Controlled Healthcare Summary
+
+
+### 3.3. Continue to Patient-Controlled Healthcare Summary
 
 After the timeframe selection is made, click **Continue** (or **Cancel**).
 
@@ -167,7 +190,7 @@ After the timeframe selection is made, click **Continue** (or **Cancel**).
 
 
 
-## Patient-Controlled Healthcare Summary
+## 4. Patient-Controlled Healthcare Summary
 
 **Continue** leaves `choice.html` and opens `index.html`, which displays the summary.
 
@@ -179,20 +202,31 @@ After the timeframe selection is made, click **Continue** (or **Cancel**).
 
 
 
-### Displayed on the Patient-Controlled Healthcare Summary:
+### 4.1. Displayed on the Patient-Controlled Healthcare Summary:
 
 - The top of the page shows patient’s **name, date of birth,** and **age**.
-- The summary shows the **selected timeframe** used to generate the summary.
--  **Hidden from this summary**: contains **historical medication** or **historical medical conditions** the user chose to hide from the summary.
-- Each selected category is displayed in its own summary card.
-- Information is presented in a readable format using plain-language labels and dates.
-- Categories with no matching data display a clear message instead of leaving the section blank.
-- Data is displayed from information previously retrieved during the SMART session; additional FHIR requests are not made when the summary is regenerated.
-- The Back to Summary Choices button returns the patient to `choice.html` where different selections can be made using the same retrieved session data.
-- Upon return to`choice.html`  the  last choice of categories and timeframe is preserved reflecting the user's last summary.
-- The Sign Out button clears the browser session and returns the patient to the launch page.
 
-### Scrolling Through Large Summaries
+- The summary shows the **selected timeframe** used to generate the summary.
+
+- **Hidden from this summary**: contains **historical medication** or **historical medical conditions** the user chose to hide from the summary.
+
+- Each selected category is displayed in its own summary card.
+
+- Information is presented in a readable format using plain-language labels and dates.
+
+- Categories with no matching data display a clear message instead of leaving the section blank.
+
+- Data is displayed from information previously retrieved during the SMART session; additional FHIR requests are not made when the summary is regenerated.
+
+- The **Back to Summary Choices** button returns the patient to `choice.html` where different selections can be made using the same retrieved session data.
+
+- Upon return to`choice.html`  the  last choice of categories and timeframe is preserved reflecting the user's last summary.
+
+- The **Sign Out** button clears the browser session and returns the patient to the launch page.
+
+  
+
+### 4.2. Scrolling Through Large Summaries
 
 To improve user experience, a floating Back to Top button appears on lengthy summaries.
 
@@ -204,27 +238,120 @@ To improve user experience, a floating Back to Top button appears on lengthy sum
 
 
 
-### Share or Download This Summary
+## 5. Share or Download This Summary
 
-The bottom of `index.html` contains sharing options.
+The bottom of `index.html` contains two sharing options.
 
-- **Patient-Controlled Health Summary** creates a SMART Health Link containing only the categories visible in the summary.
-  
-- **IPS Export** creates an International Patient Summary (IPS) document using the selected information while preserving required IPS section behavior.
-  
-- Both sharing options require the patient to review and agree to the consent dialog before a link is generated.
-  
-- The generated sharing link expires after 30 days.
-  
-- The summary can be shared using:
-  
+
+
+### 5.1. Patient-Controlled Health Summary
+
+Creates a SMART Health Link containing only the categories visible in the generated summary. The resulting document follows the patient's selections exactly and shares only the information shown on screen.
+
+
+
+<img src="img\summanyToolTip.png" alt="Summary with tool tip" style="zoom:100%;" />
+
+> The screenshot shows Patient-Controlled Health Summary mouse over tool tip "Informal patient chosen summary".
+
+
+
+#### 5.1.1. Agree Before Sharing
+
+After clicking Create Health Link, a consent form will prompt up. You must click agree to continue. More details about the consent are found in section **5.3. Consent**.
+
+### 5.2. Sharing Patient-Controlled Health Summary
+
+
+
+
+
+The reviewer may also choose **View Consent JSON** to inspect the FHIR Consent resource included in the shared document.
+
+## 5.2. IPS Export
+
+Creates an International Patient Summary (IPS 2.0.1). Unlike the Patient-Controlled Health Summary, the IPS follows IPS document requirements and preserves required sections even when information is not shared.
+
+The IPS export can indicate:
+
+- Information withheld by the patient.
+- Information unavailable in the retrieved record.
+- Historical information intentionally excluded from sharing.
+
+The IPS implementation includes the sections supported by the application's available FHIR resources.
+
+
+
+#### 5.2.1. IPS Sections
+
+**Required sections supported by this application:**
+
+- Problem List
+
+- Allergies and Intolerances
+
+- Medication Summary
+
+**Recommended sections supported in this app when information is available and selected:**
+
+- Immunizations
+
+- Diagnostic Results
+
+- Vital Signs
+
+- History of Procedures
+
+- History of Past Problems
+
+The application does not currently implement the IPS Medical Devices section because medical device information is not retrieved by the application and the Device resource is not part of the supported resource set.
+
+
+
+### 5.3. Consent 
+
+Both sharing workflows require the patient to review the sharing agreement and select **I agree** before a link can be created.
+
+
+
+<img src="img\AgreeConsent.png" alt="Consent form click agree to continue" style="zoom:100%;" />
+
+
+
+> The screenshot shows the consent review screen. Patients can read the agreement, open it in a separate browser tab, review the link expiration date, select **I agree**, and choose **Continue** to create a SMART Health Link or IPS export.
+
+
+
+The consent dialog appears after either **Create health link** or **Create IPS export** is selected.
+
+**The dialog contains:**
+
+- The Patient-Controlled Health Summary Consent document.
+- A link labeled **Open the agreement in a new tab**.
+- An **I agree** checkbox.
+- The expiration date and time for the generated SMART Health Link.
+- **Continue** and **Cancel** actions.
+
+The patient must select **I agree** before **Continue** can complete the sharing workflow.
+
+Selecting **Cancel** closes the dialog without creating a SMART Health Link, QR code, IPS export, or FHIR Consent resource.
+
+The generated SMART Health Link expires 30 days after creation. The consent dialog displays the exact expiration date and time for the share.
+
+**After a successful share, the application displays:**
+
 - SMART Health Link
-  
 - QR code
-  
 - Copy Link
-  
 - Open Link
+- View Consent JSON
+
+
+
+```
+
+```
+
 ### Successful Result
 
 A successful summary generation allows the patient to:
@@ -324,6 +451,76 @@ The improvements include:
 - FHIR Consent resource generation.
 
 These features provide a more focused patient experience than simply displaying an entire FHIR record.
+
+## Features
+
+- SMART on FHIR patient authentication
+
+- Patient-controlled summaries with selectable sections and ability to select to omit certain historical data.
+
+- One initial read of each supported resource per browser session allows for multiple summaries from the same retrieved dataset
+
+- Responsive, semantic HTML with keyboard-accessible controls
+
+- Read-only FHIR access
+
+- Timeframe filtering with patient-controlled historical exclusions
+
+- Graceful handling of empty and partially populated resources
+
+- Patient-controlled SMART Health Links
+
+- QR code generation from patient-selected data
+
+- Separate IPS 2.0.1 export for clinical sharing
+
+- Copy Link | Open link quick actions and QR code that appear on the left if a Patient-Controlled Health Summary is selected and on the right if a IPS Export is selected
+
+- Share only selected categories in the patient-controlled summary
+
+- FHIR R4 Consent resource included in the shared file 
+
+  - FHIR consent mechanism built in
+
+  - Agreement to consent dialog before either share is created
+
+  - Option to open the consent documentation in a new browser window
+
+  - Optional View Consent JSON control for review
+
+  - SMART Health Links expire 30 days after the agreement is opened
+
+    Both sharing workflows require the patient to review the sharing agreement and select **I agree** before a link can be created.
+
+    The consent dialog appears after either **Create health link** or **Create IPS export** is selected.
+
+    The dialog contains:
+
+    - The Patient-Controlled Health Summary Consent document.
+    - A link labeled **Open the agreement in a new tab**.
+    - An **I agree** checkbox.
+    - The expiration date and time for the generated SMART Health Link.
+    - **Continue** and **Cancel** actions.
+
+    The patient must select **I agree** before **Continue** can complete the sharing workflow.
+
+    Selecting **Cancel** closes the dialog without creating a SMART Health Link, QR code, IPS export, or FHIR Consent resource.
+
+    The generated SMART Health Link expires 30 days after creation. The consent dialog displays the exact expiration date and time for the share.
+
+    After a successful share, the application displays:
+
+    - SMART Health Link
+    - QR code
+    - Copy Link
+    - Open Link
+    - View Consent JSON
+
+- Automatic navigation to newly generated sharing controls after successful link creation
+
+- Floating Back to Top navigation button for efficient movement through lengthy patient summaries and sharing results
+
+- Context-sensitive tooltips designed to reduce cognitive load by providing just-in-time explanations of launch options, sharing workflows, and sharing methods. Tooltip guidance throughout the application, including Sign In, Test Patient, Patient-Controlled Health Summary, and IPS Export workflows, helping users understand available options without additional documentation.
 
 ## Requirement 2: FHIR Data Retrieval and Use
 
@@ -632,30 +829,33 @@ Examples include:
 | FHIR Resource / Status | Displayed to Patient |
 |-----------------------|----------------------|
 | AllergyIntolerance | Allergies and Reactions |
-| MedicationRequest | Medications ||
+| MedicationRequest | Medications |
 | Condition | Medical Conditions |
-| Observation | Labs and Health Measurements ||
+| Observation | Labs and Health Measurements |
 | Immunization | Immunizations |
-| Procedure | Tests and Procedures ||
+| Procedure | Tests and Procedures |
 | active medication | Current |
-| active condition | Current ||
+| active condition | Current |
 | recurrence condition | Current |
-| relapse condition | Current ||
+| relapse condition | Current |
 | stopped medication | Stopped |
-| completed medication | Completed ||
+| completed medication | Completed |
 | resolved condition | Resolved |
-| remission condition | Remission ||
+| remission condition | Remission |
 
 The goal is to reduce technical terminology and present information using language that is easier for patients to understand.
 
-### Missing Information
 
-#### Patient-Controlled Health Summary
+
+## Patient-Controlled Health Summary
+
+Creates a SMART Health Link containing only the categories visible in the generated summary. The resulting document follows the patient's selections exactly and shares only the information shown on screen.
 
 The Patient-Controlled Health Summary is an informal patient summary . The Create Health Link button follows the patient's selections exactly. Only the categories chosen by the patient are included. Unselected categories are omitted from the shared summary.
 
-
 The application uses defensive checks when reading FHIR resources.
+
+### Missing Information
 
 Missing fields do not automatically prevent the rest of an entry from displaying.
 
@@ -676,15 +876,69 @@ If a category is selected but no matching records are available after filtering,
 No entries found.
 ```
 
-
 This message means that no entries were available in the retrieved search results. It should not be interpreted as proof that a patient has never had the condition, allergy, medication, or procedure.
 
+## IPS Export
 
-#### International Patient Summary (IPS) Export
+The IPS Export creates an International Patient Summary (IPS 2.0.1), a HL7 FHIR standard for exchanging a concise set of essential healthcare information. The IPS is designed to support sharing health information between clinicians, healthcare organizations, or across geographic regions while maintaining a consistent structure. Unlike the Patient-Controlled Health Summary, certain IPS sections remain present even when information is withheld or unavailable.
+
+The IPS 2.0.1 is an HL7 FHIR standard designed to exchange a concise set of essential healthcare information between clinicians, healthcare organizations, or across geographic regions. The IPS is intended to provide a structured, healthcare-oriented summary that can support care coordination, travel, emergency situations, and cross-organizational information sharing. 
+
+The implementation includes the IPS sections supported by this application's available FHIR resources.
+
+### IPS Sections
+
+**Required sections supported by this application:**
+
+- Problem List
+
+- Allergies and Intolerances
+
+- Medication Summary
+
+**Recommended sections supported in this app when information is available and selected:**
+
+- Immunizations
+
+- Diagnostic Results
+
+- Vital Signs
+
+- History of Procedures
+
+- History of Past Problems
+
+The application does not currently implement the IPS Medical Devices section because medical device information is not retrieved by the application and the Device resource is not part of the supported resource set.
+
+Required IPS sections remain present even when information is not shared. In these situations the IPS uses narratives and FHIR `list-empty-reason` codes to distinguish between information that is unavailable and information intentionally withheld by the patient.
+
+Unlike the Patient-Controlled Health Summary, the IPS export follows IPS section requirements. Required IPS sections remain present even when information is not shared. In these situations the IPS distinguishes between:
+
+- **Information Withheld** – information exists but the patient chose not to share it.
+
+- **Information Unavailable** – information was not available in the retrieved record.
+
+- **Partially Withheld Information** – some information is shared while historical information has been intentionally hidden.
+
+Examples include:
+
+```
+Problem information not shared at the patient's request.
+Medication information not shared at the patient's request.
+No allergy information was available in the retrieved record.
+Past problems were not shared at the patient's request.
+```
+
+#### 
+
+
+## International Patient Summary (IPS) Export
 
 The patient summary will show the same information as described above. However, The IPS export follows different rules and the information displayed on the share viewer is a formal standardized method for sharing health information.
 
 Required IPS sections remain present even when the patient chooses not to share the information.
+
+### Missing Information
 
 The application distinguishes between two situations:
 
@@ -744,8 +998,12 @@ Some information in this section was not shared at the patient's request.
 This allows recipients to distinguish between:
 
 - Information that does not exist.
+
 - Information that is unavailable.
+
 - Information that exists but was intentionally withheld by the patient.
+
+  
 
 ### Data Limitations
 
@@ -964,29 +1222,6 @@ After the patient signs in through SMART on FHIR, the app reads their Patient re
 
 Patients can generate a SMART Health Link and QR code in either of two ways. The Patient-Controlled Health Summary shares only the sections the patient selected. The IPS export is a separate International Patient Summary (IPS 2.0.1) for a clinician, travel, or another healthcare organization. Required IPS sections the patient does not select stay in that file and are marked not shared. Sharing waits until the patient reads the agreement and chooses to continue. A new link expires 30 days after that agreement is opened.
 
-## Features
-
-- SMART on FHIR patient authentication
-- Patient-controlled summaries with selectable sections and ability to select to omit certain historical data.
-- One initial read of each supported resource per browser session allows for multiple summaries from the same retrieved dataset
-- Responsive, semantic HTML with keyboard-accessible controls
-- Read-only FHIR access
-- Timeframe filtering with patient-controlled historical exclusions
-- Graceful handling of empty and partially populated resources
-- Patient-controlled SMART Health Links
-- QR code generation from patient-selected data
-- Separate IPS 2.0.1 export for clinical sharing
-- Copy Link | Open link quick actions and QR code that appear on the left if a Patient-Controlled Health Summary is selected and on the right if a IPS Export is selected
-- Share only selected categories in the patient-controlled summary
-- FHIR R4 Consent resource included in the shared file 
-  - FHIR consent mechanism built in
-  -  Agreement to consent dialog before either share is created
-  -  Option to open the consent documentation in a new browser window
-  - Optional View Consent JSON control for review
-  - SMART Health Links expire 30 days after the agreement is opened
-- Automatic navigation to newly generated sharing controls after successful link creation
-- Floating Back to Top navigation button for efficient movement through lengthy patient summaries and sharing results
-
 ## Acknowledgements
 
 - This project was a deliverable of the HL7 Break the Code program.
@@ -999,6 +1234,6 @@ Patients can generate a SMART Health Link and QR code in either of two ways. The
 
 This application is a demonstrational SMART on FHIR project. It is intended to show a patient-controlled way to view selected health record information and does not replace professional medical advice, diagnosis, or treatment.
 
-## Copyright
 
-Copyright © 2026 Nicole Boumans. All rights reserved.
+
+**Copyright © 2026 Nicole Boumans. All rights reserved.**
