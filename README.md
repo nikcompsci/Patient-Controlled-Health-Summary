@@ -173,6 +173,8 @@ After the timeframe selection is made, click **Continue** (or **Cancel**).
 
 <img src="img\summary.png" alt="summary" style="zoom:100%;" />
 
+
+
 > Example Patient-Controlled Healthcare Summary interface.
 
 
@@ -194,9 +196,7 @@ After the timeframe selection is made, click **Continue** (or **Cancel**).
 
 To improve user experience, a floating Back to Top button appears on lengthy summaries.
 
-
-
-![back-to-top](img\back-to-top.png)
+<img src="img\back-to-top.png" alt="back-to-top" style="zoom:100%;" />
 
 
 
