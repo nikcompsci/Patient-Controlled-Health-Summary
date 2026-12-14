@@ -14,6 +14,50 @@
 
 This is a patient-facing SMART on FHIR app. A patient signs in, chooses which parts of the record to see, and can share that selection with a link or QR code. By showing the minimum information necessary, the user can quickly and easily retrieve, view and share information. With a goal of minimum cognitive load, user experience is prioritized to be intuitive so that patients can drill down to retrieve, view and send exactly what information they need right at the moment they need it.
 
+## Table of Contents
+
+- [Launch Information](#launch-information)
+
+- [Launch Instructions](#launch-instructions)
+
+- [Two Launch Paths Available to Start](#two-launch-paths-available-to-start)
+
+- [1. To Begin](#1-to-begin)
+
+- [2. Successful Launch: Shared Steps After Authorization](#2-successful-launch-shared-steps-after-authorization)
+
+- [3. Click Generate Summary](#3-click-generate-summary)
+
+- [4. Patient-Controlled Healthcare Summary](#4-patient-controlled-healthcare-summary)
+
+- [5. Share or Download This Summary](#5-share-or-download-this-summary)
+
+- [Credential Requirements](#credential-requirements)
+
+- [Requirement 1: Working App and Clear Purpose](#requirement-1-working-app-and-clear-purpose)
+
+- [Requirement 2: FHIR Data Retrieval and Use](#requirement-2-fhir-data-retrieval-and-use)
+
+- [Requirement 3: SMART on FHIR Workflow and Settings](#requirement-3-smart-on-fhir-workflow-and-settings)
+
+- [Requirement 4: Accurate and Understandable Information](#requirement-4-accurate-and-understandable-information)
+
+- [Requirement 5: Responsible Development](#requirement-5-responsible-development)
+
+- [Requirement 6: Kill the Clipboard Feature](#requirement-6-kill-the-clipboard-feature)
+
+- [Problem Statement](#problem-statement)
+
+- [Why I Built This](#why-i-built-this)
+
+- [Application Purpose](#application-purpose)
+
+- [Features](#features)
+
+- [Acknowledgements](#acknowledgements)
+
+- [Disclaimer](#disclaimer)
+
 [TOC]
 
 
@@ -22,11 +66,15 @@ This is a patient-facing SMART on FHIR app. A patient signs in, chooses which pa
 
 Documentation beyond the requirements:  [click here](https://github.com/nikcompsci/Patient-Controlled-Health-Summary/blob/main/Documentation/Documentation.md).
 
+
+
 ## Application Links
 
 Application URL: https://nikcompsci.github.io/Patient-Controlled-Health-Summary/
 
 Repository URL: https://github.com/nikcompsci/Patient-Controlled-Health-Summary
+
+
 
 ## Launch information
 
@@ -40,25 +88,37 @@ Repository URL: https://github.com/nikcompsci/Patient-Controlled-Health-Summary
 
 There is no client secret.
 
+
+
 # Launch instructions
 
 **First URL.** Open [https://nikcompsci.github.io/Patient-Controlled-Health-Summary/](https://nikcompsci.github.io/Patient-Controlled-Health-Summary/). That address is `index.html`. The page title is **Sign in to view your health record**.
 
 Choose **Sign In** for the dropdown SMART sandbox login, or **Test Patient** to search the sandbox and     select a patient.
 
+
+
 ## Two launch paths available to start:
 
 <img src="img\login.png" alt="login" style="zoom:100%;" />
 
+
+
 > Two launch options are shown in the screenshot.
+
+
 
 ### 1. Standard SMART Launch
 
 The standard smart launch is the original launch sequence in starter app provided by HL7 Break the Code. This provides a list of 10 patients to choose from. 
 
+
+
 ### 2. Patient Browser Launch
 
 To be able to test this app, a second launch sequence was created for controlled test conditions (e.g., if there were no patients currently in the drop-down standard launch with allergies, allergies could not be tested). 
+
+
 
 #### Optional Test Patient
 
@@ -240,7 +300,7 @@ To improve user experience, a floating Back to Top button appears on lengthy sum
 
 ## 5. Share or Download This Summary
 
-The bottom of `index.html` contains two sharing options.
+The bottom of `index.html` contains two sharing options: **Patient-Controlled Health Summary** and **IPS Export**.
 
 
 
@@ -260,13 +320,55 @@ Creates a SMART Health Link containing only the categories visible in the genera
 
 After clicking Create Health Link, a consent form will prompt up. You must click agree to continue. More details about the consent are found in section **5.3. Consent**.
 
-### 5.2. Sharing Patient-Controlled Health Summary
+
+
+### 5.1.2. Sharing Patient-Controlled Health Summary
+
+After the patient provides consent, the generated SMART Health Link section appears and displays:
+
+- Share expiration date
+- Copy Link action
+- Open Link action
+- QR code
+- View Consent JSON
 
 
 
+<img src="img\summarySharing.png" alt="summary sharing options" style="zoom:100%;" />
 
+
+
+> The screenshot shows a successfully generated SMART Health Link, including Copy Link, Open Link, QR code sharing, expiration information, and access to the generated FHIR Consent resource through View Consent JSON.
+
+
+
+The Patient-Controlled Health Summary shares only the information visible in the generated summary. Categories not selected by the patient are not included in the shared document.
+
+**The generated SMART Health Link contains:**
+
+- The encrypted health summary document.
+- The SMART Health Link viewer address.
+- A QR code that opens the same SMART Health Link.
+- Copy Link and Open Link quick actions for easy sharing.
+- An expiration date that limits how long the shared document remains accessible.
 
 The reviewer may also choose **View Consent JSON** to inspect the FHIR Consent resource included in the shared document.
+
+
+
+### 5.1.3 Sharing Generated SMART Health Link
+
+The generated SMART Health Link can be shared in several ways.
+
+- **Copy Link** places the complete SMART Health Link on the clipboard so it can be pasted into an email, message, document, or other communication channel.
+
+- **Open Link** opens the SMART Health Link directly in a new browser tab, allowing the patient or reviewer to immediately view the shared information.
+
+- **QR Code** provides an alternative sharing method that can be scanned using a mobile device to open the same SMART Health Link.
+
+All three options access the same shared document. They differ only in how the recipient receives or opens the SMART Health Link.
+
+
 
 ## 5.2. IPS Export
 
@@ -449,6 +551,10 @@ The improvements include:
 - QR-code generation.
 - International Patient Summary export.
 - FHIR Consent resource generation.
+
+
+
+
 
 These features provide a more focused patient experience than simply displaying an entire FHIR record.
 
