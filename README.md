@@ -7,6 +7,8 @@
 
 ## *A Patient-Controlled Health Summary*
 
+> *A Nicole Boumans creation*
+
 This is a patient-facing SMART on FHIR app. A patient signs in, chooses which parts of the record to see, and can share that selection with a link or QR code. By showing the minimum information necessary, the user can quickly and easily retrieve, view and share information. With a goal of minimum cognitive load, user experience is prioritized so that patients can drill down to view and send exactly what information they need right at the moment they need it.
 
 # Credential Requirements
@@ -93,7 +95,7 @@ The app retrieves the record once at the beginning of the browser session and re
        alt="Patient-Controlled Health Summary"
        width="100%">
 </p>
-> The screenshot shows Medications and Medical Conditions selected.
+> The screenshot shows Allergies and Reactions, Medications (Hide Stopped Medications) and Medical Conditions (Hide Inactive Conditions and Hide Resolved Conditions) selected.
 
 #### Selection Categories	
 
@@ -125,65 +127,64 @@ The app retrieves the record once at the beginning of the browser session and re
 
 3. **All time** is auto selected. Date selections also include **Last 1 year**, **Last 5 years**, or **Since selected date** (user can choose how far back in time they want their summary to include). After the selection is made, click **Continue** (or **Cancel**).
 
-   - Allergies, if selected, cannot be sorted by date selection. For patient safety, once an allergy is recorded, it will not be filtered out.
-   - Current medical conditions, if selected,  will be included in every summary, even if they started before this timeframe.
-   - Current medications, if selected will be included in every summary, even if they started before this timeframe.
+- Allergies, if selected, cannot be sorted by date selection. For patient safety, once an allergy is recorded, it will not be filtered out.
+- Current medical conditions, if selected,  will be included in every summary, even if they started before this timeframe.
+- Current medications, if selected will be included in every summary, even if they started before this timeframe.
 
 4. **Continue** leaves `choice.html` and opens `index.html`, which displays the summary.
 
-   - The top of the page shows patient’s name, date of birth, and age.
+- The top of the page shows patient’s name, date of birth, and age.
 
-   - The summary shows the selected timeframe used to generate the summary.
+- The summary shows the selected timeframe used to generate the summary.
 
-   - The summary displays historical medication or historical medical conditions the user chose to hide from the summary.
+- The summary displays historical medication or historical medical conditions the user chose to hide from the summary.
 
-   - Each selected category is displayed in its own summary card.
+- Each selected category is displayed in its own summary card.
 
-     - Information is presented in a compact patient-friendly format using plain-language labels and dates.
+- Information is presented in a compact patient-friendly format using plain-language labels and dates.
 
-     - Categories with no matching data display a clear message instead of leaving the section blank.
+- Categories with no matching data display a clear message instead of leaving the section blank.
 
-     - Data is displayed from information previously retrieved during the SMART session; additional FHIR requests are not made when the summary is regenerated.
+- Data is displayed from information previously retrieved during the SMART session; additional FHIR requests are not made when the summary is regenerated.
 
-     - The Back to Summary Choices button returns the patient to `choice.html` where different selections can be made using the same retrieved session data.
+- The Back to Summary Choices button returns the patient to `choice.html` where different selections can be made using the same retrieved session data.
 
-     - The Sign Out button clears the browser session and returns the patient to the launch page.
+- The Sign Out button clears the browser session and returns the patient to the launch page.
 
 ### Share or Download This Summary
 
 The bottom of `index.html` contains sharing options.
 
-     - **Patient-Controlled Health Summary** creates a SMART Health Link containing only the categories visible in the summary.
-    
-     - **IPS Export** creates an International Patient Summary (IPS) document using the selected information while preserving required IPS section behavior.
-    
-     - Both sharing options require the patient to review and agree to the consent dialog before a link is generated.
-    
-     - The generated sharing link expires after 30 days.
-    
-     - The summary can be shared using:
-    
-      - SMART Health Link
-    
-      - QR code
-    
-      - Copy Link
-    
-      - Open Link
-    
-     ### Successful Result
+- **Patient-Controlled Health Summary** creates a SMART Health Link containing only the categories visible in the summary.
+  
+- **IPS Export** creates an International Patient Summary (IPS) document using the selected information while preserving required IPS section behavior.
+  
+- Both sharing options require the patient to review and agree to the consent dialog before a link is generated.
+  
+- The generated sharing link expires after 30 days.
+  
+- The summary can be shared using:
+  
+- SMART Health Link
+  
+- QR code
+  
+- Copy Link
+  
+- Open Link
+### Successful Result
 
 A successful summary generation allows the patient to:
 
-     - Review selected health information.
-    
-     - Generate a SMART Health Link.
-    
-     - Generate a QR code.
-    
-     - Create an International Patient Summary (IPS) export.
-    
-     - View the generated Consent resource used for the sharing workflow.
+- Review selected health information.
+  
+- Generate a SMART Health Link.
+  
+- Generate a QR code.
+  
+- Create an International Patient Summary (IPS) export.
+  
+- View the generated Consent resource used for the sharing workflow.
 
 5. **Successful launch.** `index.html` shows the a line beginning 
 
@@ -569,11 +570,43 @@ Medication and condition statuses are translated into patient-friendly labels.
 
 For example, an active medication is displayed as Current.
 
+### Patient-Friendly Labels
+
+The application translates technical FHIR resource names and status values into more understandable language for patients.
+
+Examples include:
+
+| FHIR Resource / Status | Displayed to Patient |
+|-----------------------|----------------------|
+| AllergyIntolerance | Allergies and Reactions |
+| MedicationRequest | Medications ||
+| Condition | Medical Conditions |
+| Observation | Labs and Health Measurements ||
+| Immunization | Immunizations |
+| Procedure | Tests and Procedures ||
+| active medication | Current |
+| active condition | Current ||
+| recurrence condition | Current |
+| relapse condition | Current ||
+| stopped medication | Stopped |
+| completed medication | Completed ||
+| resolved condition | Resolved |
+| remission condition | Remission ||
+
+The goal is to reduce technical terminology and present information using language that is easier for patients to understand.
+
 ### Missing Information
+
+#### Patient-Controlled Health Summary
+
+The Patient-Controlled Health Summary is an informal patient summary . The Create Health Link button follows the patient's selections exactly. Only the categories chosen by the patient are included. Unselected categories are omitted from the shared summary.
+
 
 The application uses defensive checks when reading FHIR resources.
 
 Missing fields do not automatically prevent the rest of an entry from displaying.
+
+The app was designed so that the patient should always be given feedback and not blank output. User friendly language was carefully chosen for user feedback.
 
 When a date is unavailable, the application displays:
 
@@ -583,51 +616,83 @@ Date not found
 
 When a selected section contains no returned entries, it displays:
 
+
+If a category is selected but no matching records are available after filtering, the summary and the share viewer displays:
+
 ```
 No entries found.
 ```
 
+
 This message means that no entries were available in the retrieved search results. It should not be interpreted as proof that a patient has never had the condition, allergy, medication, or procedure.
 
-### Patient-Friendly Labels
 
-The application translates technical FHIR resource names and status values into more understandable language for patients.
+#### International Patient Summary (IPS) Export
+
+The patient summary will show the same information as described above. However, The IPS export follows different rules and the information displayed on the share viewer is a formal standardized method for sharing health information.
+
+Required IPS sections remain present even when the patient chooses not to share the information.
+
+The application distinguishes between two situations:
+
+##### Information Withheld
+
+When information exists in the record but the patient chooses not to share it, the IPS export uses the FHIR `list-empty-reason` code:
+
+```
+withheld
+```
+Examples:
+
+```
+Problem information not shared at the patient's request.
+Medication information not shared at the patient's request.
+Medication information not shared at the patient's request.
+```
+
+In these situations the section remains present in the IPS document and clearly indicates that information was intentionally withheld.
+
+##### Information Unavailable
+
+When no information exists in the retrieved record, the IPS export uses the FHIR `list-empty-reason` code:
+
+```
+unavailable
+```
+
+Example:
+
+```
+No allergy information was available in the retrieved record.
+```
+
+
+This indicates that the application did not receive the information from the source record rather than the patient choosing not to share it.
+
+#### Partially Withheld Historical Information
+
+The application can also identify situations where some information is shared while other information is intentionally excluded.
 
 Examples include:
 
-| FHIR Resource / Status | Displayed to Patient |
+- Historical conditions hidden through status filters.
+- Historical medications hidden through status filters.
 
-|-----------------------|----------------------|
+In these situations the IPS narrative explains that additional information existed but was not shared at the patient's request.
 
-| AllergyIntolerance | Allergies and Reactions |
+Examples:
+```
+Some problem information was not shared at the patient's request.
+Past problems were not shared at the patient's request.
+```
 
-| MedicationRequest | Medications |
+Some information in this section was not shared at the patient's request.
 
-| Condition | Medical Conditions |
+This allows recipients to distinguish between:
 
-| Observation | Labs and Health Measurements |
-
-| Immunization | Immunizations |
-
-| Procedure | Tests and Procedures |
-
-| active medication | Current |
-
-| active condition | Current |
-
-| recurrence condition | Current |
-
-| relapse condition | Current |
-
-| stopped medication | Stopped |
-
-| completed medication | Completed |
-
-| resolved condition | Resolved |
-
-| remission condition | Remission |
-
-The goal is to reduce technical terminology and present information using language that is easier for patients to understand.
+- Information that does not exist.
+- Information that is unavailable.
+- Information that exists but was intentionally withheld by the patient.
 
 ### Data Limitations
 
@@ -849,9 +914,8 @@ Patients can generate a SMART Health Link and QR code in either of two ways. The
 ## Features
 
 - SMART on FHIR patient authentication
-- Patient-controlled summaries with selectable sections
-- One initial read of each supported resource per browser session
-- Multiple summaries from the same retrieved dataset
+- Patient-controlled summaries with selectable sections and ability to select to omit certain historical data.
+- One initial read of each supported resource per browser session allows for multiple summaries from the same retrieved dataset
 - Responsive, semantic HTML with keyboard-accessible controls
 - Read-only FHIR access
 - Timeframe filtering with patient-controlled historical exclusions
@@ -859,6 +923,7 @@ Patients can generate a SMART Health Link and QR code in either of two ways. The
 - Patient-controlled SMART Health Links
 - QR code generation from patient-selected data
 - Separate IPS 2.0.1 export for clinical sharing
+- Copy Link | Open link quick actions and QR code that appear on the left if a Patient-Controlled Health Summary is selected and on the right if a IPS Export is selected
 - Share only selected categories in the patient-controlled summary
 - FHIR R4 Consent resource included in the shared file 
   - FHIR consent mechanism built in
