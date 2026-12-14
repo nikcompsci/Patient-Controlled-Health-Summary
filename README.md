@@ -262,6 +262,10 @@ After the timeframe selection is made, click **Continue** (or **Cancel**).
 
 
 
+Note: for patient safety, a design decision was to omit dates from allergies.
+
+
+
 ### 4.1. Displayed on the Patient-Controlled Healthcare Summary:
 
 - The top of the page shows patient’s **name, date of birth,** and **age**.
@@ -324,7 +328,7 @@ After clicking Create Health Link, the consent dialog appears. You must click ag
 
 ### 5.1.2. Sharing Patient-Controlled Health Summary
 
-After the patient provides consent, the generated SMART Health Link section appears and displays:
+After the patient provides consent, the generated SMART Health Link section appears below the **Patient-Controlled Health Summary**  **Create health link** button and displays:
 
 - Share expiration date
 - Copy Link action
@@ -356,7 +360,7 @@ The reviewer may also choose **View Consent JSON** to inspect the FHIR Consent r
 
 
 
-### 5.1.3 Sharing Generated SMART Health Link
+### 5.2.3 Recipient Access to the Shared Summary
 
 The generated SMART Health Link can be shared in several ways.
 
@@ -371,6 +375,8 @@ All three options access the same shared document. They differ only in how the r
 
 
 <img src="img\Summary Viewer.png" alt="summary share view" style="zoom:100%;" />
+
+
 
 
 
@@ -393,9 +399,9 @@ The information displayed in the viewer reflects the selections the patient made
 
 ## 5.2. IPS Export
 
-Creates an International Patient Summary (IPS 2.0.1). Unlike the Patient-Controlled Health Summary, the IPS follows IPS document requirements and preserves required sections even when information is not shared.
+The IPS export is generated from the same retrieved FHIR data used by the Patient-Controlled Health Summary. However, unlike the patient summary workflow, the IPS follows IPS document structure requirements and maintains required sections even when information is not shared or available.
 
-The IPS export can indicate:
+**The IPS export can indicate:**
 
 - Information withheld by the patient.
 - Information unavailable in the retrieved record.
@@ -403,9 +409,9 @@ The IPS export can indicate:
 
 The IPS implementation includes the sections supported by the application's available FHIR resources.
 
-
-
 #### 5.2.1. IPS Sections
+
+Only IPS sections supported by the application's available FHIR resources are included in the export. The application does not currently implement the IPS Medical Devices section because medical device information is not retrieved by the application and the Device resource is not part of the supported resource set.
 
 **Required sections supported by this application:**
 
@@ -427,7 +433,89 @@ The IPS implementation includes the sections supported by the application's avai
 
 - History of Past Problems
 
-The application does not currently implement the IPS Medical Devices section because medical device information is not retrieved by the application and the Device resource is not part of the supported resource set.
+### 5.2.2. Sharing IPS Export
+
+After clicking **IPS export**, the consent dialog appears. You must click agree to continue. More details about the consent are found in section **5.3. Consent**.
+
+After the patient provides consent and agrees to sharing, the generated IPS Export section appears underneath the **IPS Export** section directly beneath the **Create IPS export** button and displays:
+
+- Share expiration date
+
+- Copy Link action
+
+- Open Link action
+
+- QR code
+
+- View Consent JSON
+
+
+
+<img src="img\IPSSummaryViewer.png" alt="IPS summary share view" style="zoom:100%;" />
+
+
+
+> The screenshot shows a successfully generated SMART Health Link for the IPS , including Copy Link, Open Link, QR code sharing, expiration information, and access to the generated FHIR Consent resource through View Consent JSON.
+
+
+
+**The generated SMART Health Link contains:**
+
+- An encrypted health summary document.
+
+- A SMART Health Link viewer address.
+
+- A QR code that opens the same document.
+
+- A configurable expiration date.
+
+
+
+### 5.2.3 Viewing and Sharing Generated IPS
+
+The IPS viewer displays the healthcare-oriented summary generated from the patient's selected information. The generated IPS SMART Health Link can be shared in several ways.
+
+- **Copy Link** places the complete SMART Health Link on the clipboard so it can be pasted into an email, message, document, or other communication channel.
+
+- **Open Link** opens the SMART Health Link directly in a new browser tab, allowing the patient or reviewer to immediately view the shared information.
+
+- **QR Code** provides an alternative sharing method that can be scanned using a mobile device to open the same SMART Health Link.
+
+All three options access the same shared document. They differ only in how the recipient receives or opens the SMART Health Link.
+
+Unlike the Patient-Controlled Health Summary, the IPS export preserves required IPS sections and can indicate:
+
+\- Information withheld by the patient.
+
+\- Information unavailable in the retrieved record.
+
+**In the following example, the user selected:**
+
+- Allergies and Reactions
+- Medications
+- Laboratory Results
+- Immunizations
+- Procedures
+-  The selected timeframe: Last 5 Years
+- Historical information intentionally hidden: Hide Completed Medications
+
+Only the categories selected by the patient appear in the shared document. 
+
+
+
+<img src="img/IPSStructured.png" alt="International Patient Summary Structured view">
+
+
+
+> The screenshot shows an International Patient Summary (IPS) document. Required IPS sections remain present even when information is withheld, allowing recipients to distinguish between information that was intentionally not shared and information that was unavailable in the record. The narrative view is shown in the next screenshot.
+
+
+
+
+
+<img src="img/IPSNarrative.png" alt="International Patient Summary Structured view">
+
+> The screenshot shows an International Patient Summary (IPS) displayed in narrative view. Required IPS sections remain present even when information is intentionally withheld. In this example, the Active Problems section indicates that problem information was not shared at the patient's request, while additional sections continue to display available clinical information.
 
 
 
@@ -490,6 +578,8 @@ A successful summary generation allows the patient to:
 **Showing information from:**, one card for each selected section, and **Share or download this summary** with **Create health link** and **Create IPS export**.
 
 If the record cannot be loaded, `index.html` stays on **Sign in to view your health record** and says **We could not load your health record. Please sign in again.**
+
+
 
 # Credential Requirements
 
