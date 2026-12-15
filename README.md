@@ -44,14 +44,6 @@ This is a patient-facing SMART on FHIR app. A patient signs in, chooses which pa
 
 - [Requirement 6: Kill the Clipboard Feature](#requirement-6-kill-the-clipboard-feature)
 
-- [Problem Statement](#problem-statement)
-
-- [Why I Built This](#why-i-built-this)
-
-- [Application Purpose](#application-purpose)
-
-- [Features](#features)
-
   
 
 [TOC]
@@ -1253,7 +1245,7 @@ No allergy information was available in the retrieved record.
 Past problems were not shared at the patient's request.
 ```
 
-#### 
+
 
 
 ## International Patient Summary (IPS) Export
@@ -1329,7 +1321,13 @@ This allows recipients to distinguish between:
 
   
 
-### Data Limitations
+## Allergies and Reactions
+
+Allergies and Reactions are included regardless of the selected timeframe for patient safety reasons. It was a design decision that dates with associated with Allergies and Reactions could cause user confusion and be a potential patient safety issue.  To avoid any misunderstanding, the original allergy record dates are intentionalltnot currently displayed in the generated summary. 
+
+
+
+## Data Limitations
 
 The information displayed depends on what is available from the connected FHIR server.
 
