@@ -532,7 +532,11 @@ Only the categories selected by the patient appear in the shared document.
 
 
 
+
+
 > The screenshot shows an International Patient Summary (IPS) document. Required IPS sections remain present even when information is withheld, allowing recipients to distinguish between information that was intentionally not shared and information that was unavailable in the record. The narrative view is shown in the next screenshot.
+
+
 
 
 
@@ -933,9 +937,11 @@ The Consent resource records the patient's sharing choices and is included in th
 
 
 
-## Requirement 3: SMART on FHIR Workflow and Settings
+# Requirement 3: SMART on FHIR Workflow and Settings
 
-### Launch Type
+
+
+## Launch Type
 
 The application uses a standalone patient launch.
 
@@ -945,7 +951,9 @@ The application supplies its configured FHIR server URL through the `iss` parame
 
 The SMART sandbox handles authentication and provides the patient launch context after authorization.
 
-### FHIR Server Base URL (`iss`)
+
+
+## FHIR Server Base URL (`iss`)
 
 The standard launch page constructs the SMART sandbox URL using an encoded launch configuration.
 
@@ -957,7 +965,9 @@ FHIR.oauth2.authorize()
 
 The fhirclient library uses the supplied FHIR server URL to discover the SMART authorization configuration and communicate with the authorization server.
 
-### Client ID
+
+
+## Client ID
 
 The application uses:
 
@@ -971,7 +981,9 @@ The client ID is not a password, client secret, or access token.
 
 This is a browser-based public client. No client secret is included in the application code.
 
-### Requested SMART Scopes
+
+
+## Requested SMART Scopes
 
 The application requests:
 
@@ -1005,7 +1017,9 @@ These are read-only permissions. The application does not request write access.
 
 The authorization server determines which requested scopes are granted. The application requires the relevant patient and clinical resource permissions to retrieve its supported information.
 
-### Redirect URI
+
+
+## Redirect URI
 
 The configured redirect URI is:
 
@@ -1017,7 +1031,9 @@ After the patient authorizes the application, the SMART authorization server ret
 
 The redirect URI must match the application registration and configuration used by the SMART sandbox.
 
-### Starting Authorization: `FHIR.oauth2.authorize()`
+
+
+## Starting Authorization: `FHIR.oauth2.authorize()`
 
 The authorization process begins in `launch.html` or `launch-patient-browser.html`.
 
@@ -1031,7 +1047,9 @@ The fhirclient library handles the SMART authorization sequence and redirects th
 
 The patient completes the sandbox authentication and grants the requested access.
 
-### Completing Authorization: `FHIR.oauth2.ready()`
+
+
+## Completing Authorization: `FHIR.oauth2.ready()`
 
 After authorization, the browser returns to `index.html`.
 
@@ -1047,7 +1065,9 @@ The application then uses the returned client to request the authorized patient'
 
 The access token is used by the FHIR client to authorize the subsequent requests.
 
-### Authorization Sequence
+
+
+## Authorization Sequence
 
 ```
 Patient opens application
@@ -1086,7 +1106,9 @@ Six patient-specific FHIR searches
 Health information displayed
 ```
 
-### SMART Library
+
+
+## SMART Library
 
 The application uses the SMART on FHIR JavaScript client library, `fhirclient` version 3.0.1.
 
@@ -1095,6 +1117,8 @@ The library is loaded through a CDN in the HTML pages.
 Official documentation:
 
 https://docs.smarthealthit.org/client-js/
+
+
 
 # Requirement 4: Accurate and Understandable Information
 
@@ -1414,6 +1438,8 @@ SMART Health Links are intentionally time-limited. The application currently set
 
 
 > Example of an expired SMART Health Link. The viewer indicates that the shared document is no longer available after the configured expiration period.
+
+
 
 
 
