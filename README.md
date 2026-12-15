@@ -1,8 +1,11 @@
+
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/nikcompsci/Patient-Controlled-Health-Summary/main/img/logo.png"
        alt="Patient-Controlled Health Summary"
        width="100%">
 </p>
+
 
 
 
@@ -1093,11 +1096,11 @@ Official documentation:
 
 https://docs.smarthealthit.org/client-js/
 
-## Requirement 4: Accurate and Understandable Information
+# Requirement 4: Accurate and Understandable Information
 
 The application presents retrieved information using patient-readable labels and organized sections.
 
-### Patient Identity
+## Patient Identity
 
 The application displays the patient's name, birth date, and calculated age when available.
 
@@ -1119,7 +1122,7 @@ If the age cannot be calculated, it displays:
 Age: Not recorded
 ```
 
-### Clinical Information
+## Clinical Information
 
 The application converts available FHIR information into readable entries.
 
@@ -1136,7 +1139,7 @@ Medication and condition statuses are translated into patient-friendly labels.
 
 For example, an active medication is displayed as Current.
 
-### Patient-Friendly Labels
+## Patient-Friendly Labels
 
 The application translates technical FHIR resource names and status values into more understandable language for patients.
 
@@ -1163,6 +1166,12 @@ The goal is to reduce technical terminology and present information using langua
 
 
 
+## Allergies and Reactions
+
+Allergies and Reactions are included regardless of the selected timeframe for patient safety reasons. It was a design decision that dates with associated with Allergies and Reactions could cause user confusion and be a potential patient safety issue.  To avoid any misunderstanding, the original allergy record dates are intentionally not displayed in the generated summary. 
+
+
+
 ## Patient-Controlled Health Summary
 
 Creates a SMART Health Link containing only the categories visible in the generated summary. The resulting document follows the patient's selections exactly and shares only the information shown on screen.
@@ -1170,6 +1179,8 @@ Creates a SMART Health Link containing only the categories visible in the genera
 The Patient-Controlled Health Summary is an informal patient summary . The Create Health Link button follows the patient's selections exactly. Only the categories chosen by the patient are included. Unselected categories are omitted from the shared summary.
 
 The application uses defensive checks when reading FHIR resources.
+
+
 
 ### Missing Information
 
@@ -1194,13 +1205,17 @@ No entries found.
 
 This message means that no entries were available in the retrieved search results. It should not be interpreted as proof that a patient has never had the condition, allergy, medication, or procedure.
 
+
+
 ## IPS Export
 
-The IPS Export creates an International Patient Summary (IPS 2.0.1), a HL7 FHIR standard for exchanging a concise set of essential healthcare information. The IPS is designed to support sharing health information between clinicians, healthcare organizations, or across geographic regions while maintaining a consistent structure. Unlike the Patient-Controlled Health Summary, certain IPS sections remain present even when information is withheld or unavailable.
+The IPS Export creates an International Patient Summary (IPS 2.0.1), a HL7 FHIR standard designed to exchange essential healthcare information between clinicians, healthcare organizations, and across geographic regions.
 
-The IPS 2.0.1 is an HL7 FHIR standard designed to exchange a concise set of essential healthcare information between clinicians, healthcare organizations, or across geographic regions. The IPS is intended to provide a structured, healthcare-oriented summary that can support care coordination, travel, emergency situations, and cross-organizational information sharing. 
+Unlike the Patient-Controlled Health Summary, the IPS export follows IPS section requirements and preserves required sections even when information is not shared.
 
-The implementation includes the IPS sections supported by this application's available FHIR resources.
+The IPS implementation includes only sections supported by the application's available FHIR resources.
+
+
 
 ### IPS Sections
 
@@ -1226,9 +1241,13 @@ The implementation includes the IPS sections supported by this application's ava
 
 The application does not currently implement the IPS Medical Devices section because medical device information is not retrieved by the application and the Device resource is not part of the supported resource set.
 
-Required IPS sections remain present even when information is not shared. In these situations the IPS uses narratives and FHIR `list-empty-reason` codes to distinguish between information that is unavailable and information intentionally withheld by the patient.
 
-Unlike the Patient-Controlled Health Summary, the IPS export follows IPS section requirements. Required IPS sections remain present even when information is not shared. In these situations the IPS distinguishes between:
+
+### Missing Information
+
+Unlike the Patient-Controlled Health Summary, the IPS export follows IPS section requirements. Required IPS sections remain present even when information is not shared.
+
+The IPS uses explanatory narratives and FHIR `list-empty-reason` codes to distinguish between:
 
 - **Information Withheld** – information exists but the patient chose not to share it.
 
@@ -1240,25 +1259,13 @@ Examples include:
 
 ```
 Problem information not shared at the patient's request.
-Medication information not shared at the patient's request.
 No allergy information was available in the retrieved record.
 Past problems were not shared at the patient's request.
 ```
 
 
 
-
-## International Patient Summary (IPS) Export
-
-The patient summary will show the same information as described above. However, The IPS export follows different rules and the information displayed on the share viewer is a formal standardized method for sharing health information.
-
-Required IPS sections remain present even when the patient chooses not to share the information.
-
-### Missing Information
-
-The application distinguishes between two situations:
-
-##### Information Withheld
+#### Information Withheld
 
 When information exists in the record but the patient chooses not to share it, the IPS export uses the FHIR `list-empty-reason` code:
 
@@ -1270,12 +1277,13 @@ Examples:
 ```
 Problem information not shared at the patient's request.
 Medication information not shared at the patient's request.
-Medication information not shared at the patient's request.
 ```
 
 In these situations the section remains present in the IPS document and clearly indicates that information was intentionally withheld.
 
-##### Information Unavailable
+
+
+#### Information Unavailable
 
 When no information exists in the retrieved record, the IPS export uses the FHIR `list-empty-reason` code:
 
@@ -1291,6 +1299,8 @@ No allergy information was available in the retrieved record.
 
 
 This indicates that the application did not receive the information from the source record rather than the patient choosing not to share it.
+
+
 
 #### Partially Withheld Historical Information
 
@@ -1321,12 +1331,6 @@ This allows recipients to distinguish between:
 
   
 
-## Allergies and Reactions
-
-Allergies and Reactions are included regardless of the selected timeframe for patient safety reasons. It was a design decision that dates with associated with Allergies and Reactions could cause user confusion and be a potential patient safety issue.  To avoid any misunderstanding, the original allergy record dates are intentionally not displayed in the generated summary. 
-
-
-
 ## Data Limitations
 
 The information displayed depends on what is available from the connected FHIR server.
@@ -1337,9 +1341,11 @@ It also does not independently verify the clinical accuracy or completeness of t
 
 The application is intended to organize and display available information, not interpret it as a diagnosis or treatment recommendation.
 
-## Requirement 5: Responsible Development
 
-### Synthetic Patient Data
+
+# Requirement 5: Responsible Development
+
+## Synthetic Patient Data
 
 The application is designed and demonstrated using synthetic patient data from the SMART Health IT R4 sandbox.
 
@@ -1359,7 +1365,9 @@ This represents 30 synthetic FHIR resources.
 
 The repository includes scripts for uploading and verifying the test data.
 
-### Secret Protection
+
+
+## Secret Protection
 
 The application is a static browser-based application hosted on GitHub Pages.
 
@@ -1379,6 +1387,8 @@ The sharing link must therefore be treated as sensitive information. Anyone who 
 
 Only synthetic patient data should be used for demonstrations and testing.
 
+
+
 ## Current Limitations
 
 - The application is read-only against the connected FHIR server.
@@ -1393,7 +1403,7 @@ Only synthetic patient data should be used for demonstrations and testing.
 
 
 
-### SMART Health Link Expiration
+## SMART Health Link Expiration
 
 SMART Health Links are intentionally time-limited. The application currently sets link expiration to 30 days. After expiration, the shared information is no longer accessible through the SMART Health Link viewer.
 
@@ -1407,102 +1417,46 @@ SMART Health Links are intentionally time-limited. The application currently set
 
 
 
-## Requirement 6: Kill the Clipboard Feature
+# Requirement 6: Kill the Clipboard Feature
 
 **Applicable: Yes.**
 
-The Patient-Controlled Health Summary is a patient-facing application that includes a patient-controlled health information sharing workflow.
 
-The purpose is to reduce repeated manual information collection by allowing patients to share relevant health information electronically.
 
-### What "Kill the Clipboard" Means in This Application
+## What "Kill the Clipboard" Means in This Application
 
-The goal of the Kill the Clipboard feature is to reduce repeated manual entry of health information. Instead of asking patients to repeatedly recall, type, print, scan, or copy information from their health record, the application allows patients to generate a SMART Health Link, QR code, or IPS export that can be shared electronically.
+The application allows patients to electronically share selected health information instead of repeatedly recalling, typing, printing, scanning, or re-entering information that already exists in their health record.
 
-The recipient receives the information directly from the generated summary rather than requiring the patient to manually recreate or re-enter the same information.
+Patients can create either:
 
-### Patient-Controlled Health Summary Link
+- A Patient-Controlled Health Summary containing only selected categories.
+- An International Patient Summary (IPS) export for healthcare-oriented sharing.
 
-The patient selects the categories they want to share.
-
-The application creates a FHIR document Bundle containing the Patient resource and the selected clinical information.
-
-Unselected categories are excluded.
-
-The patient must first read the sharing agreement and check the I agree box before the application creates the shared document.
-
-### FHIR Consent
-
-After the patient agrees, the application generates a FHIR R4 Consent resource.
-
-The Consent resource records:
-
-- The patient associated with the agreement.
-- The date and time of consent.
-- The selected categories of information.
-- The permitted sharing action.
-- The reference to the patient sharing agreement.
-
-The Consent resource is included in the shared document.
-
-It is not written back to the original patient record.
-
-### SMART Health Link and QR Code
-
-The application uses client-side encryption before uploading the document to the external hosting service.
-
-The implementation uses the `jose` JavaScript library with:
-
-- Direct encryption (`dir`).
-- AES-256-GCM (`A256GCM`).
-- A randomly generated 32-byte encryption key.
-
-The encrypted document is uploaded to:
-
-https://api.vaxx.link
-
-The application then creates a SMART Health Link containing the document location, decryption key, label, and expiration.
-
-The link is displayed as a viewer URL and converted into a QR code.
-
-The recipient can open the link or scan the QR code to access the shared document through the SMART Health Link viewer.
-
-The application sets the link expiration to 30 days.
-
-### International Patient Summary Export
-
-The application also provides an IPS export option.
-
-The IPS export is different from the patient-controlled summary.
-
-The patient-controlled summary contains only the selected categories.
-
-The IPS export includes its required sections even when the patient does not select those categories. Sections not shared are identified using FHIR list-empty-reason codes and explanatory narrative.
-
-Recommended and optional sections are included when selected and populated.
-
-The export is structured as a FHIR document Bundle with a Composition resource.
-
-### What Works and What Remains Limited
-
-The application implements:
-
-- Patient-selected sharing.
-- A sharing agreement.
-- FHIR Consent generation.
-- Encrypted document creation.
-- SMART Health Link generation.
-- QR-code generation.
-- A 30-day expiration.
-- A separate IPS export workflow.
-
-The sharing workflow depends on external hosting and viewer services. The IPS document structure still requires complete validation against the applicable IPS profiles before it can be described as fully validated.
-
-The feature reduces the need for patients to repeatedly locate and manually enter selected health information when sharing it with another person or healthcare organization.
+The application generates a SMART Health Link, QR code, and FHIR Consent resource to support sharing.
 
 
 
-## Acknowledgements
+## What Currently Works
+
+- Patient-selected sharing
+- SMART Health Links
+- QR codes
+- IPS Export
+- FHIR Consent generation
+- 30-day link expiration
+
+
+
+## Current Limitations
+
+- Sharing depends on external SMART Health Link hosting and viewer services.
+- IPS export still requires complete profile validation before it can be described as fully validated.
+
+The feature reduces repeated manual data entry by allowing recipients to access shared health information electronically rather than requiring the patient to repeatedly recreate or re-enter the same information.
+
+
+
+# Acknowledgements
 
 - This project was a deliverable of the HL7 Break the Code program.
 - Initial SMART on FHIR starter application concepts were provided by [William Laolagi](https://github.com/samoanGuy7/Smart-App).
@@ -1510,7 +1464,9 @@ The feature reduces the need for patients to repeatedly locate and manually ente
 - Additional guidance and instruction were provided by Daniel Bach and William Laolagi throughout the program.
 - This project uses SMART on FHIR and HL7 FHIR R4 standards.
 
-## Disclaimer
+
+
+# Disclaimer
 
 This application is a demonstrational SMART on FHIR project. It is intended to show a patient-controlled way to view selected health record information and does not replace professional medical advice, diagnosis, or treatment.
 
