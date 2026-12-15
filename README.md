@@ -240,13 +240,19 @@ Constraints on timeframe filtering are provided to users. The following notes ar
 
 After the timeframe selection is made, click **Continue** (or **Cancel**).
 
+
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/nikcompsci/Patient-Controlled-Health-Summary/main/img/timeframeContinurCancel.png"
        alt="Patient-Controlled Health Summary"
        width="65%">
 </p>
 
+
+
 > Choose continue to view the selected summary or cancel to go back to the category selection.
+
+
 
 
 
@@ -254,7 +260,11 @@ After the timeframe selection is made, click **Continue** (or **Cancel**).
 
 **Continue** leaves `choice.html` and opens `index.html`, which displays the summary.
 
+
+
 <img src="img\summary.png" alt="summary" style="zoom:100%;" />
+
+
 
 
 
@@ -262,7 +272,11 @@ After the timeframe selection is made, click **Continue** (or **Cancel**).
 
 
 
+
+
 Note: for patient safety, a design decision was to omit dates from allergies.
+
+
 
 
 
@@ -294,11 +308,17 @@ Note: for patient safety, a design decision was to omit dates from allergies.
 
 To improve user experience, a floating Back to Top button appears on lengthy summaries.
 
+
+
 <img src="img\back-to-top.png" alt="back-to-top" style="zoom:100%;" />
 
 
 
+
+
 > The Back to top button appears as users scroll long summaries.
+
+
 
 
 
@@ -315,6 +335,8 @@ Creates a SMART Health Link containing only the categories visible in the genera
 
 
 <img src="img\summanyToolTip.png" alt="Summary with tool tip" style="zoom:100%;" />
+
+
 
 > The screenshot shows Patient-Controlled Health Summary mouse over tool tip "Informal patient chosen summary".
 
@@ -437,6 +459,16 @@ Only IPS sections supported by the application's available FHIR resources are in
 
 After clicking **IPS export**, the consent dialog appears. You must click agree to continue. More details about the consent are found in section **5.3. Consent**.
 
+
+
+<img src="img\IPSToolTip.png" alt="IPS tool tip" style="zoom:100%;" />
+
+
+
+> The screenshot shows the IPS Export tooltip "Use when sharing health information with a new doctor, while traveling, or between healthcare organizations". Tooltips provide users with guidance without requiring additional documentation or leaving the current page.
+
+
+
 After the patient provides consent and agrees to sharing, the generated IPS Export section appears underneath the **IPS Export** section directly beneath the **Create IPS export** button and displays:
 
 - Share expiration date
@@ -488,6 +520,8 @@ Unlike the Patient-Controlled Health Summary, the IPS export preserves required 
 \- Information withheld by the patient.
 
 \- Information unavailable in the retrieved record.
+
+### 5.2.4 Example IPS
 
 **In the following example, the user selected:**
 
@@ -559,25 +593,35 @@ The generated SMART Health Link expires 30 days after creation. The consent dial
 
 
 
-### Successful Result
+## Successful Result
 
-A successful summary generation allows the patient to:
+A successful Patient-Controlled Health Summary or IPS Export generation allows the patient to:
 
 - Review selected health information.
-  
+
 - Generate a SMART Health Link.
-  
+
 - Generate a QR code.
-  
+
 - Create an International Patient Summary (IPS) export.
-  
+
 - View the generated Consent resource used for the sharing workflow.
 
-5. **Successful launch.** `index.html` shows the a line beginning 
+A successful summary displays:
 
-**Showing information from:**, one card for each selected section, and **Share or download this summary** with **Create health link** and **Create IPS export**.
+- The patient identity information (name, date of birth, and age).
 
-If the record cannot be loaded, `index.html` stays on **Sign in to view your health record** and says **We could not load your health record. Please sign in again.**
+- The selected timeframe.
+
+- Any historical information intentionally hidden from the summary.
+
+- One summary card for each selected category.
+
+- The **Share or download this summary** section containing **Create health link** and **Create IPS export** options.
+
+If the patient's record cannot be loaded, `index.html` remains on the signed-out screen and displays:
+
+We could not load your health record. Please sign in again.
 
 
 
