@@ -1323,7 +1323,7 @@ This allows recipients to distinguish between:
 
 ## Allergies and Reactions
 
-Allergies and Reactions are included regardless of the selected timeframe for patient safety reasons. It was a design decision that dates with associated with Allergies and Reactions could cause user confusion and be a potential patient safety issue.  To avoid any misunderstanding, the original allergy record dates are intentionalltnot currently displayed in the generated summary. 
+Allergies and Reactions are included regardless of the selected timeframe for patient safety reasons. It was a design decision that dates with associated with Allergies and Reactions could cause user confusion and be a potential patient safety issue.  To avoid any misunderstanding, the original allergy record dates are intentionally not displayed in the generated summary. 
 
 
 
@@ -1415,6 +1415,12 @@ The Patient-Controlled Health Summary is a patient-facing application that inclu
 
 The purpose is to reduce repeated manual information collection by allowing patients to share relevant health information electronically.
 
+### What "Kill the Clipboard" Means in This Application
+
+The goal of the Kill the Clipboard feature is to reduce repeated manual entry of health information. Instead of asking patients to repeatedly recall, type, print, scan, or copy information from their health record, the application allows patients to generate a SMART Health Link, QR code, or IPS export that can be shared electronically.
+
+The recipient receives the information directly from the generated summary rather than requiring the patient to manually recreate or re-enter the same information.
+
 ### Patient-Controlled Health Summary Link
 
 The patient selects the categories they want to share.
@@ -1493,18 +1499,6 @@ The application implements:
 The sharing workflow depends on external hosting and viewer services. The IPS document structure still requires complete validation against the applicable IPS profiles before it can be described as fully validated.
 
 The feature reduces the need for patients to repeatedly locate and manually enter selected health information when sharing it with another person or healthcare organization.
-
-### Technologies Used
-
-- HTML5
-- CSS3
-- JavaScript
-- HL7 FHIR R4
-- SMART on FHIR
-- fhirclient 3.0.1
-- jose 4.15.5
-- QRCode.js
-- GitHub Pages
 
 
 
