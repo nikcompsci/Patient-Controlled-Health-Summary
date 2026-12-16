@@ -634,7 +634,15 @@ Patients can use this app to retrieve selected information from their electronic
 
 ## Problem statement
 
-**Why I built this app**
+HealthBoumb™ - My Health Summary is a patient-facing SMART on FHIR application designed to help patients quickly retrieve, view, and share health information.
+
+The problem it addresses is that patients often need only a small portion of their health information for a specific purpose, but patient portals typically display large amounts of information that can be difficult to navigate.
+
+By showing only the information needed for a specific purpose, the application helps reduce cognitive load and makes it easier for patients to retrieve, view, and share relevant information.
+
+
+
+### **Why I built this app**
 
 This idea was influenced by my own experience as a patient and caregiver. I found patient portal apps cumbersome when I needed specific information quickly. I also found it difficult to only share specific pieces of information.
 
