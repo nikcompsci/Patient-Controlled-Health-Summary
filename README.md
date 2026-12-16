@@ -15,7 +15,7 @@
 
 > *A Nicole Boumans creation*
 
-This is a patient-facing SMART on FHIR app. A patient signs in, chooses which parts of the record to see, and can share that selection with a link or QR code. By showing the minimum information necessary, the user can quickly and easily retrieve, view and share information. With a goal of minimum cognitive load, user experience is prioritized to be intuitive so that patients can drill down to retrieve, view and send exactly what information they need right at the moment they need it.
+HealthBoumb™ - My Health Summary is a patient-facing SMART on FHIR app. A patient signs in, chooses which parts of the record to see, controls how much historical information to include, and can share that selection with a link or QR code. By showing the minimum information necessary, the user can quickly and easily retrieve, view, and share information. With a goal of minimum cognitive load, the user experience is designed to be intuitive so patients can retrieve, view, and share exactly the information they need, right at the moment they need it.
 
 ## Table of Contents
 
@@ -48,10 +48,6 @@ This is a patient-facing SMART on FHIR app. A patient signs in, chooses which pa
 - [Requirement 6: Kill the Clipboard Feature](#requirement-6-kill-the-clipboard-feature)
 
   
-
-[TOC]
-
-
 
 ## Credential Requirements
 
