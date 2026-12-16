@@ -17,6 +17,32 @@
 
 HealthBoumb™ - My Health Summary is a patient-facing SMART on FHIR app. A patient signs in, chooses which parts of the record to see, controls how much historical information to include, and can share that selection with a link or QR code. By showing the minimum information necessary, the user can quickly and easily retrieve, view, and share information. With a goal of minimum cognitive load, the user experience is designed to be intuitive so patients can retrieve, view, and share exactly the information they need, right at the moment they need it.
 
+
+
+## Application Links
+
+App URL: https://nikcompsci.github.io/Patient-Controlled-Health-Summary/
+
+Repo URL: https://github.com/nikcompsci/Patient-Controlled-Health-Summary
+
+
+
+## Reviewer Quick-Start
+
+1. Open the application link above.
+2. Select **Sign In** and choose a patient from the SMART Health IT Sandbox.
+3. Complete SMART authorization.
+4. On the choice screen, select **Allergies and Reactions** and **Medications**.
+5. Click **Generate Summary**.
+6. Select **All time** and click **Continue**.
+7. Confirm that the Patient-Controlled Health Summary displays the patient's identity and the selected categories.
+
+**Optional: Test Patient**: Select **Test Patient** instead of **Sign In** to browse a larger selection of synthetic patients in the SMART Health IT Sandbox. This option was added to help test the application with different patient records and clinical scenarios.
+
+**Optional: App Health Check**: Use **App Health Check** on the homepage to confirm that static hosting is working.
+
+
+
 ## Table of Contents
 
 - [Launch Information](#launch-information)
@@ -52,14 +78,6 @@ HealthBoumb™ - My Health Summary is a patient-facing SMART on FHIR app. A pati
 ## Credential Requirements
 
 Documentation beyond the requirements:  [click here](https://github.com/nikcompsci/Patient-Controlled-Health-Summary/blob/main/Documentation/Documentation.md).
-
-
-
-## Application Links
-
-Application URL: https://nikcompsci.github.io/Patient-Controlled-Health-Summary/
-
-Repository URL: https://github.com/nikcompsci/Patient-Controlled-Health-Summary
 
 
 
@@ -486,7 +504,7 @@ After the patient provides consent and agrees to sharing, the generated IPS Expo
 
 - A QR code that opens the same document.
 
-- A configurable expiration date.
+- A fixed 30-day expiration date.
 
 
 
@@ -520,7 +538,7 @@ Unlike the Patient-Controlled Health Summary, the IPS export preserves required 
 -  The selected timeframe: Last 5 Years
 - Historical information intentionally hidden: Hide Completed Medications
 
-Only the categories selected by the patient appear in the shared document. 
+The IPS includes the patient's selected information while preserving required sections, including those marked as not shared.
 
 
 
@@ -665,7 +683,7 @@ Patients may also be asked to share health information with another healthcare p
 
 ## Application Purpose
 
-The application intentionally favors minimum necessary disclosure and patient control over sharing the entire health record. Both the informal patient- controlled summary and structured healthcare-oriented sharing through IPS export encrypt and share only the sections the user selects. 
+The application intentionally favors minimum necessary disclosure and patient control over sharing the entire health record. The Patient-Controlled Health Summary shares only the selected sections. The IPS export also respects the patient's selections but preserves required IPS sections, marking information that was not shared.
 
 
 
@@ -776,7 +794,7 @@ The application extends the original SMART on FHIR starter application into a pa
 | Patient Browser Launch Workflow                       | Allows reviewers and patients to select from a much larger SMART Sandbox patient population instead of being limited to the standard SMART dropdown list. |
 | Custom SMART Launch Workflow                          | Provides a guided SMART sign-in experience before authorization begins. |
 | Patient-Controlled Category Selection                 | Allows patients to generate summaries containing only the information relevant to their current task. |
-| Human-Readable Category Names                         | Replaced technical FHIR resource names with patient-friendly labels such as "Allergies and Reactions," "Medical Conditions," and "Labs and Health Measurements" to to improve usability. |
+| Human-Readable Category Names                         | Replaced technical FHIR resource names with patient-friendly labels such as "Allergies and Reactions," "Medical Conditions," and "Labs and Health Measurements" to improve usability. |
 | Historical Status Filtering                           | Allows patients to selectively exclude historical health information that may no longer be relevant to the current situation. Patients can hide stopped and completed medications, along with inactive, resolved, and remission conditions, while current medications and current medical conditions remain visible to support patient safety and reduce cognitive load. |
 | Timeframe Selection                                   | Allows summaries to focus on a specific period of care while still preserving important information such as allergies, current medications, and current conditions. |
 | Since Selected Date Filtering                         | Gives patients more control over how much historical information is included. |
@@ -823,17 +841,16 @@ The FHIR server's base URL is supplied to the SMART authorization process throug
 
 The application retrieves seven FHIR resource types: one Patient resource and six patient-specific clinical resource types.
 
-| FHIR Resource      | Information Retrieved                      | How the App Uses It                                          |
-| ------------------ | ------------------------------------------ | ------------------------------------------------------------ |
-| Patient            | Name and date of birth                     | Patient identity section. Age is calculated from the birth date. |
-| AllergyIntolerance | Allergies, reactions, and severity         | Allergies and Reactions category                             |
-| MedicationRequest  | Medication information and status          | Medications category, status filtering, and sharing          |
-| Condition          | Medical conditions and clinical status     | Medical Conditions category, status filtering, and sharing   |
-| Observation        | Laboratory results and health measurements | Labs and Health Measurements category                        |
-| Immunization       | Immunization history                       | Immunizations category                                       |
-| Procedure          | Tests and procedures                       | Tests and Procedures category                                |
 
-
+| FHIR Resource      | Example FHIR Request                         | Information Retrieved                      | How the App Uses It                                          |
+| ------------------ | -------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------ |
+| Patient            | `client.patient.read()`                      | Name and date of birth                     | Patient identity section. Age is calculated from birth date. |
+| AllergyIntolerance | `AllergyIntolerance?patient={id}&_count=100` | Allergies, reactions, and severity         | Allergies and Reactions category                             |
+| MedicationRequest  | `MedicationRequest?patient={id}&_count=100`  | Medication information and status          | Medications category, status filtering, and sharing          |
+| Condition          | `Condition?patient={id}&_count=100`          | Medical conditions and clinical status     | Medical Conditions category, status filtering, and sharing   |
+| Observation        | `Observation?patient={id}&_count=100`        | Laboratory results and health measurements | Labs and Health Measurements category                        |
+| Immunization       | `Immunization?patient={id}&_count=100`       | Immunization history                       | Immunizations category                                       |
+| Procedure          | `Procedure?patient={id}&_count=100`          | Tests and procedures                       | Tests and Procedures category                                |
 
 
 Each search is `Resource?patient={id}&_count=100`. The response is a Bundle. The app uses `Bundle.entry[].resource`. Every clinical search is tied to the patient id from the SMART session.
@@ -1069,12 +1086,12 @@ The application then uses the returned client to request the authorized patient'
 
 The access token is used by the FHIR client to authorize the subsequent requests.
 
-
+The SMART JavaScript library handles the authorization-code exchange and supports PKCE (Proof Key for Code Exchange) to help protect that process. Once the access token is obtained, the application can make authorized requests to the FHIR server.
 
 ## Authorization Sequence
 
 ```
-Patient opens application
+Patient opens index.html (homepage)
         |
         v
 Selects Sign In or Test Patient
@@ -1095,7 +1112,7 @@ Patient authenticates and grants access
 Authorization code returned to index.html
         |
         v
-FHIR.oauth2.ready()
+FHIR.oauth2.ready() runs on index.html
         |
         v
 Access token obtained and SMART client restored
@@ -1107,7 +1124,19 @@ Patient resource retrieved
 Six patient-specific FHIR searches
         |
         v
-Health information displayed
+Patient data saved for the browser session
+        |
+        v
+If no selections exist, open choice.html
+        |
+        v
+Patient selects categories, filters, and timeframe
+        |
+        v
+Continue opens index.html
+        |
+        v
+Patient-Controlled Health Summary displayed
 ```
 
 
@@ -1149,6 +1178,8 @@ If the age cannot be calculated, it displays:
 ```
 Age: Not recorded
 ```
+
+If the Patient resource cannot be loaded, the application displays an error asking the patient to sign in again.
 
 ## Clinical Information
 
@@ -1222,8 +1253,6 @@ When a date is unavailable, the application displays:
 Date not found
 ```
 
-When a selected section contains no returned entries, it displays:
-
 
 If a category is selected but no matching records are available after filtering, the summary and the share viewer displays:
 
@@ -1231,7 +1260,9 @@ If a category is selected but no matching records are available after filtering,
 No entries found.
 ```
 
-This message means that no entries were available in the retrieved search results. It should not be interpreted as proof that a patient has never had the condition, allergy, medication, or procedure.
+The message "No entries found" means that no information is available for that category in the retrieved data. It should not be interpreted as proof that the patient has never had the condition, allergy, medication, or procedure.
+
+If an individual FHIR resource request fails, the application currently treats that category as having no entries. Other successfully retrieved categories can still be displayed. The application does not currently distinguish between an empty search result and a failed individual request.
 
 
 
@@ -1403,7 +1434,9 @@ The SMART client ID is a public application identifier, not a secret.
 
 The application does not include a client secret or hardcoded patient password.
 
-SMART authorization and access-token handling are delegated to the fhirclient library.
+SMART authorization and access-token handling are delegated to the fhirclient library. 
+
+The fhirclient library manages the access token during the authorized browser session. Access tokens are not hardcoded in the application, committed to GitHub, or included in exported health documents.
 
 Patient information retrieved during a session is cached in browser `sessionStorage`.
 
@@ -1414,6 +1447,8 @@ The encryption key is included in the generated sharing link rather than uploade
 The sharing link must therefore be treated as sensitive information. Anyone who obtains the complete link may be able to access the shared information until expiration.
 
 Only synthetic patient data should be used for demonstrations and testing.
+
+The demonstration uses synthetic patient data. Passwords, access tokens, and client secrets are not displayed in the recording.
 
 
 
