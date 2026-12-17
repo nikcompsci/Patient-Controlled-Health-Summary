@@ -436,9 +436,13 @@ The IPS export is generated from the same retrieved FHIR data used by the Patien
 
 The IPS implementation includes the sections supported by the application's available FHIR resources.
 
+
+
 ### 5.2.1. IPS Sections
 
 Only IPS sections supported by the application's available FHIR resources are included in the export. The application does not currently implement the IPS Medical Devices section because medical device information is not retrieved by the application and the Device resource is not part of the supported resource set.
+
+
 
 **Required sections supported by this application:**
 
@@ -451,14 +455,16 @@ Only IPS sections supported by the application's available FHIR resources are in
 **Recommended sections supported in this app when information is available and selected:**
 
 - Immunizations
-
 - Diagnostic Results
-
 - Vital Signs
-
 - History of Procedures
-
 - History of Past Problems
+
+
+
+**IPS Section Availability:** The IPS export always retains the three required sections. Recommended and optional sections are included when selected by the patient and matching records are available. If no matching records are available, those sections may be omitted, consistent with HL7 IPS guidance. The Patient-Controlled Health Summary continues to display all patient-selected categories, including those with no entries.
+
+
 
 ### 5.2.2. Sharing IPS Export
 

@@ -441,7 +441,8 @@
   }
 
   // Renders patient identity first and only the sections selected on the choice page.
-  // It reads Patient.name, Patient.birthDate, the saved selection list, and each resource's available fields; empty sections show “No entries found.”
+  // It reads Patient.name, Patient.birthDate, the saved selection list, and each resource's available fields.
+  // A finished search with no rows shows “No entries found.” A rejected category search shows “Error retrieving data”.
   function showSummary(data) {
     var patient = data.patient || {};
     var displayName = patientName(patient);
@@ -479,8 +480,14 @@
     }
     selected.forEach(function (key) {
       if (sections[key]) {
+        // The third argument is true only when this category's search was rejected.
+        // renderSection then shows "Error retrieving data" instead of an empty result.
         container.appendChild(
-          renderSection(key, data.resources && data.resources[key]),
+          renderSection(
+            key,
+            data.resources && data.resources[key],
+            categoryRetrievalFailed(data, key),
+          ),
         );
       }
     });
@@ -527,20 +534,29 @@
             type + "?patient=" + encodeURIComponent(patientId) + "&_count=100",
           )
           .then(function (bundle) {
-            return { key: key, entries: bundleEntries(bundle) };
+            // A resolved Bundle is a completed search. No entries means the
+            // search succeeded and found nothing, so failed stays false.
+            return { key: key, entries: bundleEntries(bundle), failed: false };
           })
           .catch(function () {
-            return { key: key, entries: [] };
+            // The search was rejected. The empty list lets the other
+            // categories finish. failed records that this was not an empty result.
+            return { key: key, entries: [], failed: true };
           });
       });
       return Promise.all(requests).then(function (results) {
         var data = {
           patient: patient || {},
           resources: {},
+          // Kept with the cached record so the summary and both shared
+          // documents can still tell a failed search from an empty one
+          // after the patient moves between screens.
+          retrievalFailed: {},
           retrievedAt: new Date().toISOString(),
         };
         results.forEach(function (result) {
           data.resources[result.key] = result.entries;
+          data.retrievalFailed[result.key] = result.failed === true;
         });
         return data;
       });
@@ -641,13 +657,19 @@
   // Builds one selected section from resource entries, displaying available values or a clear empty state.
   // A selected category with no remaining rows stays on the page. "No entries found."
   // tells the patient the search finished. It is not an error, and the heading is not removed.
+  // A rejected search shows "Error retrieving data" before filters run, so the
+  // section is not described as having no current medications or conditions.
   // Resource-specific fields are read defensively, so missing values do not prevent the rest of the section from appearing.
-  function renderSection(key, resources) {
+  function renderSection(key, resources, retrievalFailed) {
     var section = document.createElement("section");
     section.className = "summary-card";
     var heading = document.createElement("h3");
     heading.textContent = sections[key].title;
     section.appendChild(heading);
+    if (retrievalFailed) {
+      section.appendChild(textParagraph("Error retrieving data"));
+      return section;
+    }
     var source = Array.isArray(resources) ? resources : [];
     var filtered = applyTimeframe(key, filterResources(key, source));
     if (!filtered.length) {
@@ -1798,6 +1820,13 @@
     return Array.isArray(source) ? source : [];
   }
 
+  // True only when this category's FHIR search was rejected.
+  // A successful search with no entries leaves the flag false.
+  // The flag is part of the session record, so it remains after navigation.
+  function categoryRetrievalFailed(data, key) {
+    return Boolean(data && data.retrievalFailed && data.retrievalFailed[key]);
+  }
+
   function isPastCondition(resource) {
     var group = conditionFilterGroup(resource || {});
     return group === "inactive" || group === "resolved" || group === "remission";
@@ -1864,7 +1893,15 @@
       }
       var copied = sharedRows(key, data).map(entry);
       sectionEntries = sectionEntries.concat(copied);
-      compositionSections.push(summarySection(definition.title, copied));
+      // A failed selected category keeps this section and replaces
+      // "No entries found." with "Error retrieving data".
+      compositionSections.push(
+        summarySection(
+          definition.title,
+          copied,
+          categoryRetrievalFailed(data, key),
+        ),
+      );
     });
 
     var included = [patientEntry].concat(sectionEntries);
@@ -1951,6 +1988,18 @@
         "11450-4",
         "withheld",
         "Problem information not shared at the patient's request.",
+      );
+    } else if (categoryRetrievalFailed(data, "conditions")) {
+      // The Conditions search was rejected. This is checked after the
+      // patient's choice to withhold the section. Problem List stays required.
+      // unavailable means the information could not be obtained, and the
+      // narrative states the retrieval failure. A successful empty search
+      // still uses the retrieved-record sentence below.
+      addEmpty(
+        "Problem List",
+        "11450-4",
+        "unavailable",
+        "Error retrieving data",
       );
     } else if (currentKept.length) {
       var problemSentence =
@@ -2088,6 +2137,14 @@
   ) {
     if (selected.indexOf(key) === -1) {
       addEmpty(title, code, "withheld", withheldSentence);
+      return;
+    }
+    // A rejected search is recorded separately from an empty Bundle.
+    // unavailable is the HL7 reason for information that could not be obtained.
+    // The narrative states the retrieval failure. Withheld rows and a
+    // successful empty search keep their existing sentences below.
+    if (categoryRetrievalFailed(data, key)) {
+      addEmpty(title, code, "unavailable", "Error retrieving data");
       return;
     }
     var kept = sharedRows(key, data);
@@ -2485,15 +2542,19 @@
   // One section of the patient-controlled document.
   // The title is the patient-facing name. A LOINC section code would make this
   // viewer replace that name with its own IPS label. An empty selected section
-  // keeps "No entries found." A section with rows lists those rows.
-  function summarySection(title, entries) {
+  // keeps "No entries found." A rejected search uses "Error retrieving data"
+  // in that same place. A section with rows lists those rows.
+  function summarySection(title, entries, retrievalFailed) {
     var block = { title: title };
     if (entries.length) {
       block.entry = entries.map(function (item) {
         return { reference: item.fullUrl };
       });
     } else {
-      var message = "No entries found.";
+      // Same sentence the patient already sees. The section shape is unchanged.
+      var message = retrievalFailed
+        ? "Error retrieving data"
+        : "No entries found.";
       block.text = {
         status: "generated",
         div: '<div xmlns="http://www.w3.org/1999/xhtml">' + message + "</div>",
