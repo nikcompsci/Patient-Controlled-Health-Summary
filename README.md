@@ -1266,9 +1266,16 @@ If a category is selected but no matching records are available after filtering,
 No entries found.
 ```
 
-The message "No entries found" means that no information is available for that category in the retrieved data. It should not be interpreted as proof that the patient has never had the condition, allergy, medication, or procedure.
+The message "No entries found" means that no matching information is available for that category **after applying the selected filters**. It should not be interpreted as proof that the patient has never had the condition, allergy, medication, or procedure.
 
-If an individual FHIR resource request fails, the application currently treats that category as having no entries. Other successfully retrieved categories can still be displayed. The application does not currently distinguish between an empty search result and a failed individual request.
+
+If an individual FHIR resource request fails, the application displays the following message for the affected category:
+
+```
+ Error retrieving data
+```
+
+Other successfully retrieved categories can still be displayed. The application distinguishes between a successful search with no records and a failed resource request.
 
 
 
@@ -1292,7 +1299,7 @@ The IPS implementation includes only sections supported by the application's ava
 
 - Medication Summary
 
-**Recommended sections supported in this app when information is available and selected:**
+**Additional IPS sections supported in this app when information is available and selected:**
 
 - Immunizations
 
@@ -1461,16 +1468,22 @@ The demonstration uses synthetic patient data. Passwords, access tokens, and cli
 ## Current Limitations
 
 - The application is read-only against the connected FHIR server.
+
 - It does not update or modify the patient's EHR.
+
 - It depends on the resources and permissions provided by the sandbox.
+
 - FHIR searches currently request up to 100 resources per resource type and do not implement pagination.
+
 - The application does not independently validate the clinical accuracy of returned information.
+
 - The application is not a substitute for professional medical advice.
+
 - SMART Health Links depend on external hosting and viewer services.
+
 - The IPS export has not yet been established as fully profile-validated against the IPS specification.
-- The application currently has limited handling of individual FHIR request failures.
 
-
+  
 
 ## SMART Health Link Expiration
 
@@ -1544,3 +1557,4 @@ This application is a demonstrational SMART on FHIR project. It is intended to s
 
 
 **Copyright © 2026 Nicole Boumans. All rights reserved.**
+
