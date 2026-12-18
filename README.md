@@ -1300,11 +1300,11 @@ The IPS uses FHIR `list-empty-reason` codes and explanatory narratives to distin
 
 
 
-| Situation                                                    | IPS `emptyReason` Code | Message Displayed                                            |
-| ------------------------------------------------------------ | ---------------------- | ------------------------------------------------------------ |
-| Patient chose not to share information                       | `withheld`             | `Problem information not shared at the patient's request.` <br>`Medication information not shared at the patient's request.` |
-| Successful search with no records                            | `unavailable`          | `No allergy information was available in the retrieved record.` |
-| FHIR resource request failed for a selected required IPS section | `unavailable`          | `Error retrieving data`                                      |
+| Situation                                                    | IPS emptyReason Code | Message Displayed                                            |
+| ------------------------------------------------------------ | -------------------- | ------------------------------------------------------------ |
+| Patient chose not to share information                       | `withheld`           | `Problem information not shared at the patient's request.` <br>`Medication information not shared at the patient's request.` |
+| Successful search with no records                            | `unavailable`        | `No allergy information was available in the retrieved record.` |
+| FHIR resource request failed for a selected required IPS section | `unavailable`        | `Error retrieving data`                                      |
 
 
 
@@ -1341,15 +1341,7 @@ Past problems were not shared at the patient's request.
 
 Some information in this section was not shared at the patient's request.
 
-This allows recipients to distinguish between:
 
-- Information not found in the retrieved record.
-
-- Information that is unavailable.
-
-- Information that exists but was intentionally withheld by the patient.
-
-  
 
 ## Data Limitations
 
