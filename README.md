@@ -1341,8 +1341,6 @@ Some past problems were not shared at the patient's request.
 Some information in this section was not shared at the patient's request.
 ```
 
-Some information in this section was not shared at the patient's request.
-
 
 
 ## Data Limitations
