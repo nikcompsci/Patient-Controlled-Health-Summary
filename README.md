@@ -1165,27 +1165,18 @@ The application presents retrieved information using patient-readable labels and
 
 ## Patient Identity
 
+
+
 The application displays the patient's name, birth date, and calculated age when available.
 
-If the patient's name is missing, the application displays:
+| Situation                         | Message Displayed                                            |
+| --------------------------------- | ------------------------------------------------------------ |
+| Patient's name is missing         | `Name not recorded`                                          |
+| Birth date is missing             | Date of birth: `Not recorded`                                |
+| Age cannot be calculated          | Age: `Not recorded`                                          |
+| Patient resource cannot be loaded | `We could not load your health record. Please sign in again.` |
 
-```
-Name not recorded
-```
 
-If the birth date is missing, it displays:
-
-```
-Date of birth: Not recorded
-```
-
-If the age cannot be calculated, it displays:
-
-```
-Age: Not recorded
-```
-
-If the Patient resource cannot be loaded, the application displays an error asking the patient to sign in again.
 
 ## Clinical Information
 
@@ -1233,7 +1224,7 @@ The goal is to reduce technical terminology and present information using langua
 
 ## Allergies and Reactions
 
-Allergies and Reactions are included regardless of the selected timeframe for patient safety reasons. It was a design decision that dates with associated with Allergies and Reactions could cause user confusion and be a potential patient safety issue.  To avoid any misunderstanding, the original allergy record dates are intentionally not displayed in the generated summary. 
+Allergies and Reactions are included regardless of the selected timeframe for patient safety reasons. The decision to hide allergy record dates was made because these dates could cause confusion and potentially affect patient safety. To avoid any misunderstanding, the original allergy record dates are intentionally not displayed in the generated summary. 
 
 
 
@@ -1251,31 +1242,17 @@ The application uses defensive checks when reading FHIR resources.
 
 Missing fields do not automatically prevent the rest of an entry from displaying.
 
-The app was designed so that the patient should always be given feedback and not blank output. User friendly language was carefully chosen for user feedback.
+The application is designed to provide clear, patient-friendly feedback rather than leaving information blank.
 
-When a date is unavailable, the application displays:
+| Situation                                                   | Message Displayed       |
+| ----------------------------------------------------------- | ----------------------- |
+| A date is unavailable                                       | `Date not found`        |
+| A selected category has no matching records after filtering | `No entries found.`     |
+| An individual FHIR resource request fails                   | `Error retrieving data` |
 
-```
-Date not found
-```
+**Important:** "No entries found." means that no matching information is available for that category after applying the selected filters. It does not mean the patient has never had the condition, allergy, medication, or procedure.
 
-
-If a category is selected but no matching records are available after filtering, the summary and the share viewer displays:
-
-```
-No entries found.
-```
-
-The message "No entries found" means that no matching information is available for that category **after applying the selected filters**. It should not be interpreted as proof that the patient has never had the condition, allergy, medication, or procedure.
-
-
-If an individual FHIR resource request fails, the application displays the following message for the affected category:
-
-```
- Error retrieving data
-```
-
-Other successfully retrieved categories can still be displayed. The application distinguishes between a successful search with no records and a failed resource request.
+If an individual FHIR resource request fails, other successfully retrieved categories can still be displayed. The application distinguishes between a successful search with no matching records and a failed resource request.
 
 
 
@@ -1319,58 +1296,29 @@ The application does not currently implement the IPS Medical Devices section bec
 
 Unlike the Patient-Controlled Health Summary, the IPS export follows IPS section requirements. Required IPS sections remain present even when information is not shared.
 
-The IPS uses explanatory narratives and FHIR `list-empty-reason` codes to distinguish between:
+The IPS uses FHIR `list-empty-reason` codes and explanatory narratives to distinguish between missing information, retrieval failures, and information intentionally withheld by the patient.
 
-- **Information Withheld** – information exists but the patient chose not to share it.
 
-- **Information Unavailable** – information was not available in the retrieved record.
 
-- **Partially Withheld Information** – some information is shared while historical information has been intentionally hidden.
+| Situation                                                    | IPS `emptyReason` Code | Message Displayed                                            |
+| ------------------------------------------------------------ | ---------------------- | ------------------------------------------------------------ |
+| Patient chose not to share information                       | `withheld`             | `Problem information not shared at the patient's request.` <br>`Medication information not shared at the patient's request.` |
+| Successful search with no records                            | `unavailable`          | `No allergy information was available in the retrieved record.` |
+| FHIR resource request failed for a selected required IPS section | `unavailable`          | `Error retrieving data`                                      |
+
+
+
+#### Withheld Required Categories
+
+The patient can choose not to share information from required IPS sections. These sections remain in the IPS and are marked as withheld.
 
 Examples include:
 
 ```
 Problem information not shared at the patient's request.
-No allergy information was available in the retrieved record.
-Past problems were not shared at the patient's request.
-```
-
-
-
-#### Information Withheld
-
-When information exists in the record but the patient chooses not to share it, the IPS export uses the FHIR `list-empty-reason` code:
-
-```
-withheld
-```
-Examples:
-
-```
-Problem information not shared at the patient's request.
+Allergy information not shared at the patient's request.
 Medication information not shared at the patient's request.
 ```
-
-In these situations the section remains present in the IPS document and clearly indicates that information was intentionally withheld.
-
-
-
-#### Information Unavailable
-
-When no information exists in the retrieved record, the IPS export uses the FHIR `list-empty-reason` code:
-
-```
-unavailable
-```
-
-Example:
-
-```
-No allergy information was available in the retrieved record.
-```
-
-
-This indicates that the application did not receive the information from the source record rather than the patient choosing not to share it.
 
 
 
@@ -1395,7 +1343,7 @@ Some information in this section was not shared at the patient's request.
 
 This allows recipients to distinguish between:
 
-- Information that does not exist.
+- Information not found in the retrieved record.
 
 - Information that is unavailable.
 
