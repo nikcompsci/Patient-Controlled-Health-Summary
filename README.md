@@ -1337,6 +1337,8 @@ Examples:
 ```
 Some problem information was not shared at the patient's request.
 Past problems were not shared at the patient's request.
+Some past problems were not shared at the patient's request.
+Some information in this section was not shared at the patient's request.
 ```
 
 Some information in this section was not shared at the patient's request.
