@@ -613,26 +613,8 @@ The generated SMART Health Link expires 30 days after creation. The consent dial
 A successful Patient-Controlled Health Summary or IPS Export generation allows the patient to:
 
 - Review selected health information.
-
 - Generate a SMART Health Link.
-
 - Generate a QR code.
-
-- Create an International Patient Summary (IPS) export.
-
-- View the generated Consent resource used for the sharing workflow.
-
-A successful summary displays:
-
-- The patient identity information (name, date of birth, and age).
-
-- The selected timeframe.
-
-- Any historical information intentionally hidden from the summary.
-
-- One summary card for each selected category.
-
-- The **Share or download this summary** section containing **Create health link** and **Create IPS export** options.
 
 If the patient's record cannot be loaded, `index.html` remains on the signed-out screen and displays:
 
