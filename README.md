@@ -661,7 +661,7 @@ For example:
 
 Most patient portals are designed around displaying everything. This app is designed around helping users quickly drill down to find exactly what they need right when they need it.
 
-Patients often need one part of their health record quickly without searching through the entire record. They may want to review dates of previous labs or imaging before a physical, information about a recalled medication that sounds like something they maybe took over a year age, allergy and reaction information, or several categories together.
+Patients often need one part of their health record quickly without searching through the entire record. They may want to review dates of previous labs or imaging before a physical, information about a recalled medication that sounds like something they might have taken, allergy and reaction information, or several categories together.
 
 Traditional patient portals often display large amounts of information. Finding a particular allergy, medication, laboratory result, or previous procedure can require navigating multiple screens.
 
